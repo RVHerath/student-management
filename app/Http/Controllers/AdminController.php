@@ -9,13 +9,19 @@ use Illuminate\Support\Facades\Auth;
 class AdminController extends Controller
 {
     // Dashboard
-    public function dashboard()
-    {
-        $students = Student::all();
-        $totalStudents = Student::count();
 
-        return view('dashboard', compact('students', 'totalStudents'));
-    }
+public function dashboard()
+{
+    $students = Student::all();
+    $totalStudents = Student::count();
+
+    return response()
+        ->view('dashboard', compact('students', 'totalStudents'))
+        ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
+        ->header('Pragma', 'no-cache')
+        ->header('Expires', '0');
+}
+
 
     // Show Login Page
     public function login()
@@ -55,7 +61,12 @@ class AdminController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login');
+        return redirect()->route('admin.login')
+            ->withHeaders([
+                'Cache-Control' => 'no-cache, no-store, must-revalidate',
+                'Pragma' => 'no-cache',
+                'Expires' => '0',
+            ]);
     }
 
     // About Page

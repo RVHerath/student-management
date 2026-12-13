@@ -62,12 +62,9 @@
             </div>
 
             <!-- Logout -->
-            <form action="{{ route('admin.logout') }}" method="POST" class="mt-3">
+            <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
-
-                <button type="submit" class="btn btn-outline-light btn-sm w-100">
-                    Logout
-                </button>
+                <button type="submit" class="logout-btn">Logout</button>
             </form>
 
         </div>
