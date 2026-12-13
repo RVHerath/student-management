@@ -1,31 +1,43 @@
 
+/* ========================================
+   GLOBAL STYLES
+======================================== */
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background-color: #f5f7fb;
-    color: #263248;
+    font-family: 'Inter', system-ui, Arial, sans-serif;
+    background-color: #0b1413;
+    color: #e6f2f0;
 }
 
-/* Main Layout */
+/* ========================================
+   MAIN LAYOUT
+======================================== */
+
 .dashboard-wrapper {
     display: flex;
     min-height: 100vh;
+    background: #0b1413;
 }
 
-/* Sidebar */
+/* ========================================
+   SIDEBAR
+======================================== */
+
 .sidebar {
     width: 250px;
     min-height: 100vh;
-    background-color: #172554;
-    color: white;
+    background: #11211f;
+    color: #e6f2f0;
     padding: 25px 18px;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
+    border-right: 1px solid #234440;
 }
 
 .sidebar-brand {
@@ -38,27 +50,28 @@ body {
 .brand-icon {
     width: 40px;
     height: 40px;
-    background: #3b82f6;
+    background: linear-gradient(135deg, #0d9488, #0ea5a0);
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 22px;
     font-weight: bold;
+    color: white;
 }
 
 .sidebar-brand h2 {
     font-size: 21px;
     margin: 0;
-    color: white;
+    color: #fff;
 }
 
 .sidebar-brand h2 span {
-    color: #60a5fa;
+    color: #5eead4;
 }
 
 .sidebar-label {
-    color: #94a3b8;
+    color: #6b8b86;
     font-size: 11px;
     font-weight: bold;
     letter-spacing: 1px;
@@ -67,7 +80,7 @@ body {
 
 .sidebar-nav a {
     display: block;
-    color: #cbd5e1;
+    color: #bcd4d0;
     text-decoration: none;
     padding: 13px 14px;
     margin-bottom: 7px;
@@ -83,13 +96,14 @@ body {
 
 .sidebar-nav a:hover,
 .sidebar-nav a.active {
-    background-color: #2563eb;
-    color: white;
+    background: #15302d;
+    color: #5eead4;
 }
 
 .sidebar-bottom {
     margin-top: auto;
     padding-top: 30px;
+    min-height: 200px;
 }
 
 .admin-profile {
@@ -97,13 +111,14 @@ body {
     align-items: center;
     gap: 12px;
     padding: 12px 5px;
-    border-top: 1px solid #334155;
+    border-top: 1px solid #234440;
 }
 
 .admin-avatar {
     width: 38px;
     height: 38px;
-    background-color: #475569;
+    background: #0d9488;
+    color: white;
     border-radius: 50%;
     display: flex;
     justify-content: center;
@@ -114,21 +129,42 @@ body {
 .admin-profile strong {
     display: block;
     font-size: 13px;
+    color: #e6f2f0;
 }
 
 .admin-profile small {
-    color: #94a3b8;
+    color: #8aa6a2;
     font-size: 11px;
 }
 
-/* Main Content */
+/* Logout */
+
+.sidebar-bottom .btn {
+    border-color: #35645d;
+    color: #bcd4d0;
+}
+
+.sidebar-bottom .btn:hover {
+    background: #0d9488;
+    border-color: #0d9488;
+    color: white;
+}
+
+/* ========================================
+   MAIN CONTENT
+======================================== */
+
 .main-content {
     flex: 1;
     min-width: 0;
     padding: 30px;
+    background: #0b1413;
 }
 
-/* Topbar */
+/* ========================================
+   TOPBAR
+======================================== */
+
 .topbar {
     display: flex;
     align-items: center;
@@ -141,14 +177,31 @@ body {
     font-size: 28px;
     font-weight: bold;
     margin-bottom: 7px;
+    color: #fff;
 }
 
 .topbar p {
-    color: #64748b;
+    color: #8aa6a2;
     margin: 0;
 }
 
-/* Statistics */
+/* Primary Buttons */
+
+.main-content .btn-primary {
+    background: linear-gradient(135deg, #0d9488, #0ea5a0);
+    border: none;
+    color: white;
+}
+
+.main-content .btn-primary:hover {
+    background: #0f766e;
+    color: white;
+}
+
+/* ========================================
+   STATISTICS
+======================================== */
+
 .stats-container {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -160,10 +213,11 @@ body {
     display: flex;
     align-items: center;
     gap: 18px;
-    background: white;
+    background: #11211f;
     padding: 24px;
+    border: 1px solid #234440;
     border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
 }
 
 .stat-icon {
@@ -177,22 +231,22 @@ body {
 }
 
 .stat-icon.blue {
-    background: #dbeafe;
-    color: #2563eb;
+    background: rgba(13,148,136,.18);
+    color: #5eead4;
 }
 
 .stat-icon.green {
-    background: #dcfce7;
-    color: #16a34a;
+    background: rgba(16,185,129,.15);
+    color: #6ee7b7;
 }
 
 .stat-icon.purple {
-    background: #f3e8ff;
-    color: #9333ea;
+    background: rgba(139,92,246,.15);
+    color: #c4b5fd;
 }
 
 .stat-card p {
-    color: #64748b;
+    color: #8aa6a2;
     font-size: 13px;
     margin: 0 0 5px;
 }
@@ -201,19 +255,25 @@ body {
     font-size: 26px;
     font-weight: bold;
     margin: 0 0 5px;
+    color: #fff;
 }
 
 .stat-card small {
-    color: #94a3b8;
+    color: #6b8b86;
     font-size: 11px;
 }
 
-/* Student Section */
+/* ========================================
+   STUDENT SECTION
+======================================== */
+
 .student-section {
-    background: white;
+    background: #11211f;
     padding: 25px;
+    border: 1px solid #234440;
     border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    min-height: 500px;
 }
 
 .section-header {
@@ -228,15 +288,19 @@ body {
     font-size: 21px;
     font-weight: bold;
     margin-bottom: 7px;
+    color: #fff;
 }
 
 .section-header p {
-    color: #64748b;
+    color: #8aa6a2;
     font-size: 13px;
     margin: 0;
 }
 
-/* Search */
+/* ========================================
+   SEARCH
+======================================== */
+
 .search-box {
     max-width: 450px;
     margin-bottom: 20px;
@@ -245,36 +309,57 @@ body {
 .search-box input {
     padding: 12px 15px;
     border-radius: 8px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #234440;
+    background: #0b1413;
+    color: #e6f2f0;
 }
 
-/* Student Table */
+.search-box input::placeholder {
+    color: #6b8b86;
+}
+
+.search-box input:focus {
+    background: #11211f;
+    color: #fff;
+    border-color: #0d9488;
+    box-shadow: 0 0 0 3px rgba(13,148,136,.2);
+}
+
+/* ========================================
+   STUDENT TABLE
+======================================== */
+
 .student-table {
     min-width: 750px;
     margin-bottom: 0;
+    --bs-table-bg: transparent;
+    --bs-table-color: #bcd4d0;
+    --bs-table-border-color: #234440;
+    --bs-table-hover-bg: #15302d;
+    --bs-table-hover-color: #fff;
 }
 
 .student-table thead th {
-    background: #f8fafc;
-    color: #64748b;
+    background: #15302d;
+    color: #8aa6a2;
     font-size: 12px;
     font-weight: bold;
     padding: 15px;
     white-space: nowrap;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #234440;
 }
 
 .student-table tbody td {
     padding: 15px;
     vertical-align: middle;
     font-size: 13px;
-    color: #475569;
-    border-bottom: 1px solid #f1f5f9;
+    color: #bcd4d0;
+    border-bottom: 1px solid #1c302d;
 }
 
 .student-id {
-    background: #eff6ff;
-    color: #2563eb;
+    background: rgba(13,148,136,.18);
+    color: #5eead4;
     padding: 6px 10px;
     border-radius: 6px;
     font-weight: bold;
@@ -289,14 +374,14 @@ body {
 }
 
 .student-name strong {
-    color: #263248;
+    color: #e6f2f0;
 }
 
 .student-avatar {
     width: 34px;
     height: 34px;
-    background: #dbeafe;
-    color: #2563eb;
+    background: #15302d;
+    color: #5eead4;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -304,25 +389,91 @@ body {
     font-weight: bold;
 }
 
+/* ========================================
+   ACTION BUTTONS
+======================================== */
+
+/* ========================================
+   ACTION BUTTONS
+======================================== */
+
+/* ========================================
+   ACTION BUTTONS
+======================================== */
+
 .action-buttons {
     display: flex;
-    gap: 6px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
 }
 
-.empty-message {
-    text-align: center;
-    padding: 35px !important;
-    color: #94a3b8 !important;
+/* Delete Form Alignment */
+
+.action-buttons form {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
 }
 
-/* Student Details */
+/* Common Button Size */
+
+.action-buttons .btn {
+    width: 70px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    border-radius: 6px;
+    white-space: nowrap;
+    box-sizing: border-box;
+    transition: all 0.25s ease;
+}
+
+/* Edit Button */
+
+.action-buttons .btn-outline-primary {
+    background: rgba(13, 148, 136, 0.12);
+    color: #5eead4;
+    border: 1px solid #0d9488;
+}
+
+.action-buttons .btn-outline-primary:hover {
+    background: #0d9488;
+    border-color: #0d9488;
+    color: #ffffff;
+}
+
+/* Delete Button */
+
+.action-buttons .btn-outline-danger {
+    background: rgba(239, 68, 68, 0.10);
+    color: #fca5a5;
+    border: 1px solid #b45353;
+}
+
+.action-buttons .btn-outline-danger:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
+}
+/* ========================================
+   OLD STUDENT DETAILS STYLES
+======================================== */
+
 .student-details {
     position: relative;
 }
 
 .student-details summary {
     cursor: pointer;
-    color: #2563eb;
+    color: #5eead4;
     font-weight: bold;
     font-size: 12px;
     white-space: nowrap;
@@ -335,34 +486,148 @@ body {
     z-index: 10;
     width: 270px;
     padding: 18px;
-    background: white;
-    border: 1px solid #e2e8f0;
+    background: #15302d;
+    color: #e6f2f0;
+    border: 1px solid #35645d;
     border-radius: 10px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+    box-shadow: 0 5px 20px rgba(0,0,0,.4);
 }
 
 .details-content p {
     font-size: 12px;
     margin-bottom: 10px;
     overflow-wrap: anywhere;
+    color: #bcd4d0;
 }
 
-/* Footer */
+/* ========================================
+   ALERTS
+======================================== */
+
+.main-content .alert-success {
+    background: #123c32;
+    border-color: #176b58;
+    color: #a7f3d0;
+}
+
+.main-content .alert-danger {
+    background: #422020;
+    border-color: #8f3434;
+    color: #fecaca;
+}
+
+/* ========================================
+   FOOTER
+======================================== */
+
 .dashboard-footer {
     text-align: center;
-    color: #94a3b8;
+    color: #6b8b86;
     font-size: 12px;
     padding: 25px 0;
 }
 
-/* Responsive */
+/* ========================================
+   STUDENT DETAILS MODAL
+======================================== */
+
+.modal .student-modal-content {
+    background: #11211f !important;
+    color: #e6f2f0 !important;
+    border: 1px solid #234440 !important;
+    border-radius: 16px !important;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.4);
+}
+
+/* Modal Header */
+
+.modal .student-modal-content .modal-header {
+    background: #15302d !important;
+    border-bottom: 1px solid #234440 !important;
+    padding: 20px 24px;
+}
+
+.modal .student-modal-content .modal-title {
+    color: #5eead4 !important;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+/* Close Button */
+
+.modal .student-modal-content .btn-close {
+    filter: invert(1);
+    opacity: 0.7;
+}
+
+.modal .student-modal-content .btn-close:hover {
+    opacity: 1;
+}
+
+/* Modal Body */
+
+.modal .student-modal-content .modal-body {
+    background: #11211f !important;
+    padding: 25px;
+}
+
+.modal .student-modal-content .modal-body p {
+    background: #15302d !important;
+    border: 1px solid #234440;
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    color: #cfe6e2 !important;
+    font-size: 0.94rem;
+}
+
+.modal .student-modal-content .modal-body strong {
+    color: #5eead4 !important;
+    font-weight: 600;
+}
+
+/* Modal Footer */
+
+.modal .student-modal-content .modal-footer {
+    background: #15302d !important;
+    border-top: 1px solid #234440 !important;
+    padding: 15px 24px;
+}
+
+.modal .student-modal-content .modal-footer .btn {
+    background: transparent;
+    border: 1px solid #0d9488;
+    color: #5eead4;
+    border-radius: 8px;
+    padding: 8px 22px;
+}
+
+.modal .student-modal-content .modal-footer .btn:hover {
+    background: #0d9488;
+    color: #ffffff;
+}
+
+/* Modal Background Overlay */
+
+.modal-backdrop.show {
+    opacity: 0.75;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
 @media (max-width: 992px) {
+
     .stats-container {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
 }
 
 @media (max-width: 768px) {
+
     .dashboard-wrapper {
         flex-direction: column;
     }
@@ -389,4 +654,122 @@ body {
     .stats-container {
         grid-template-columns: 1fr;
     }
+
+    .student-section {
+        padding: 18px;
+    }
 }
+
+/* Student Register Form - Dark Theme */
+
+.form-control,
+.form-select {
+    background-color: #172b28 !important;
+    color: #e6f2f0 !important;
+    border: 1px solid #35645d !important;
+    border-radius: 8px;
+}
+
+.form-control::placeholder {
+    color: #91aaa5 !important;
+    opacity: 1;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #1b3531 !important;
+    color: #ffffff !important;
+    border-color: #0d9488 !important;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18) !important;
+}
+
+.form-label {
+    color: #cfe6e2 !important;
+}
+
+.form-select option {
+    background-color: #172b28;
+    color: #e6f2f0;
+}
+
+/* Student Registration Form */
+
+.student-register-page {
+    background: #11211f;
+    color: #e6f2f0;
+    padding: 30px;
+    border: 1px solid #234440;
+    border-radius: 14px;
+}
+
+.student-register-page h2 {
+    color: #5eead4;
+}
+
+.student-register-page .form-label {
+    color: #cfe6e2 !important;
+}
+
+.student-register-page .form-control,
+.student-register-page .form-select {
+    background-color: #1b302d !important;
+    color: #e6f2f0 !important;
+    border: 1px solid #35645d !important;
+    border-radius: 8px;
+}
+
+.student-register-page .form-control::placeholder {
+    color: #91aaa5 !important;
+    opacity: 1;
+}
+
+.student-register-page .form-control:focus,
+.student-register-page .form-select:focus {
+    background-color: #203a35 !important;
+    color: #ffffff !important;
+    border-color: #0d9488 !important;
+    box-shadow: 0 0 0 3px rgba(13,148,136,.18) !important;
+}
+
+.student-register-page .form-select option {
+    background: #1b302d;
+    color: #e6f2f0;
+}
+
+.student-register-page input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}
+
+.student-register-page .btn-primary {
+    background: #0d9488;
+    border: none;
+}
+
+.student-register-page .btn-primary:hover {
+    background: #0f766e;
+}
+
+/* Register Student Button */
+
+.btn-register-student {
+    background: #0d9488 !important;
+    color: #ffffff !important;
+    border: 1px solid #0d9488 !important;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-weight: 600;
+    transition: 0.3s ease;
+}
+
+.btn-register-student:hover {
+    background: #0f766e !important;
+    border-color: #0f766e !important;
+    color: #ffffff !important;
+}
+
+.btn-register-student:focus {
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25) !important;
+}
+
+
+

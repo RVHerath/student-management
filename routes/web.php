@@ -27,6 +27,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AdminController::class, 'logout'])->name('admin.logout');
 
+    Route::delete('/delete-student/{id}', [AdminController::class, 'deleteStudent'])
+    ->name('student.delete');
+
 });
 
 Route::get('/login', [AdminController::class, 'login'])->name('admin.login');

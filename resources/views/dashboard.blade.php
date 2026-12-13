@@ -168,11 +168,6 @@
                     <p>View and manage registered students.</p>
                 </div>
 
-                <a href="{{ route('student.register') }}"
-                   class="btn btn-primary">
-                    + Register Student
-                </a>
-
             </div>
 
 
@@ -245,82 +240,42 @@
                                     {{ $student->phone ?? 'N/A' }}
                                 </td>
 
-
                                 <!-- Student Details -->
                                 <td>
-
-                                    <details class="student-details">
-
-                                        <summary>View Details</summary>
-
-                                        <div class="details-content">
-
-                                            <p>
-                                                <strong>Student ID:</strong>
-                                                {{ $student->reg_no }}
-                                            </p>
-
-                                            <p>
-                                                <strong>Name:</strong>
-                                                {{ $student->name }}
-                                            </p>
-
-                                            <p>
-                                                <strong>Email:</strong>
-                                                {{ $student->email ?? 'N/A' }}
-                                            </p>
-
-                                            <p>
-                                                <strong>Phone:</strong>
-                                                {{ $student->phone ?? 'N/A' }}
-                                            </p>
-
-                                            <p>
-                                                <strong>Address:</strong>
-                                                {{ $student->Address }}
-                                            </p>
-
-                                            <p>
-                                                <strong>Date of Birth:</strong>
-                                                {{ $student->dob }}
-                                            </p>
-
-                                            <p>
-                                                <strong>Age:</strong>
-                                                {{ $student->Age ?? 'N/A' }}
-                                            </p>
-
-                                            <p>
-                                                <strong>Gender:</strong>
-                                                {{ ucfirst($student->gender ?? 'N/A') }}
-                                            </p>
-
-                                        </div>
-
-                                    </details>
-
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-info"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#studentDetailsModal{{ $student->id }}">
+                                        View Details
+                                    </button>
                                 </td>
+
 
 
                                 <!-- Actions -->
                                 <td>
-
                                     <div class="action-buttons">
 
                                         <a href="{{ route('student.edit', $student->id) }}"
-                                           class="btn btn-sm btn-outline-primary">
+                                        class="btn btn-sm btn-outline-primary">
                                             Edit
                                         </a>
 
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-danger"
-                                                disabled
-                                                title="Delete functionality will be added next">
-                                            Delete
-                                        </button>
+                                        <form action="{{ route('student.delete', $student->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Are you sure you want to delete this student?');"
+                                            style="display: inline;">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </button>
+
+                                        </form>
 
                                     </div>
-
                                 </td>
 
                             </tr>
@@ -353,7 +308,6 @@
 
         </section>
 
-
         <!-- Footer -->
         <footer class="dashboard-footer">
 
@@ -364,6 +318,63 @@
     </main>
 
 </div>
+        <!-- Student Details Modals -->
+        @foreach($students as $student)
+
+            <div class="modal fade"
+                id="studentDetailsModal{{ $student->id }}"
+                tabindex="-1"
+                aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+
+                    <div class="modal-content student-modal-content">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title">Student Details</h5>
+
+                            <button type="button"
+                                    class="btn-close btn-close-white"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close">
+                            </button>
+                        </div>
+
+                        <div class="modal-body">
+
+                            <p><strong>Student ID:</strong> {{ $student->reg_no }}</p>
+
+                            <p><strong>Name:</strong> {{ $student->name }}</p>
+
+                            <p><strong>Email:</strong> {{ $student->email ?? 'N/A' }}</p>
+
+                            <p><strong>Phone:</strong> {{ $student->phone ?? 'N/A' }}</p>
+
+                            <p><strong>Address:</strong> {{ $student->Address }}</p>
+
+                            <p><strong>Date of Birth:</strong> {{ $student->dob }}</p>
+
+                            <p><strong>Age:</strong> {{ $student->Age ?? 'N/A' }}</p>
+
+                            <p><strong>Gender:</strong> {{ ucfirst($student->gender ?? 'N/A') }}</p>
+
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-outline-info"
+                                    data-bs-dismiss="modal">
+                                Close
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        @endforeach
 
 
 <!-- Search Script -->
