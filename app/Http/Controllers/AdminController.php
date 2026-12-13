@@ -11,6 +11,11 @@ class AdminController extends Controller
         return view("dashboard");
     }
 
+    public function login()
+    {
+        return view('auth.login');
+    }
+
     public function about()
     {
         return view('about');
