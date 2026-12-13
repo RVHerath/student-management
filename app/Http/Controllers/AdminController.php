@@ -86,7 +86,7 @@ class AdminController extends Controller
 
         Student::create($validated);
 
-        return redirect()->back()
+        return redirect()->route('dashboard')
             ->with('success', 'Student registered successfully!');
     }
 
@@ -118,5 +118,14 @@ class AdminController extends Controller
 
         return redirect()->route('dashboard')
             ->with('success', 'Student updated successfully!');
+    }
+    public function deleteStudent($id)
+    {
+        $student = Student::findOrFail($id);
+
+        $student->delete();
+
+        return redirect()->route('dashboard')
+            ->with('success', 'Student deleted successfully!');
     }
 }

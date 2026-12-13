@@ -1,7 +1,7 @@
 
 @include('component.head')
 
-<div class="container mt-5 mb-5">
+<div class="container mt-5 mb-5 student-register-page">
 
     <h2 class="mb-4">Student Registration</h2>
 
@@ -112,7 +112,7 @@
 
         <!-- Register Button -->
         <div class="mb-3">
-            <button type="submit" class="btn btn-primary">
+            <button type="submit" class="btn btn-register-student">
                 Register Student
             </button>
         </div>
