@@ -3,6 +3,35 @@
 use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [AdminController::class,'dashboard'])->name('admin.dashboard');
-Route::get('about',[AdminController::class,'about'])->name('admin.about');
+Route::get('/', function () {
+    return redirect()->route('dashboard');
+});
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+
+    Route::get('/register-student', function () {
+        return view('register-student');
+    })->name('student.register');
+
+    Route::post('/register-student', [AdminController::class, 'storeStudent'])->name('student.store');
+
+    Route::get('/about', [AdminController::class, 'about'])->name('admin.about');
+
+    Route::get('/contact', [AdminController::class, 'contact'])->name('admin.contact');
+
+    Route::get('/edit-student/{id}', [AdminController::class, 'editStudent'])->name('student.edit');
+
+    Route::put('/update-student/{id}', [AdminController::class, 'updateStudent'])->name('student.update');
+
+    Route::post('/logout', [AdminController::class, 'logout'])->name('admin.logout');
+
+});
+
+Route::get('/login', [AdminController::class, 'login'])->name('admin.login');
+
+Route::post('/login', [AdminController::class, 'authenticate'])->name('admin.authenticate');
+
+
 

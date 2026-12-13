@@ -18,7 +18,6 @@ return new class extends Migration
             $table->string('Address');
             $table->date('dob');
             $table->integer('Age');
-            $table->double('weight');
             $table->timestamps();
         });
     }
