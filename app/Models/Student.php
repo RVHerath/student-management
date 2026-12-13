@@ -12,6 +12,8 @@ class Student extends Model
         "Address",
         "dob",
         "Age",
-        "weight",
+        "email",
+        "phone",
+        "gender",
     ] ;
 }
