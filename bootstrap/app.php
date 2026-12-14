@@ -15,8 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'prevent.back' => \App\Http\Middleware\PreventBackHistory::class,
+            'active' => \App\Http\Middleware\EnsureUserIsActive::class,
+            'permission' => \App\Http\Middleware\EnsureUserHasPermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
+

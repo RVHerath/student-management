@@ -800,6 +800,73 @@ body {
 .logout-btn:active {
     transform: scale(0.97);
 }
+/* Compact Student Registration Form */
+
+.student-register-page {
+    max-width: 850px;
+    margin-left: auto;
+    margin-right: auto;
+}
+/* Student Search */
+.student-search-form {
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+.student-search-form input {
+    flex: 1 1 300px;
+    max-width: 450px;
+    min-width: 200px;
+    min-height: 48px;
+}
+
+.student-search-form button,
+.student-search-form a {
+    min-height: 40px;
+    white-space: nowrap;
+}
+
+/* Pagination Information */
+.pagination-info {
+    color: #a9c5c2;
+    font-size: 14px;
+}
+
+.pagination-info strong {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Pagination */
+.student-pagination .pagination {
+    margin-bottom: 0;
+    gap: 5px;
+}
+
+.student-pagination .page-link {
+    background-color: #122724;
+    border: 1px solid #28504a;
+    color: #9bded5;
+    border-radius: 6px;
+}
+
+.student-pagination .page-link:hover {
+    background-color: #087f75;
+    border-color: #087f75;
+    color: #ffffff;
+}
+
+.student-pagination .page-item.active .page-link {
+    background-color: #0d9488;
+    border-color: #0d9488;
+    color: #ffffff;
+}
+
+.student-pagination .page-item.disabled .page-link {
+    background-color: #10211f;
+    border-color: #203c38;
+    color: #607c77;
+}
 
 
 

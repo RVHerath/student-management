@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\AdminController;
@@ -7,34 +8,53 @@ Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
-Route::middleware(['auth', 'prevent.back'])->group(function () {
+Route::middleware(['auth', 'active', 'prevent.back'])->group(function () {
 
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    // Dashboard
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])
+        ->middleware(['permission:dashboard.view', 'permission:students.view'])
+        ->name('dashboard');
 
+    // Student Registration
     Route::get('/register-student', function () {
         return view('register-student');
-    })->name('student.register');
+    })
+        ->middleware('permission:students.create')
+        ->name('student.register');
 
-    Route::post('/register-student', [AdminController::class, 'storeStudent'])->name('student.store');
+    Route::post('/register-student', [AdminController::class, 'storeStudent'])
+        ->middleware('permission:students.create')
+        ->name('student.store');
 
-    Route::get('/about', [AdminController::class, 'about'])->name('admin.about');
+    // About and Contact
+    Route::get('/about', [AdminController::class, 'about'])
+        ->name('admin.about');
 
-    Route::get('/contact', [AdminController::class, 'contact'])->name('admin.contact');
+    Route::get('/contact', [AdminController::class, 'contact'])
+        ->name('admin.contact');
 
-    Route::get('/edit-student/{id}', [AdminController::class, 'editStudent'])->name('student.edit');
+    // Edit Student
+    Route::get('/edit-student/{id}', [AdminController::class, 'editStudent'])
+        ->middleware('permission:students.update')
+        ->name('student.edit');
 
-    Route::put('/update-student/{id}', [AdminController::class, 'updateStudent'])->name('student.update');
+    Route::put('/update-student/{id}', [AdminController::class, 'updateStudent'])
+        ->middleware('permission:students.update')
+        ->name('student.update');
 
-    Route::post('/logout', [AdminController::class, 'logout'])->name('admin.logout');
-
+    // Delete / Withdraw Student
     Route::delete('/delete-student/{id}', [AdminController::class, 'deleteStudent'])
-    ->name('student.delete');
+        ->middleware('permission:students.withdraw')
+        ->name('student.delete');
 
+    // Logout
+    Route::post('/logout', [AdminController::class, 'logout'])
+        ->name('admin.logout');
 });
 
-Route::get('/login', [AdminController::class, 'login'])->name('admin.login');
+// Authentication
+Route::get('/login', [AdminController::class, 'login'])
+    ->name('admin.login');
 
-Route::post('/login', [AdminController::class, 'authenticate'])->name('admin.authenticate');
-
-
-
+Route::post('/login', [AdminController::class, 'authenticate'])
+    ->name('admin.authenticate');

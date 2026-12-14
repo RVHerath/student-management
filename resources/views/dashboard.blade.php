@@ -1,3 +1,4 @@
+
 @include('component.head')
 
 <div class="dashboard-wrapper">
@@ -5,32 +6,35 @@
     <!-- Sidebar -->
     <aside class="sidebar">
 
-        <!-- Brand -->
         <div class="sidebar-brand">
             <div class="brand-icon">S</div>
             <h2>Student<span>Hub</span></h2>
         </div>
 
-        <!-- Main Menu -->
         <p class="sidebar-label">MAIN MENU</p>
 
         <nav class="sidebar-nav">
 
-            <a href="{{ route('dashboard') }}" class="active">
-                <span>▦</span> Dashboard
-            </a>
+            @if(auth()->user()->hasPermission('dashboard.view'))
+                <a href="{{ route('dashboard') }}" class="active">
+                    <span>▦</span> Dashboard
+                </a>
+            @endif
 
-            <a href="#students">
-                <span>♙</span> All Students
-            </a>
+            @if(auth()->user()->hasPermission('students.view'))
+                <a href="{{ route('dashboard') }}#students">
+                    <span>♙</span> All Students
+                </a>
+            @endif
 
-            <a href="{{ route('student.register') }}">
-                <span>＋</span> Register Student
-            </a>
+            @if(auth()->user()->hasPermission('students.create'))
+                <a href="{{ route('student.register') }}">
+                    <span>＋</span> Register Student
+                </a>
+            @endif
 
         </nav>
 
-        <!-- General Menu -->
         <p class="sidebar-label">GENERAL</p>
 
         <nav class="sidebar-nav">
@@ -45,7 +49,7 @@
 
         </nav>
 
-        <!-- Logged-in Admin Profile -->
+        <!-- Admin Profile -->
         <div class="sidebar-bottom">
 
             <div class="admin-profile">
@@ -61,7 +65,6 @@
 
             </div>
 
-            <!-- Logout -->
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="logout-btn">Logout</button>
@@ -71,7 +74,6 @@
 
     </aside>
 
-
     <!-- Main Content -->
     <main class="main-content">
 
@@ -80,16 +82,20 @@
 
             <div>
                 <h1>Dashboard</h1>
-                <p>Welcome back, {{ auth()->user()->name }}! Manage your students here.</p>
+                <p>
+                    Welcome back, {{ auth()->user()->name }}!
+                    Manage your students here.
+                </p>
             </div>
 
-            <a href="{{ route('student.register') }}"
-               class="btn btn-primary">
-                + Add New Student
-            </a>
+            @if(auth()->user()->hasPermission('students.create'))
+                <a href="{{ route('student.register') }}"
+                   class="btn btn-primary">
+                    + Add New Student
+                </a>
+            @endif
 
         </header>
-
 
         <!-- Success Message -->
         @if(session('success'))
@@ -107,11 +113,9 @@
 
         @endif
 
-
         <!-- Statistics -->
         <section class="stats-container">
 
-            <!-- Total Students -->
             <div class="stat-card">
 
                 <div class="stat-icon blue">♙</div>
@@ -124,29 +128,25 @@
 
             </div>
 
-
-            <!-- Male Students -->
             <div class="stat-card">
 
                 <div class="stat-icon green">♂</div>
 
                 <div>
                     <p>Male Students</p>
-                    <h2>{{ $students->where('gender', 'male')->count() }}</h2>
+                    <h2>{{ $maleStudents }}</h2>
                     <small>Male registrations</small>
                 </div>
 
             </div>
 
-
-            <!-- Female Students -->
             <div class="stat-card">
 
                 <div class="stat-icon purple">♀</div>
 
                 <div>
                     <p>Female Students</p>
-                    <h2>{{ $students->where('gender', 'female')->count() }}</h2>
+                    <h2>{{ $femaleStudents }}</h2>
                     <small>Female registrations</small>
                 </div>
 
@@ -154,156 +154,179 @@
 
         </section>
 
-
         <!-- Student Management -->
-        <section class="student-section" id="students">
+        @if(auth()->user()->hasPermission('students.view'))
 
-            <div class="section-header">
+            <section class="student-section" id="students">
 
-                <div>
-                    <h2>Student Management</h2>
-                    <p>View and manage registered students.</p>
+                <div class="section-header">
+
+                    <div>
+                        <h2>Student Management</h2>
+                        <p>View and manage registered students.</p>
+                    </div>
+
                 </div>
 
-            </div>
+                <!-- Database Search -->
 
+                <form action="{{ route('dashboard') }}"
+                    method="GET"
+                    class="student-search-form d-flex align-items-center gap-2 flex-wrap">
 
-            <!-- Search -->
-            <div class="search-box">
+                    <input type="text"
+                        name="search"
+                        class="form-control"
+                        value="{{ $search }}"
+                        placeholder="Search by ID, name, email or phone...">
 
-                <input type="text"
-                       id="studentSearch"
-                       class="form-control"
-                       placeholder="Search by ID, name, email or phone...">
+                    <button type="submit" class="btn btn-primary">
+                        Search
+                    </button>
 
-            </div>
+                    @if($search)
+                        <a href="{{ route('dashboard') }}"
+                        class="btn btn-outline-secondary">
+                            Clear
+                        </a>
+                    @endif
 
+                </form>
 
-            <!-- Student Table -->
-            <div class="table-responsive">
+                <!-- Student Table -->
+                <div class="table-responsive">
 
-                <table class="table student-table">
+                    <table class="table student-table">
 
-                    <thead>
-                        <tr>
-                            <th>Student ID</th>
-                            <th>Student Name</th>
-                            <th>Email Address</th>
-                            <th>Phone Number</th>
-                            <th>Details</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Email Address</th>
+                                <th>Phone Number</th>
+                                <th>Details</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
 
+                        <tbody>
 
-                    <tbody id="studentTable">
+                            @forelse($students as $student)
 
-                        @forelse($students as $student)
+                                <tr>
 
-                            <tr class="student-row">
+                                    <td>
+                                        <span class="student-id">
+                                            {{ $student->reg_no }}
+                                        </span>
+                                    </td>
 
-                                <!-- Student ID -->
-                                <td>
-                                    <span class="student-id">
-                                        {{ $student->reg_no }}
-                                    </span>
-                                </td>
+                                    <td>
 
+                                        <div class="student-name">
 
-                                <!-- Student Name -->
-                                <td>
+                                            <div class="student-avatar">
+                                                {{ strtoupper(substr($student->name, 0, 1)) }}
+                                            </div>
 
-                                    <div class="student-name">
+                                            <strong>{{ $student->name }}</strong>
 
-                                        <div class="student-avatar">
-                                            {{ strtoupper(substr($student->name, 0, 1)) }}
                                         </div>
 
-                                        <strong>{{ $student->name }}</strong>
+                                    </td>
 
-                                    </div>
+                                    <td>
+                                        {{ $student->email ?? 'N/A' }}
+                                    </td>
 
-                                </td>
+                                    <td>
+                                        {{ $student->phone ?? 'N/A' }}
+                                    </td>
 
+                                    <td>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-info"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#studentDetailsModal{{ $student->id }}">
+                                            View Details
+                                        </button>
+                                    </td>
 
-                                <!-- Email -->
-                                <td>
-                                    {{ $student->email ?? 'N/A' }}
-                                </td>
+                                    <td>
 
+                                        <div class="action-buttons">
 
-                                <!-- Phone -->
-                                <td>
-                                    {{ $student->phone ?? 'N/A' }}
-                                </td>
+                                            @if(auth()->user()->hasPermission('students.update'))
 
-                                <!-- Student Details -->
-                                <td>
-                                    <button type="button"
-                                            class="btn btn-sm btn-outline-info"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#studentDetailsModal{{ $student->id }}">
-                                        View Details
-                                    </button>
-                                </td>
+                                                <a href="{{ route('student.edit', $student->id) }}"
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    Edit
+                                                </a>
 
+                                            @endif
 
+                                            @if(auth()->user()->hasPermission('students.withdraw'))
 
-                                <!-- Actions -->
-                                <td>
-                                    <div class="action-buttons">
+                                                <form action="{{ route('student.delete', $student->id) }}"
+                                                      method="POST"
+                                                      class="delete-student-form"
+                                                      style="display:inline;">
 
-                                        <a href="{{ route('student.edit', $student->id) }}"
-                                        class="btn btn-sm btn-outline-primary">
-                                            Edit
-                                        </a>
+                                                    @csrf
+                                                    @method('DELETE')
 
-                                        <form action="{{ route('student.delete', $student->id) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Are you sure you want to delete this student?');"
-                                            style="display: inline;">
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger">
+                                                        Withdraw
+                                                    </button>
 
-                                            @csrf
-                                            @method('DELETE')
+                                                </form>
 
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                Delete
-                                            </button>
+                                            @endif
 
-                                        </form>
+                                        </div>
 
-                                    </div>
-                                </td>
+                                    </td>
 
-                            </tr>
+                                </tr>
 
-                        @empty
+                            @empty
 
-                            <tr>
-                                <td colspan="6" class="empty-message">
-                                    No students registered yet.
-                                </td>
-                            </tr>
+                                <tr>
+                                    <td colspan="6" class="empty-message">
+                                        No students found.
+                                    </td>
+                                </tr>
 
-                        @endforelse
+                            @endforelse
 
+                        </tbody>
 
-                        <!-- No Search Results -->
-                        <tr id="noSearchResults" style="display:none;">
+                    </table>
 
-                            <td colspan="6" class="empty-message">
-                                No matching students found.
-                            </td>
+                </div>
 
-                        </tr>
+                <!-- Pagination -->
+               <!-- Pagination -->
+            <div class="student-pagination mt-4">
 
-                    </tbody>
+                <div class="pagination-info mb-3">
+                    Showing
+                    <strong>{{ $students->firstItem() ?? 0 }}</strong>
+                    to
+                    <strong>{{ $students->lastItem() ?? 0 }}</strong>
+                    of
+                    <strong>{{ $students->total() }}</strong>
+                    students.
+                </div>
 
-                </table>
+                {{ $students->links() }}
 
             </div>
 
-        </section>
+            </section>
+
+        @endif
 
         <!-- Footer -->
         <footer class="dashboard-footer">
@@ -315,55 +338,60 @@
     </main>
 
 </div>
-        <!-- Student Details Modals -->
-        @foreach($students as $student)
 
-            <div class="modal fade"
-                id="studentDetailsModal{{ $student->id }}"
-                tabindex="-1"
-                aria-hidden="true">
+<!-- Student Details Modals -->
+@if(auth()->user()->hasPermission('students.view'))
 
-                <div class="modal-dialog modal-dialog-centered">
+    @foreach($students as $student)
 
-                    <div class="modal-content student-modal-content">
+        <div class="modal fade"
+             id="studentDetailsModal{{ $student->id }}"
+             tabindex="-1"
+             aria-hidden="true">
 
-                        <div class="modal-header">
-                            <h5 class="modal-title">Student Details</h5>
+            <div class="modal-dialog modal-dialog-centered">
 
-                            <button type="button"
-                                    class="btn-close btn-close-white"
-                                    data-bs-dismiss="modal"
-                                    aria-label="Close">
-                            </button>
-                        </div>
+                <div class="modal-content student-modal-content">
 
-                        <div class="modal-body">
+                    <div class="modal-header">
 
-                            <p><strong>Student ID:</strong> {{ $student->reg_no }}</p>
+                        <h5 class="modal-title">Student Details</h5>
 
-                            <p><strong>Name:</strong> {{ $student->name }}</p>
+                        <button type="button"
+                                class="btn-close btn-close-white"
+                                data-bs-dismiss="modal"
+                                aria-label="Close">
+                        </button>
 
-                            <p><strong>Email:</strong> {{ $student->email ?? 'N/A' }}</p>
+                    </div>
 
-                            <p><strong>Phone:</strong> {{ $student->phone ?? 'N/A' }}</p>
+                    <div class="modal-body">
 
-                            <p><strong>Address:</strong> {{ $student->Address }}</p>
+                        <p><strong>Student ID:</strong> {{ $student->reg_no }}</p>
 
-                            <p><strong>Date of Birth:</strong> {{ $student->dob }}</p>
+                        <p><strong>Name:</strong> {{ $student->name }}</p>
 
-                            <p><strong>Age:</strong> {{ $student->Age ?? 'N/A' }}</p>
+                        <p><strong>Email:</strong> {{ $student->email ?? 'N/A' }}</p>
 
-                            <p><strong>Gender:</strong> {{ ucfirst($student->gender ?? 'N/A') }}</p>
+                        <p><strong>Phone:</strong> {{ $student->phone ?? 'N/A' }}</p>
 
-                        </div>
+                        <p><strong>Address:</strong> {{ $student->Address }}</p>
 
-                        <div class="modal-footer">
-                            <button type="button"
-                                    class="btn btn-outline-info"
-                                    data-bs-dismiss="modal">
-                                Close
-                            </button>
-                        </div>
+                        <p><strong>Date of Birth:</strong> {{ $student->dob }}</p>
+
+                        <p><strong>Age:</strong> {{ $student->Age ?? 'N/A' }}</p>
+
+                        <p><strong>Gender:</strong> {{ ucfirst($student->gender ?? 'N/A') }}</p>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-outline-info"
+                                data-bs-dismiss="modal">
+                            Close
+                        </button>
 
                     </div>
 
@@ -371,43 +399,10 @@
 
             </div>
 
-        @endforeach
+        </div>
 
+    @endforeach
 
-<!-- Search Script -->
-<script>
-
-    document.getElementById('studentSearch').addEventListener('input', function () {
-
-        const searchValue = this.value.toLowerCase().trim();
-
-        const rows = document.querySelectorAll('.student-row');
-
-        let visibleCount = 0;
-
-        rows.forEach(function (row) {
-
-            const rowText = row.innerText.toLowerCase();
-
-            if (rowText.includes(searchValue)) {
-
-                row.style.display = '';
-                visibleCount++;
-
-            } else {
-
-                row.style.display = 'none';
-
-            }
-
-        });
-
-        document.getElementById('noSearchResults').style.display =
-            visibleCount === 0 ? '' : 'none';
-
-    });
-
-</script>
-
+@endif
 
 @include('component.script')
