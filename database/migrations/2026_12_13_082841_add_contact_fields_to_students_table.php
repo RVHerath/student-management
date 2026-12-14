@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('phone')->nullable();
             $table->string('gender')->nullable();
             $table->integer('Age')->nullable()->change();
-            $table->double('weight')->nullable()->change();
         });
     }
 
@@ -26,9 +25,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('students', function (Blueprint $table) {
-            $table->dropColumn(['email', 'phone', 'gender']);
+            $table->dropColumn(['email', 'phone', 'gender','weight']);
             $table->integer('Age')->nullable(false)->change();
-            $table->double('weight')->nullable(false)->change();
             //
         });
     }
