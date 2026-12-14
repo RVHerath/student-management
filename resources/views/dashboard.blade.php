@@ -82,6 +82,7 @@
 
             <div>
                 <h1>Dashboard</h1>
+
                 <p>
                     Welcome back, {{ auth()->user()->name }}!
                     Manage your students here.
@@ -113,6 +114,24 @@
 
         @endif
 
+        <!-- Validation / Error Messages -->
+        @if($errors->any())
+
+            <div class="alert alert-danger alert-dismissible fade show">
+
+                @foreach($errors->all() as $error)
+                    <p class="mb-1">{{ $error }}</p>
+                @endforeach
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+
+        @endif
+
         <!-- Statistics -->
         <section class="stats-container">
 
@@ -121,9 +140,9 @@
                 <div class="stat-icon blue">♙</div>
 
                 <div>
-                    <p>Total Students</p>
+                    <p>Total Active Students</p>
                     <h2>{{ $totalStudents }}</h2>
-                    <small>Registered students</small>
+                    <small>Currently active students</small>
                 </div>
 
             </div>
@@ -135,7 +154,7 @@
                 <div>
                     <p>Male Students</p>
                     <h2>{{ $maleStudents }}</h2>
-                    <small>Male registrations</small>
+                    <small>Active male students</small>
                 </div>
 
             </div>
@@ -147,7 +166,7 @@
                 <div>
                     <p>Female Students</p>
                     <h2>{{ $femaleStudents }}</h2>
-                    <small>Female registrations</small>
+                    <small>Active female students</small>
                 </div>
 
             </div>
@@ -163,22 +182,21 @@
 
                     <div>
                         <h2>Student Management</h2>
-                        <p>View and manage registered students.</p>
+                        <p>View and manage active students.</p>
                     </div>
 
                 </div>
 
                 <!-- Database Search -->
-
                 <form action="{{ route('dashboard') }}"
-                    method="GET"
-                    class="student-search-form d-flex align-items-center gap-2 flex-wrap">
+                      method="GET"
+                      class="student-search-form d-flex align-items-center gap-2 flex-wrap">
 
                     <input type="text"
-                        name="search"
-                        class="form-control"
-                        value="{{ $search }}"
-                        placeholder="Search by ID, name, email or phone...">
+                           name="search"
+                           class="form-control"
+                           value="{{ $search }}"
+                           placeholder="Search by ID, name, email or phone...">
 
                     <button type="submit" class="btn btn-primary">
                         Search
@@ -186,7 +204,7 @@
 
                     @if($search)
                         <a href="{{ route('dashboard') }}"
-                        class="btn btn-outline-secondary">
+                           class="btn btn-outline-secondary">
                             Clear
                         </a>
                     @endif
@@ -215,43 +233,55 @@
 
                                 <tr>
 
+                                    <!-- Student ID -->
                                     <td>
                                         <span class="student-id">
                                             {{ $student->reg_no }}
                                         </span>
                                     </td>
 
+                                    <!-- Student Name -->
                                     <td>
 
                                         <div class="student-name">
 
                                             <div class="student-avatar">
-                                                {{ strtoupper(substr($student->name, 0, 1)) }}
+                                                {{ strtoupper(substr($student->user->name ?? 'N', 0, 1)) }}
                                             </div>
 
-                                            <strong>{{ $student->name }}</strong>
+                                            <strong>
+                                                {{ $student->user->name ?? 'N/A' }}
+                                            </strong>
 
                                         </div>
 
                                     </td>
 
+                                    <!-- Email -->
                                     <td>
-                                        {{ $student->email ?? 'N/A' }}
+                                        {{ $student->user->email ?? 'N/A' }}
                                     </td>
 
+                                    <!-- Phone -->
                                     <td>
                                         {{ $student->phone ?? 'N/A' }}
                                     </td>
 
+                                    <!-- Details -->
                                     <td>
+
                                         <button type="button"
                                                 class="btn btn-sm btn-outline-info"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#studentDetailsModal{{ $student->id }}">
+
                                             View Details
+
                                         </button>
+
                                     </td>
 
+                                    <!-- Actions -->
                                     <td>
 
                                         <div class="action-buttons">
@@ -260,7 +290,9 @@
 
                                                 <a href="{{ route('student.edit', $student->id) }}"
                                                    class="btn btn-sm btn-outline-primary">
+
                                                     Edit
+
                                                 </a>
 
                                             @endif
@@ -277,7 +309,9 @@
 
                                                     <button type="submit"
                                                             class="btn btn-sm btn-outline-danger">
+
                                                         Withdraw
+
                                                     </button>
 
                                                 </form>
@@ -294,7 +328,7 @@
 
                                 <tr>
                                     <td colspan="6" class="empty-message">
-                                        No students found.
+                                        No active students found.
                                     </td>
                                 </tr>
 
@@ -307,22 +341,23 @@
                 </div>
 
                 <!-- Pagination -->
-               <!-- Pagination -->
-            <div class="student-pagination mt-4">
+                <div class="student-pagination mt-4">
 
-                <div class="pagination-info mb-3">
-                    Showing
-                    <strong>{{ $students->firstItem() ?? 0 }}</strong>
-                    to
-                    <strong>{{ $students->lastItem() ?? 0 }}</strong>
-                    of
-                    <strong>{{ $students->total() }}</strong>
-                    students.
+                    <div class="pagination-info mb-3">
+
+                        Showing
+                        <strong>{{ $students->firstItem() ?? 0 }}</strong>
+                        to
+                        <strong>{{ $students->lastItem() ?? 0 }}</strong>
+                        of
+                        <strong>{{ $students->total() }}</strong>
+                        active students.
+
+                    </div>
+
+                    {{ $students->links() }}
+
                 </div>
-
-                {{ $students->links() }}
-
-            </div>
 
             </section>
 
@@ -355,7 +390,9 @@
 
                     <div class="modal-header">
 
-                        <h5 class="modal-title">Student Details</h5>
+                        <h5 class="modal-title">
+                            Student Details
+                        </h5>
 
                         <button type="button"
                                 class="btn-close btn-close-white"
@@ -367,21 +404,50 @@
 
                     <div class="modal-body">
 
-                        <p><strong>Student ID:</strong> {{ $student->reg_no }}</p>
+                        <p>
+                            <strong>Student ID:</strong>
+                            {{ $student->reg_no }}
+                        </p>
 
-                        <p><strong>Name:</strong> {{ $student->name }}</p>
+                        <p>
+                            <strong>Name:</strong>
+                            {{ $student->user->name ?? 'N/A' }}
+                        </p>
 
-                        <p><strong>Email:</strong> {{ $student->email ?? 'N/A' }}</p>
+                        <p>
+                            <strong>Email:</strong>
+                            {{ $student->user->email ?? 'N/A' }}
+                        </p>
 
-                        <p><strong>Phone:</strong> {{ $student->phone ?? 'N/A' }}</p>
+                        <p>
+                            <strong>Phone:</strong>
+                            {{ $student->phone ?? 'N/A' }}
+                        </p>
 
-                        <p><strong>Address:</strong> {{ $student->Address }}</p>
+                        <p>
+                            <strong>Address:</strong>
+                            {{ $student->Address ?? 'N/A' }}
+                        </p>
 
-                        <p><strong>Date of Birth:</strong> {{ $student->dob }}</p>
+                        <p>
+                            <strong>Date of Birth:</strong>
+                            {{ $student->dob }}
+                        </p>
 
-                        <p><strong>Age:</strong> {{ $student->Age ?? 'N/A' }}</p>
+                        <p>
+                            <strong>Age:</strong>
+                            {{ $student->Age ?? 'N/A' }}
+                        </p>
 
-                        <p><strong>Gender:</strong> {{ ucfirst($student->gender ?? 'N/A') }}</p>
+                        <p>
+                            <strong>Gender:</strong>
+                            {{ ucfirst($student->gender ?? 'N/A') }}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+                            {{ ucfirst($student->status) }}
+                        </p>
 
                     </div>
 
@@ -390,7 +456,9 @@
                         <button type="button"
                                 class="btn btn-outline-info"
                                 data-bs-dismiss="modal">
+
                             Close
+
                         </button>
 
                     </div>

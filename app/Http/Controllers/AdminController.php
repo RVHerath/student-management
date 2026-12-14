@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Student;
+use App\Models\User;
+use App\Models\Role;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class AdminController extends Controller
@@ -13,32 +16,42 @@ class AdminController extends Controller
     // Dashboard
     public function dashboard(Request $request)
     {
-        // Database-based student search
         $search = $request->input('search');
 
-        $studentQuery = Student::query();
+        // Show active students only
+        $studentQuery = Student::with('user')
+            ->where('status', 'active');
 
+        // Search students using their profile and user account
         if ($search) {
             $studentQuery->where(function ($query) use ($search) {
+
                 $query->where('reg_no', 'like', "%{$search}%")
-                    ->orWhere('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+
             });
         }
 
-        // Pagination: 10 students per page
+        // Paginated student records
         $students = $studentQuery
             ->orderBy('id', 'desc')
             ->paginate(10)
             ->withQueryString();
 
-        // Dashboard statistics
-        $totalStudents = Student::count();
+        // Active student statistics
+        $totalStudents = Student::where('status', 'active')->count();
 
-        $maleStudents = Student::where('gender', 'male')->count();
+        $maleStudents = Student::where('status', 'active')
+            ->where('gender', 'male')
+            ->count();
 
-        $femaleStudents = Student::where('gender', 'female')->count();
+        $femaleStudents = Student::where('status', 'active')
+            ->where('gender', 'female')
+            ->count();
 
         return response()
             ->view('dashboard', compact(
@@ -143,17 +156,54 @@ class AdminController extends Controller
     public function storeStudent(Request $request)
     {
         $validated = $request->validate([
-            'reg_no' => 'required',
-            'name' => 'required',
-            'Address' => 'required',
-            'dob' => 'required|date',
-            'Age' => 'nullable|integer',
-            'email' => 'nullable|email',
-            'phone' => 'nullable',
-            'gender' => 'nullable',
+            'reg_no' => 'required|string|max:255|unique:students,reg_no',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'Address' => 'required|string|max:255',
+            'dob' => 'required|date|before:today',
+            'Age' => 'nullable|integer|min:1|max:150',
+            'phone' => 'required|string|max:20',
+            'gender' => 'required|in:male,female,other',
         ]);
 
-        Student::create($validated);
+        DB::transaction(function () use ($validated) {
+
+            // Find Student role
+            $studentRole = Role::where('slug', 'student')
+                ->firstOrFail();
+
+            // Create User account
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Str::random(64),
+            ]);
+
+            // Set account status
+            $user->status = 'pending';
+            $user->save();
+
+            // Create Student profile
+            $student = new Student([
+                'reg_no' => $validated['reg_no'],
+                'Address' => $validated['Address'],
+                'dob' => $validated['dob'],
+                'Age' => $validated['Age'] ?? null,
+                'phone' => $validated['phone'],
+                'gender' => $validated['gender'],
+                'status' => 'active',
+            ]);
+
+            // Temporary legacy columns
+            $student->name = $validated['name'];
+            $student->email = $validated['email'];
+
+            // Connect Student profile to User
+            $user->student()->save($student);
+
+            // Assign Student role
+            $user->roles()->attach($studentRole->id);
+        });
 
         return redirect()->route('dashboard')
             ->with('success', 'Student registered successfully!');
@@ -162,7 +212,7 @@ class AdminController extends Controller
     // Edit Student
     public function editStudent($id)
     {
-        $student = Student::findOrFail($id);
+        $student = Student::with('user')->findOrFail($id);
 
         return view('edit-student', compact('student'));
     }
@@ -170,33 +220,86 @@ class AdminController extends Controller
     // Update Student
     public function updateStudent(Request $request, $id)
     {
-        $student = Student::findOrFail($id);
+        $student = Student::with('user')->findOrFail($id);
+
+        // Ensure Student has a linked User account
+        if (!$student->user) {
+            abort(409, 'This student does not have a linked user account.');
+        }
+
+        // Prevent editing withdrawn students
+        if ($student->status === 'withdrawn') {
+            abort(409, 'Withdrawn students cannot be edited.');
+        }
 
         $validated = $request->validate([
-            'reg_no' => 'required',
-            'name' => 'required',
-            'Address' => 'required',
-            'dob' => 'required|date',
-            'Age' => 'nullable|integer',
-            'email' => 'nullable|email',
-            'phone' => 'nullable',
-            'gender' => 'nullable',
+            'reg_no' => 'required|string|max:255|unique:students,reg_no,' . $student->id,
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . $student->user_id,
+            'Address' => 'required|string|max:255',
+            'dob' => 'required|date|before:today',
+            'Age' => 'nullable|integer|min:1|max:150',
+            'phone' => 'required|string|max:20',
+            'gender' => 'required|in:male,female,other',
         ]);
 
-        $student->update($validated);
+        DB::transaction(function () use ($student, $validated) {
+
+            // Update User account
+            $user = $student->user;
+
+            $user->name = $validated['name'];
+            $user->email = $validated['email'];
+            $user->save();
+
+            // Update Student profile
+            $student->reg_no = $validated['reg_no'];
+            $student->Address = $validated['Address'];
+            $student->dob = $validated['dob'];
+            $student->Age = $validated['Age'] ?? null;
+            $student->phone = $validated['phone'];
+            $student->gender = $validated['gender'];
+
+            // Temporary legacy columns
+            $student->name = $validated['name'];
+            $student->email = $validated['email'];
+
+            $student->save();
+        });
 
         return redirect()->route('dashboard')
             ->with('success', 'Student updated successfully!');
     }
 
-    // Delete Student
+    // Withdraw Student
     public function deleteStudent($id)
     {
-        $student = Student::findOrFail($id);
+        $student = Student::with('user')->findOrFail($id);
 
-        $student->delete();
+        // Ensure Student has a linked User account
+        if (!$student->user) {
+            abort(409, 'This student does not have a linked user account.');
+        }
+
+        // Prevent repeated withdrawal
+        if ($student->status === 'withdrawn') {
+            return redirect()->route('dashboard')
+                ->with('success', 'Student is already withdrawn.');
+        }
+
+        DB::transaction(function () use ($student) {
+
+            // Update Student status
+            $student->status = 'withdrawn';
+            $student->save();
+
+            // Deactivate associated User account
+            $user = $student->user;
+            $user->status = 'inactive';
+            $user->save();
+        });
 
         return redirect()->route('dashboard')
-            ->with('success', 'Student deleted successfully!');
+            ->with('success', 'Student withdrawn successfully!');
     }
 }
