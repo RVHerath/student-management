@@ -18,19 +18,27 @@ class AdminController extends Controller
     {
         $search = $request->input('search');
 
-        // Show active students only
+        /*
+        |--------------------------------------------------------------------------
+        | Student Management Table
+        |--------------------------------------------------------------------------
+        */
+
+        // Display active students only
         $studentQuery = Student::with('user')
             ->where('status', 'active');
 
-        // Search students using their profile and user account
+        // Search students
         if ($search) {
             $studentQuery->where(function ($query) use ($search) {
 
                 $query->where('reg_no', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%")
                     ->orWhereHas('user', function ($userQuery) use ($search) {
+
                         $userQuery->where('name', 'like', "%{$search}%")
                             ->orWhere('email', 'like', "%{$search}%");
+
                     });
 
             });
@@ -42,29 +50,213 @@ class AdminController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        // Active student statistics
-        $totalStudents = Student::where('status', 'active')->count();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Student Statistics
+        |--------------------------------------------------------------------------
+        */
+
+        // Total students (all academic statuses)
+        $totalStudents = Student::count();
+
+        // Active students
+        $activeStudents = Student::where('status', 'active')
+            ->count();
+
+        // Withdrawn students
+        $withdrawnStudents = Student::where('status', 'withdrawn')
+            ->count();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Gender Statistics
+        |--------------------------------------------------------------------------
+        */
+
+        // Male active students
         $maleStudents = Student::where('status', 'active')
             ->where('gender', 'male')
             ->count();
 
+        // Female active students
         $femaleStudents = Student::where('status', 'active')
             ->where('gender', 'female')
             ->count();
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | Student Academic Status Statistics
+        |--------------------------------------------------------------------------
+        */
+
+        $studentStatusCounts = Student::select(
+                'status',
+                DB::raw('COUNT(*) as total')
+            )
+            ->groupBy('status')
+            ->get();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Student Account Statistics
+        |--------------------------------------------------------------------------
+        |
+        | Count only users linked to student profiles.
+        | Admin accounts are excluded.
+        |
+        */
+
+        // Pending student accounts
+        $pendingStudentAccounts = Student::join(
+                'users',
+                'students.user_id',
+                '=',
+                'users.id'
+            )
+            ->where('users.status', 'pending')
+            ->count();
+
+        // Active student accounts
+        $activeStudentAccounts = Student::join(
+                'users',
+                'students.user_id',
+                '=',
+                'users.id'
+            )
+            ->where('users.status', 'active')
+            ->count();
+
+        // Inactive student accounts
+        $inactiveStudentAccounts = Student::join(
+                'users',
+                'students.user_id',
+                '=',
+                'users.id'
+            )
+            ->where('users.status', 'inactive')
+            ->count();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Account Status Breakdown
+        |--------------------------------------------------------------------------
+        */
+
+        $accountStatusCounts = Student::join(
+                'users',
+                'students.user_id',
+                '=',
+                'users.id'
+            )
+            ->select(
+                'users.status',
+                DB::raw('COUNT(*) as total')
+            )
+            ->groupBy('users.status')
+            ->get();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Monthly Student Registrations
+        |--------------------------------------------------------------------------
+        |
+        | Display registrations from the last six months,
+        | including months with zero registrations.
+        |
+        */
+
+        $startMonth = now()
+            ->startOfMonth()
+            ->subMonths(5);
+
+        $endMonth = now()->endOfMonth();
+
+        // Get monthly registration counts from database
+        $monthlyRegistrationCounts = Student::selectRaw("
+                DATE_FORMAT(created_at, '%Y-%m') as month,
+                COUNT(*) as total
+            ")
+            ->whereBetween('created_at', [
+                $startMonth,
+                $endMonth
+            ])
+            ->groupBy('month')
+            ->orderBy('month')
+            ->pluck('total', 'month');
+
+        // Prepare chart data for all six months
+        $monthlyRegistrations = collect();
+
+        for ($i = 0; $i < 6; $i++) {
+
+            $month = $startMonth->copy()->addMonths($i);
+
+            $monthKey = $month->format('Y-m');
+
+            $monthlyRegistrations->push([
+                'month' => $monthKey,
+                'label' => $month->format('M Y'),
+                'total' => (int) ($monthlyRegistrationCounts[$monthKey] ?? 0),
+            ]);
+        }
+
+        // Chart labels
+        $registrationMonths = $monthlyRegistrations
+            ->pluck('label')
+            ->values();
+
+        // Chart values
+        $registrationTotals = $monthlyRegistrations
+            ->pluck('total')
+            ->values();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Return Dashboard
+        |--------------------------------------------------------------------------
+        */
+
         return response()
             ->view('dashboard', compact(
+                // Student table
                 'students',
+                'search',
+
+                // Student statistics
                 'totalStudents',
+                'activeStudents',
+                'withdrawnStudents',
+
+                // Gender statistics
                 'maleStudents',
                 'femaleStudents',
-                'search'
+
+                // Academic status
+                'studentStatusCounts',
+
+                // Account statistics
+                'pendingStudentAccounts',
+                'activeStudentAccounts',
+                'inactiveStudentAccounts',
+                'accountStatusCounts',
+
+                // Monthly registrations
+                'monthlyRegistrations',
+                'registrationMonths',
+                'registrationTotals'
             ))
             ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');
     }
+
 
     // Show Login Page
     public function login()
@@ -75,6 +267,7 @@ class AdminController extends Controller
 
         return view('auth.login');
     }
+
 
     // Authenticate User
     public function authenticate(Request $request)
@@ -87,6 +280,7 @@ class AdminController extends Controller
         $key = Str::lower($request->input('email')) . '|' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
+
             $seconds = RateLimiter::availableIn($key);
 
             return back()->withErrors([
@@ -101,6 +295,7 @@ class AdminController extends Controller
             $credentials,
             $request->boolean('remember')
         )) {
+
             RateLimiter::clear($key);
 
             $request->session()->regenerate();
@@ -112,6 +307,7 @@ class AdminController extends Controller
         RateLimiter::hit($key, 900);
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
+
             $seconds = RateLimiter::availableIn($key);
 
             return back()->withErrors([
@@ -123,6 +319,7 @@ class AdminController extends Controller
             'email' => 'Invalid email or password.',
         ])->onlyInput('email');
     }
+
 
     // Logout
     public function logout(Request $request)
@@ -140,11 +337,13 @@ class AdminController extends Controller
             ]);
     }
 
+
     // About Page
     public function about()
     {
         return view('about');
     }
+
 
     // Contact Page
     public function contact()
@@ -152,7 +351,13 @@ class AdminController extends Controller
         return view('contact');
     }
 
-    // Register Student
+
+    /*
+    |--------------------------------------------------------------------------
+    | Register Student
+    |--------------------------------------------------------------------------
+    */
+
     public function storeStudent(Request $request)
     {
         $validated = $request->validate([
@@ -209,7 +414,13 @@ class AdminController extends Controller
             ->with('success', 'Student registered successfully!');
     }
 
-    // Edit Student
+
+    /*
+    |--------------------------------------------------------------------------
+    | Edit Student
+    |--------------------------------------------------------------------------
+    */
+
     public function editStudent($id)
     {
         $student = Student::with('user')->findOrFail($id);
@@ -217,7 +428,13 @@ class AdminController extends Controller
         return view('edit-student', compact('student'));
     }
 
-    // Update Student
+
+    /*
+    |--------------------------------------------------------------------------
+    | Update Student
+    |--------------------------------------------------------------------------
+    */
+
     public function updateStudent(Request $request, $id)
     {
         $student = Student::with('user')->findOrFail($id);
@@ -271,7 +488,13 @@ class AdminController extends Controller
             ->with('success', 'Student updated successfully!');
     }
 
-    // Withdraw Student
+
+    /*
+    |--------------------------------------------------------------------------
+    | Withdraw Student
+    |--------------------------------------------------------------------------
+    */
+
     public function deleteStudent($id)
     {
         $student = Student::with('user')->findOrFail($id);
@@ -283,13 +506,14 @@ class AdminController extends Controller
 
         // Prevent repeated withdrawal
         if ($student->status === 'withdrawn') {
+
             return redirect()->route('dashboard')
                 ->with('success', 'Student is already withdrawn.');
         }
 
         DB::transaction(function () use ($student) {
 
-            // Update Student status
+            // Update Student academic status
             $student->status = 'withdrawn';
             $student->save();
 
