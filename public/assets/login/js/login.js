@@ -1,1 +1,26 @@
-(function(){document.querySelectorAll('[data-pw-toggle]').forEach(function(b){b.addEventListener('click',function(){var inp=document.getElementById(b.getAttribute('data-pw-toggle'));if(!inp)return;var show=inp.type==='password';inp.type=show?'text':'password';b.setAttribute('aria-pressed',show?'true':'false');b.textContent=show?'Hide':'Show';});});var f=document.querySelector('form[data-auth]');if(f){f.addEventListener('submit',function(e){e.preventDefault();var ok=true;f.querySelectorAll('input[required]').forEach(function(i){if(!i.value||!i.checkValidity()){ok=false;i.setAttribute('aria-invalid','true');}else{i.removeAttribute('aria-invalid');}});if(!ok)return;var btn=f.querySelector('[type=submit]');if(btn){btn.textContent='Signing in…';setTimeout(function(){btn.textContent='✓ Signed in';},700);}});}})();
+(function () {
+    'use strict';
+
+    const passwordButtons = document.querySelectorAll('[data-pw-toggle]');
+
+    passwordButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            const inputId = button.getAttribute('data-pw-toggle');
+            const passwordInput = document.getElementById(inputId);
+
+            if (!passwordInput) return;
+
+            const isPasswordHidden = passwordInput.type === 'password';
+
+            passwordInput.type = isPasswordHidden ? 'text' : 'password';
+
+            button.setAttribute(
+                'aria-pressed',
+                isPasswordHidden ? 'true' : 'false'
+            );
+
+            button.textContent = isPasswordHidden ? 'Hide' : 'Show';
+        });
+    });
+
+})();

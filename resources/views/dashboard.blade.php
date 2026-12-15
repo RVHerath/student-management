@@ -1,2 +1,2 @@
-{{-- Backward-compatible view alias. The canonical dashboard is admin/dashboard.blade.php. --}}
+{{-- Backward-compatible view alias. --}}
 @include('admin.dashboard')
