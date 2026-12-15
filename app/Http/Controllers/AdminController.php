@@ -304,9 +304,9 @@ class AdminController extends Controller
         }
 
         // Record failed login attempt
-        RateLimiter::hit($key, 900);
+        RateLimiter::hit($key, 180);
 
-        if (RateLimiter::tooManyAttempts($key, 5)) {
+        if (RateLimiter::tooManyAttempts($key, 6)) {
 
             $seconds = RateLimiter::availableIn($key);
 

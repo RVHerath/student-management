@@ -124,7 +124,9 @@
                     </label>
 
                     <span class="vs-link">
-                        Contact administrator for password reset
+                        <a href="{{ route('password.request') }}" class="text-decoration-none">
+                            Forgot Password?
+                        </a>
                     </span>
 
                 </div>

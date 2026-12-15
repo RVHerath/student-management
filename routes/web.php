@@ -1,31 +1,105 @@
+
 <?php
 
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\DegreeProgramController;
 
 Route::get('/', function () {
-    // The login endpoint redirects authenticated users to the correct role portal.
     return redirect()->route('admin.login');
 });
 
+// Protected routes.
 Route::middleware(['auth', 'active', 'prevent.back'])->group(function () {
-    // Admin and academic staff dashboard. The student directory requires both permissions.
+
+    // Dashboard routes.
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])
         ->middleware(['permission:dashboard.view', 'permission:students.view'])
         ->name('dashboard');
 
-    // Student-only portal; it shows only the authenticated student's own profile.
     Route::get('/student/dashboard', [DashboardController::class, 'studentDashboard'])
         ->middleware('permission:dashboard.view')
         ->name('student.dashboard');
 
-    // Staff landing page; scoped academic dashboards will be added with department/course modules.
     Route::get('/staff/dashboard', [DashboardController::class, 'staffDashboard'])
         ->middleware('permission:dashboard.view')
         ->name('staff.dashboard');
+
+    // Faculty Management Routes.
+    Route::middleware('permission:faculties.view')->group(function () {
+
+        Route::get('/faculties', [FacultyController::class, 'index'])
+            ->name('faculties.index');
+
+        Route::middleware('permission:faculties.manage')->group(function () {
+
+            Route::get('/faculties/create', [FacultyController::class, 'create'])
+                ->name('faculties.create');
+
+            Route::post('/faculties', [FacultyController::class, 'store'])
+                ->name('faculties.store');
+
+            Route::get('/faculties/{faculty}/edit', [FacultyController::class, 'edit'])
+                ->name('faculties.edit');
+
+            Route::put('/faculties/{faculty}', [FacultyController::class, 'update'])
+                ->name('faculties.update');
+        });
+    });
+        // Department Management Routes.
+    Route::middleware('permission:departments.view')->group(function () {
+
+        Route::get('/departments', [DepartmentController::class, 'index'])
+            ->name('departments.index');
+
+        Route::middleware('permission:departments.manage')->group(function () {
+
+            Route::get('/departments/create', [DepartmentController::class, 'create'])
+                ->name('departments.create');
+
+            Route::post('/departments', [DepartmentController::class, 'store'])
+                ->name('departments.store');
+
+            Route::get('/departments/{department}/edit', [DepartmentController::class, 'edit'])
+                ->name('departments.edit');
+
+            Route::put('/departments/{department}', [DepartmentController::class, 'update'])
+                ->name('departments.update');
+
+        });
+
+    });
+
+    // Degree Program Management Routes.
+    Route::middleware('permission:programs.view')->group(function () {
+
+        Route::get('/degree-programs', [DegreeProgramController::class, 'index'])
+            ->name('degree-programs.index');
+
+        Route::middleware('permission:programs.manage')->group(function () {
+
+            Route::get('/degree-programs/create', [DegreeProgramController::class, 'create'])
+                ->name('degree-programs.create');
+
+            Route::post('/degree-programs', [DegreeProgramController::class, 'store'])
+                ->name('degree-programs.store');
+
+            Route::get('/degree-programs/{degreeProgram}/edit', [DegreeProgramController::class, 'edit'])
+                ->name('degree-programs.edit');
+
+            Route::put('/degree-programs/{degreeProgram}', [DegreeProgramController::class, 'update'])
+                ->name('degree-programs.update');
+
+        });
+
+    });
+
 
     // Student registration and management.
     Route::get('/register-student', [StudentController::class, 'create'])
@@ -60,9 +134,27 @@ Route::middleware(['auth', 'active', 'prevent.back'])->group(function () {
         ->name('admin.logout');
 });
 
-// Authentication is intentionally available outside the protected route group.
+// Login routes.
 Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('admin.login');
 
 Route::post('/login', [AuthController::class, 'authenticate'])
     ->name('admin.authenticate');
+
+// Password reset routes.
+Route::middleware('guest')->group(function () {
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])
+        ->name('password.request');
+
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLinkEmail'])
+        ->middleware('throttle:6,1')
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])
+        ->name('password.reset');
+
+    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])
+        ->middleware('throttle:6,1')
+        ->name('password.update');
+});
