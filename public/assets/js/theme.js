@@ -54,9 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const savedTheme = localStorage.getItem('studenthub-theme');
 
-    // Default theme is dark
-    const initialTheme =
-        savedTheme === 'light' ? 'light' : 'dark';
+    const initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
 
     applyTheme(initialTheme);
 

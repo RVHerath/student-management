@@ -1,73 +1,46 @@
-@include('component.head')
+@extends('layouts.app')
 
-<div class="dashboard-wrapper">
-    <aside class="sidebar">
-        <div class="sidebar-brand">
-            <div class="brand-icon">S</div>
-            <h2>Student<span>Hub</span></h2>
+@section('title', 'Staff Workspace')
+@section('page-title', auth()->user()->hasAnyRole(['hod']) ? 'Department workspace' : 'Lecturer workspace')
+@section('page-description', 'Your academic work, assigned courses, and student enrollment overview.')
+
+@section('content')
+    <section class="stats-container module-stats">
+        <article class="stat-card"><div class="stat-icon blue"><x-ui-icon name="calendar" /></div><div><p>{{ auth()->user()->hasAnyRole(['hod']) ? 'Course offerings' : 'Assigned courses' }}</p><h2>{{ $offeringCount }}</h2><small>Visible academic offerings</small></div></article>
+        <article class="stat-card"><div class="stat-icon green"><x-ui-icon name="users" /></div><div><p>Student enrollments</p><h2>{{ $enrollmentCount }}</h2><small>Across your academic scope</small></div></article>
+        <article class="stat-card"><div class="stat-icon purple"><x-ui-icon name="user" /></div><div><p>Account role</p><h2>{{ auth()->user()->hasAnyRole(['hod']) ? 'HOD' : 'Lecturer' }}</h2><small>Academic access</small></div></article>
+    </section>
+
+    <section class="student-section module-panel">
+        <div class="section-header">
+            <div><h2>{{ auth()->user()->hasAnyRole(['hod']) ? 'Academic offerings' : 'My assigned courses' }}</h2><p>Recent course schedules available to your account.</p></div>
+            <a href="{{ route('course-offerings.index') }}" class="btn btn-outline-primary">View offerings</a>
         </div>
-
-        <p class="sidebar-label">STAFF PORTAL</p>
-        <nav class="sidebar-nav">
-            <a href="{{ route('staff.dashboard') }}" class="active">
-                <span>▦</span> My Workspace
-            </a>
-            @if(auth()->user()->student)
-                <a href="{{ route('student.dashboard') }}">
-                    <span>♙</span> My Student Portal
-                </a>
+        <div class="table-responsive">
+            <table class="table student-table align-middle mb-0">
+                <thead><tr><th>Course</th><th>Program</th><th>Academic term</th><th>Lecturer</th><th>Status</th></tr></thead>
+                <tbody>
+                @forelse($offerings as $offering)
+                    <tr>
+                        <td><span class="module-code">{{ $offering->course->code }}</span><strong class="d-block mt-1">{{ $offering->course->name }}</strong></td>
+                        <td>{{ $offering->degreeProgram->code }}</td>
+                        <td>{{ $offering->academic_year }} <span class="d-block text-muted small">Semester {{ $offering->semester }}</span></td>
+                        <td>{{ $offering->lecturer->name ?? 'Not assigned' }}</td>
+                        <td><span class="status-pill {{ $offering->status === 'open' ? 'is-active' : 'is-inactive' }}">{{ ucfirst($offering->status) }}</span></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5"><div class="module-empty"><strong>No offerings assigned yet</strong><span>Course offerings will appear here when available to your role.</span></div></td></tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="portal-shortcuts">
+            @if(auth()->user()->hasPermission('enrollments.view'))
+                <a href="{{ route('enrollments.index') }}" class="portal-shortcut"><x-ui-icon name="list-check" /><strong>Student enrollments</strong><small>View course enrollment records</small></a>
             @endif
-        </nav>
-
-        <div class="sidebar-bottom">
-            <div class="admin-profile">
-                <div class="admin-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
-                <div class="admin-info">
-                    <strong>{{ auth()->user()->name }}</strong>
-                    <small>{{ auth()->user()->email }}</small>
-                </div>
-            </div>
-            <form action="{{ route('admin.logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="logout-btn">Logout</button>
-            </form>
+            @if(auth()->user()->hasPermission('courses.view'))
+                <a href="{{ route('courses.index') }}" class="portal-shortcut"><x-ui-icon name="book" /><strong>Course catalogue</strong><small>Explore academic courses</small></a>
+            @endif
         </div>
-    </aside>
-
-    <main class="main-content">
-        <header class="topbar">
-            <div>
-                <h1>Staff Workspace</h1>
-                <p>Welcome back, {{ auth()->user()->name }}.</p>
-            </div>
-            <div class="topbar-actions">
-                <button type="button" id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
-                    <span id="themeIcon">☀</span>
-                    <span id="themeText">Light Mode</span>
-                </button>
-            </div>
-        </header>
-
-        <section class="student-section">
-            <div class="section-header">
-                <div>
-                    <h2>Your academic workspace is being prepared</h2>
-                    <p>StudentHub has not yet configured department-level or assigned-course access for this staff account.</p>
-                </div>
-            </div>
-            <div class="alert alert-info">
-                To protect student information, the global student directory and unscoped student management are not available to HOD and Lecturer accounts yet. These features will be enabled after department and course-offering assignments are implemented.
-            </div>
-        </section>
-
-        <footer class="dashboard-footer">
-            StudentHub &copy; {{ date('Y') }}
-        </footer>
-    </main>
-</div>
-
-@include('component.script')
-<script src="{{ asset('assets/js/theme.js') }}"></script>
-
-</body>
-</html>
+    </section>
+@endsection

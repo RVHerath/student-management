@@ -6,29 +6,49 @@
         <h2>Student<span>Hub</span></h2>
     </div>
 
-    <p class="sidebar-label">MAIN MENU</p>
+    <p class="sidebar-label">Workspace</p>
 
     <nav class="sidebar-nav">
 
+        @php
+            $dashboardRoute = auth()->user()->hasAnyRole(['super-admin', 'admin'])
+                ? 'dashboard'
+                : (auth()->user()->hasAnyRole(['hod', 'lecturer']) ? 'staff.dashboard' : 'student.dashboard');
+        @endphp
+
         {{-- Dashboard --}}
         @if(auth()->user()->hasPermission('dashboard.view'))
-            <a href="{{ route('dashboard') }}"
-               class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                <span>▦</span> Dashboard
+            <a href="{{ route($dashboardRoute) }}"
+               class="{{ request()->routeIs('dashboard', 'staff.dashboard', 'student.dashboard') ? 'active' : '' }}">
+                <x-ui-icon name="dashboard" /> Dashboard
             </a>
         @endif
 
         {{-- All Students --}}
         @if(auth()->user()->hasPermission('students.view'))
             <a href="{{ route('dashboard') }}#students">
-                <span>♙</span> All Students
+                <x-ui-icon name="users" /> All Students
             </a>
         @endif
 
         {{-- Register Student --}}
         @if(auth()->user()->hasPermission('students.create'))
             <a href="{{ route('student.register') }}">
-                <span>＋</span> Register Student
+                <x-ui-icon name="user-plus" /> Register Student
+            </a>
+        @endif
+
+        @if(auth()->user()->hasAnyRole(['super-admin', 'admin']) && auth()->user()->hasPermission('students.update'))
+            <a href="{{ route('student-accounts.pending') }}"
+               class="{{ request()->routeIs('student-accounts.*') ? 'active' : '' }}">
+                <x-ui-icon name="check" /> Student Account Approvals
+            </a>
+        @endif
+
+        @if(auth()->user()->hasAnyRole(['super-admin', 'admin']) && auth()->user()->hasPermission('lecturers.manage'))
+            <a href="{{ route('staff-accounts.index') }}"
+               class="{{ request()->routeIs('staff-accounts.*') ? 'active' : '' }}">
+                <x-ui-icon name="users" /> Staff Accounts
             </a>
         @endif
 
@@ -36,7 +56,7 @@
         @if(auth()->user()->hasPermission('faculties.view'))
             <a href="{{ route('faculties.index') }}"
                class="{{ request()->routeIs('faculties.*') ? 'active' : '' }}">
-                <span>▤</span> Faculty Management
+                <x-ui-icon name="building" /> Faculty Management
             </a>
         @endif
 
@@ -44,7 +64,7 @@
         @if(auth()->user()->hasPermission('departments.view'))
             <a href="{{ route('departments.index') }}"
                class="{{ request()->routeIs('departments.*') ? 'active' : '' }}">
-                <span>▣</span> Department Management
+                <x-ui-icon name="sitemap" /> Department Management
             </a>
         @endif
 
@@ -52,7 +72,77 @@
         @if(auth()->user()->hasPermission('programs.view'))
             <a href="{{ route('degree-programs.index') }}"
                class="{{ request()->routeIs('degree-programs.*') ? 'active' : '' }}">
-                <span>🎓</span> Degree Programs
+                <x-ui-icon name="graduation-cap" /> Degree Programs
+            </a>
+        @endif
+
+        @if(auth()->user()->hasPermission('courses.view'))
+            <a href="{{ route('courses.index') }}"
+               class="{{ request()->routeIs('courses.*') ? 'active' : '' }}">
+                <x-ui-icon name="book" /> Courses
+            </a>
+        @endif
+
+        @if(auth()->user()->hasPermission('course_offerings.view'))
+            <a href="{{ route('course-offerings.index') }}"
+               class="{{ request()->routeIs('course-offerings.*') ? 'active' : '' }}">
+                <x-ui-icon name="calendar" /> Course Offerings
+            </a>
+        @endif
+
+        @if(auth()->user()->hasPermission('enrollments.view'))
+            <a href="{{ route('enrollments.index') }}"
+               class="{{ request()->routeIs('enrollments.*') ? 'active' : '' }}">
+                <x-ui-icon name="list-check" /> Enrollments
+            </a>
+        @endif
+
+        @if(auth()->user()->hasPermission('attendance.view'))
+            <a href="{{ route('attendance.index') }}"
+               class="{{ request()->routeIs('attendance.*') ? 'active' : '' }}">
+                <x-ui-icon name="clock" /> Attendance
+            </a>
+        @endif
+
+        @if(auth()->user()->hasPermission('quizzes.view'))
+            <a href="{{ route('quizzes.index') }}"
+               class="{{ request()->routeIs('quizzes.*', 'quiz-attempts.*') ? 'active' : '' }}">
+                <x-ui-icon name="clipboard" /> Quizzes
+            </a>
+        @endif
+
+        @if(auth()->user()->hasPermission('examinations.view'))
+            <a href="{{ route('examinations.index') }}"
+               class="{{ request()->routeIs('examinations.*') ? 'active' : '' }}">
+                <x-ui-icon name="document" /> Examinations & Results
+            </a>
+        @endif
+
+        @if(auth()->user()->hasPermission('timetable.view'))
+            <a href="{{ route('timetable.index') }}"
+               class="{{ request()->routeIs('timetable.*') ? 'active' : '' }}">
+                <x-ui-icon name="calendar" /> Timetable
+            </a>
+        @endif
+
+        @if(auth()->user()->hasPermission('finance.view'))
+            <a href="{{ route('fees.index') }}"
+               class="{{ request()->routeIs('fees.*') ? 'active' : '' }}">
+                <x-ui-icon name="credit-card" /> Fees & Payments
+            </a>
+        @endif
+
+        @if(auth()->user()->hasPermission('notifications.view'))
+            <a href="{{ route('notifications.index') }}"
+               class="{{ request()->routeIs('notifications.*') ? 'active' : '' }}">
+                <x-ui-icon name="bell" /> Notifications
+            </a>
+        @endif
+
+        @if(auth()->user()->hasPermission('reports.view'))
+            <a href="{{ route('reports.index') }}"
+               class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">
+                <x-ui-icon name="chart" /> Reports & Analytics
             </a>
         @endif
 
@@ -60,22 +150,22 @@
         @if(auth()->user()->student)
             <a href="{{ route('student.dashboard') }}"
                class="{{ request()->routeIs('student.dashboard') ? 'active' : '' }}">
-                <span>♙</span> My Student Portal
+                <x-ui-icon name="user" /> My Student Portal
             </a>
         @endif
 
     </nav>
 
-    <p class="sidebar-label">GENERAL</p>
+    <p class="sidebar-label">Information</p>
 
     <nav class="sidebar-nav">
 
         <a href="{{ route('admin.about') }}">
-            <span>ⓘ</span> About Us
+            <x-ui-icon name="info" /> About Us
         </a>
 
         <a href="{{ route('admin.contact') }}">
-            <span>✉</span> Contact Us
+            <x-ui-icon name="mail" /> Contact Us
         </a>
 
     </nav>

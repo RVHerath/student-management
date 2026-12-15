@@ -4,14 +4,15 @@
 ========================================= */
 
 :root {
-    --bg-main: #0b1413;
-    --bg-card: #11211f;
-    --bg-input: #142825;
-    --border: #28443f;
-    --primary: #0d9488;
-    --primary-light: #5eead4;
-    --text-main: #f0fdfa;
-    --text-muted: #91aaa5;
+    --bg-main: #f3f5f6;
+    --bg-card: #ffffff;
+    --bg-input: #ffffff;
+    --border: #dce4e7;
+    --primary: #176b65;
+    --primary-light: #176b65;
+    --text-main: #172b3a;
+    --text-secondary: #344b5a;
+    --text-muted: #607482;
 }
 
 * {
@@ -38,7 +39,7 @@ body {
     min-height: 100vh;
     display: grid;
     grid-template-columns: 0.9fr 1.1fr;
-    background: var(--bg-main);
+    background: var(--bg-card);
 }
 
 /* =========================================
@@ -50,6 +51,7 @@ body {
     align-items: center;
     justify-content: center;
     padding: 55px 40px;
+    background: var(--bg-card);
 }
 
 .vs-fw {
@@ -65,8 +67,8 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 11px;
-    margin-bottom: 55px;
-    color: var(--primary-light);
+    margin-bottom: 45px;
+    color: var(--text-main);
     text-decoration: none;
     font-size: 1.3rem;
     font-weight: 800;
@@ -74,7 +76,7 @@ body {
 }
 
 .vs-brand:hover {
-    color: #99f6e4;
+    color: var(--primary);
 }
 
 .vs-brand-icon {
@@ -83,11 +85,11 @@ body {
     justify-content: center;
     width: 39px;
     height: 39px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #0d9488, #14b8a6);
+    border-radius: 8px;
+    background: var(--primary);
     color: #fff;
     font-size: 1.2rem;
-    box-shadow: 0 5px 18px rgba(13, 148, 136, .25);
+    box-shadow: none;
 }
 
 /* =========================================
@@ -100,10 +102,10 @@ body {
 
 .vs-h1 {
     margin: 0 0 10px;
-    color: #fff;
+    color: var(--text-main);
     font-size: clamp(2rem, 3vw, 2.5rem);
-    font-weight: 800;
-    letter-spacing: -1.2px;
+    font-weight: 700;
+    letter-spacing: -.04em;
 }
 
 .vs-sub {
@@ -133,7 +135,7 @@ body {
 .vs-field label {
     display: block;
     margin-bottom: 9px;
-    color: #c8ded9;
+    color: var(--text-secondary, #344b5a);
     font-size: .88rem;
     font-weight: 650;
 }
@@ -143,22 +145,22 @@ body {
     min-height: 52px;
     padding: 13px 15px;
     border: 1px solid var(--border);
-    border-radius: 11px;
+    border-radius: 7px;
     outline: none;
     background: var(--bg-input);
-    color: #fff;
+    color: var(--text-main);
     font: inherit;
     font-size: .93rem;
     transition: border-color .2s, box-shadow .2s;
 }
 
 .vs-field input::placeholder {
-    color: #718c86;
+    color: #788994;
 }
 
 .vs-field input:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 4px rgba(13, 148, 136, .16);
+    box-shadow: 0 0 0 3px rgba(23, 107, 101, .14);
 }
 
 .vs-field input[aria-invalid="true"] {
@@ -193,7 +195,7 @@ body {
 }
 
 .vs-toggle:hover {
-    color: #fff;
+    color: var(--text-main);
 }
 
 .vs-toggle:focus-visible {
@@ -218,7 +220,7 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    color: #c0d4cf;
+    color: var(--text-secondary);
     font-size: .87rem;
     cursor: pointer;
 }
@@ -232,9 +234,19 @@ body {
 }
 
 .vs-link {
-    color: var(--primary-light);
+    color: var(--primary);
     font-size: .8rem;
     line-height: 1.5;
+}
+
+.vs-link a {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.vs-link a:hover {
+    color: #125a55;
+    text-decoration: underline !important;
 }
 
 /* =========================================
@@ -249,24 +261,22 @@ body {
     min-height: 53px;
     padding: 13px 18px;
     border: 0;
-    border-radius: 11px;
-    background: linear-gradient(135deg, #0d9488, #0faaa0);
+    border-radius: 7px;
+    background: var(--primary);
     color: #fff;
     font: inherit;
     font-size: .96rem;
-    font-weight: 750;
+    font-weight: 650;
     cursor: pointer;
-    transition: transform .2s, box-shadow .2s, filter .2s;
+    transition: background-color .16s ease;
 }
 
 .vs-btn:hover {
-    transform: translateY(-2px);
-    filter: brightness(1.08);
-    box-shadow: 0 12px 25px rgba(13, 148, 136, .25);
+    background: #125a55;
 }
 
 .vs-btn:active {
-    transform: translateY(0);
+    background: #104e49;
 }
 
 .vs-btn:focus-visible {
@@ -281,19 +291,19 @@ body {
 .vs-foot {
     margin-top: 45px;
     padding-top: 20px;
-    border-top: 1px solid #203632;
+    border-top: 1px solid var(--border);
     text-align: center;
 }
 
 .vs-footer-text {
     margin: 0 0 5px;
-    color: #a7c1bb;
+    color: #344b5a;
     font-size: .83rem;
 }
 
 .vs-footer-sub {
     margin: 0;
-    color: #69847e;
+    color: #788994;
     font-size: .76rem;
 }
 
@@ -326,9 +336,9 @@ body {
     inset: 0;
     background: linear-gradient(
         180deg,
-        rgba(5, 20, 18, .05) 0%,
-        rgba(5, 20, 18, .25) 45%,
-        rgba(5, 20, 18, .94) 100%
+        rgba(17, 35, 48, .04) 0%,
+        rgba(17, 35, 48, .34) 42%,
+        rgba(17, 35, 48, .88) 100%
     );
 }
 
@@ -347,7 +357,7 @@ body {
 .vs-quote-label {
     display: inline-block;
     margin-bottom: 17px;
-    color: var(--primary-light);
+    color: #9ce0d8;
     font-size: .76rem;
     font-weight: 800;
     letter-spacing: 2px;
@@ -357,15 +367,15 @@ body {
     margin: 0 0 15px;
     color: #fff;
     font-size: clamp(2rem, 3.5vw, 3.2rem);
-    font-weight: 850;
-    letter-spacing: -1.5px;
+    font-weight: 700;
+    letter-spacing: -.04em;
     line-height: 1.15;
 }
 
 .vs-quote p {
     max-width: 430px;
     margin: 0;
-    color: #d0e4df;
+    color: #e2ebef;
     font-size: 1rem;
     line-height: 1.7;
 }
@@ -491,4 +501,88 @@ body {
         animation-duration: .01ms !important;
     }
 
+}
+
+.student-signup-prompt {
+    margin: 20px 0 0;
+    color: var(--text-muted);
+    text-align: center;
+    font-size: .9rem;
+}
+
+.student-signup-prompt a {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.student-signup-prompt a:hover {
+    text-decoration: underline;
+}
+
+.student-self-register {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 32px 18px;
+    background: var(--bg-main);
+}
+
+.student-self-register-card {
+    width: min(100%, 900px);
+    padding: clamp(24px, 5vw, 52px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-card);
+    box-shadow: 0 4px 18px rgba(24, 45, 54, .08);
+}
+
+.student-self-register-card .vs-brand {
+    margin-bottom: 30px;
+}
+
+.student-self-register-card .vs-heading {
+    margin-bottom: 25px;
+}
+
+.student-self-register-card .form-label {
+    color: var(--text-secondary);
+    font-size: .88rem;
+    font-weight: 650;
+}
+
+.student-self-register-card .form-control,
+.student-self-register-card .form-select {
+    min-height: 46px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-input);
+    color: var(--text-main);
+}
+
+.student-self-register-card textarea.form-control {
+    min-height: 46px;
+}
+
+.student-self-register-card .form-control:focus,
+.student-self-register-card .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(23, 107, 101, .14);
+}
+
+.student-self-register-card .form-control::placeholder {
+    color: #788994;
+}
+
+.student-self-register-card .form-text {
+    color: var(--text-muted);
+}
+
+@media (max-width: 600px) {
+    .student-self-register-card {
+        padding: 24px 18px;
+    }
+
+    .student-self-register-card .vs-brand {
+        margin-bottom: 24px;
+    }
 }

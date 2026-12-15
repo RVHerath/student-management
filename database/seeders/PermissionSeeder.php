@@ -184,6 +184,18 @@ class PermissionSeeder extends Seeder
                 'description' => 'Allows marking student attendance.',
             ],
 
+            // Quizzes
+            [
+                'name' => 'View Quizzes',
+                'slug' => 'quizzes.view',
+                'description' => 'Allows viewing assigned and published quizzes.',
+            ],
+            [
+                'name' => 'Manage Quizzes',
+                'slug' => 'quizzes.manage',
+                'description' => 'Allows creating quizzes and grading responses.',
+            ],
+
             // Examinations
             [
                 'name' => 'View Examinations',

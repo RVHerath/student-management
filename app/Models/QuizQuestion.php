@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class QuizQuestion extends Model
+{
+    protected $fillable = [
+        'quiz_id',
+        'type',
+        'prompt',
+        'options',
+        'correct_answer',
+        'marks',
+        'sort_order',
+    ];
+
+    protected function casts(): array
+    {
+        return ['options' => 'array'];
+    }
+
+    public function quiz(): BelongsTo
+    {
+        return $this->belongsTo(Quiz::class);
+    }
+
+    public function responses(): HasMany
+    {
+        return $this->hasMany(QuizResponse::class);
+    }
+}

@@ -54,9 +54,13 @@ class RolePermissionSeeder extends Seeder
                 'enrollments.view',
                 'enrollments.manage',
                 'attendance.view',
+                'attendance.mark',
+                'quizzes.view',
+                'quizzes.manage',
                 'examinations.view',
                 'examinations.manage',
                 'results.view',
+                'results.enter',
                 'results.publish',
                 'timetable.view',
                 'timetable.manage',
@@ -77,6 +81,8 @@ class RolePermissionSeeder extends Seeder
                 'enrollments.view',
                 'attendance.view',
                 'attendance.mark',
+                'quizzes.view',
+                'quizzes.manage',
                 'examinations.view',
                 'examinations.manage',
                 'results.view',
@@ -95,6 +101,7 @@ class RolePermissionSeeder extends Seeder
                 'course_offerings.view',
                 'enrollments.view',
                 'attendance.view',
+                'quizzes.view',
                 'examinations.view',
                 'results.view',
                 'timetable.view',
@@ -114,7 +121,7 @@ class RolePermissionSeeder extends Seeder
 
             foreach ($rolePermissions as $roleSlug => $permissions) {
 
-                if (!$roleIds->has($roleSlug)) {
+                if (! $roleIds->has($roleSlug)) {
                     throw new RuntimeException(
                         "Role not found: {$roleSlug}"
                     );
@@ -122,7 +129,7 @@ class RolePermissionSeeder extends Seeder
 
                 foreach ($permissions as $permissionSlug) {
 
-                    if (!$permissionIds->has($permissionSlug)) {
+                    if (! $permissionIds->has($permissionSlug)) {
                         throw new RuntimeException(
                             "Permission not found: {$permissionSlug}"
                         );
@@ -139,4 +146,3 @@ class RolePermissionSeeder extends Seeder
         });
     }
 }
-

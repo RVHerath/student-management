@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'StudentHub') | StudentHub</title>
+    <link rel="stylesheet" href="{{ asset('assets/bootstrap-5.3.9-dist/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/dashboard.css') }}">
+</head>
+<body>
+<div class="dashboard-wrapper">
+    @include('components.sidebar')
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <p class="page-eyebrow">STUDENTHUB · ACADEMIC SERVICES</p>
+                <h1>@yield('page-title')</h1>
+                <p>@yield('page-description')</p>
+            </div>
+            <div class="topbar-actions">
+                <button type="button" id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+                    <span id="themeIcon">☀</span>
+                    <span id="themeText">Light Mode</span>
+                </button>
+                @yield('page-action')
+            </div>
+        </header>
+
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="status">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+        @if($errors->any())
+            <div class="alert alert-danger" role="alert">
+                <strong>Please review the following:</strong>
+                <ul class="mb-0 mt-2">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @yield('content')
+
+        <footer class="dashboard-footer">StudentHub University Management · {{ date('Y') }}</footer>
+    </main>
+</div>
+<script src="{{ asset('assets/bootstrap-5.3.9-dist/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('assets/js/theme.js') }}"></script>
+@stack('scripts')
+</body>
+</html>

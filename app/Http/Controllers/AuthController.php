@@ -26,7 +26,7 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'max:255'],
         ]);
 
-        $key = Str::lower(trim($credentials['email'])) . '|' . $request->ip();
+        $key = Str::lower(trim($credentials['email'])).'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $seconds = RateLimiter::availableIn($key);
@@ -44,6 +44,10 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             $user = Auth::user();
+            if ($user->must_change_password) {
+                return redirect()->route('password.change');
+            }
+
             $destination = $this->dashboardRouteFor($user);
 
             // Always start at the authenticated user's role-specific portal.
@@ -92,5 +96,4 @@ class AuthController extends Controller
 
         return 'student.dashboard';
     }
-
 }

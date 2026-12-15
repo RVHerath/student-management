@@ -85,7 +85,7 @@
 
             <div class="stat-card">
 
-                <div class="stat-icon blue">▣</div>
+                <div class="stat-icon blue"><x-ui-icon name="sitemap" /></div>
 
                 <div>
                     <p>Total Departments</p>
@@ -97,7 +97,7 @@
 
             <div class="stat-card">
 
-                <div class="stat-icon green">✓</div>
+                <div class="stat-icon green"><x-ui-icon name="check" /></div>
 
                 <div>
                     <p>Active Departments</p>
@@ -109,7 +109,7 @@
 
             <div class="stat-card">
 
-                <div class="stat-icon purple">⊘</div>
+                <div class="stat-icon purple"><x-ui-icon name="document" /></div>
 
                 <div>
                     <p>Inactive Departments</p>

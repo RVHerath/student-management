@@ -45,6 +45,7 @@ class StudentController extends Controller
 
             // Newly registered student accounts must be activated by an administrator.
             $user->status = 'pending';
+            $user->must_change_password = true;
             $user->save();
 
             $student = new Student([
@@ -69,13 +70,66 @@ class StudentController extends Controller
             ->with('success', 'Student registered successfully!');
     }
 
+    public function pendingAccounts()
+    {
+        $this->ensureAdministratorAccess();
+
+        $students = Student::with('user')
+            ->whereHas('user', fn ($query) => $query->whereIn('status', ['pending', 'active']))
+            ->latest()
+            ->paginate(15);
+
+        return view('student-accounts.pending', compact('students'));
+    }
+
+    public function activateAccount(Request $request, Student $student)
+    {
+        $this->ensureAdministratorAccess();
+        $student->loadMissing('user');
+
+        abort_if(! $student->user, 409, 'This student does not have a linked user account.');
+        abort_unless(
+            in_array($student->user->status, ['pending', 'active'], true),
+            409,
+            'This account cannot be activated or assigned a temporary password.'
+        );
+
+        $needsTemporaryPassword = $student->user->status === 'active'
+            || $student->user->must_change_password;
+        $validated = $request->validate([
+            'temporary_password' => [
+                $needsTemporaryPassword ? 'required' : 'nullable',
+                'string',
+                'min:12',
+                'confirmed',
+            ],
+        ]);
+        $wasPending = $student->user->status === 'pending';
+        $userChanges = ['status' => 'active'];
+        if (filled($validated['temporary_password'] ?? null)) {
+            $userChanges['password'] = $validated['temporary_password'];
+            $userChanges['must_change_password'] = true;
+        }
+        $student->user->forceFill($userChanges)->save();
+
+        return redirect()->route('student-accounts.pending')
+            ->with(
+                'success',
+                $wasPending
+                    ? (filled($validated['temporary_password'] ?? null)
+                        ? 'Student account activated with a temporary password. Give it to the student through a secure channel.'
+                        : 'Student account approved. The student can now log in with the password they set during registration.')
+                    : 'Temporary password reset. Give it to the student through a secure channel.'
+            );
+    }
+
     public function edit($id)
     {
         $this->ensureAdministratorAccess();
 
         $student = Student::with('user')->findOrFail($id);
 
-        if (!$student->user) {
+        if (! $student->user) {
             abort(409, 'This student does not have a linked user account.');
         }
 
@@ -92,7 +146,7 @@ class StudentController extends Controller
 
         $student = Student::with('user')->findOrFail($id);
 
-        if (!$student->user) {
+        if (! $student->user) {
             abort(409, 'This student does not have a linked user account.');
         }
 
@@ -101,9 +155,9 @@ class StudentController extends Controller
         }
 
         $validated = $request->validate([
-            'reg_no' => ['required', 'string', 'max:255', 'unique:students,reg_no,' . $student->id],
+            'reg_no' => ['required', 'string', 'max:255', 'unique:students,reg_no,'.$student->id],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $student->user_id],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$student->user_id],
             'Address' => ['required', 'string', 'max:255'],
             'dob' => ['required', 'date', 'before:today'],
             'Age' => ['nullable', 'integer', 'min:1', 'max:150'],
@@ -140,7 +194,7 @@ class StudentController extends Controller
 
         $student = Student::with('user')->findOrFail($id);
 
-        if (!$student->user) {
+        if (! $student->user) {
             abort(409, 'This student does not have a linked user account.');
         }
 
@@ -173,5 +227,4 @@ class StudentController extends Controller
             'Student-wide management is limited to administrators until staff access scopes are configured.'
         );
     }
-
 }

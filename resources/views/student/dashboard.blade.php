@@ -1,98 +1,56 @@
-@include('component.head')
+@extends('layouts.app')
 
-<div class="dashboard-wrapper">
-    <aside class="sidebar">
-        <div class="sidebar-brand">
-            <div class="brand-icon">S</div>
-            <h2>Student<span>Hub</span></h2>
+@section('title', 'Student Portal')
+@section('page-title', 'My student portal')
+@section('page-description', 'Your academic profile, course enrollments, and student services.')
+
+@section('content')
+    <section class="stats-container module-stats">
+        <article class="stat-card"><div class="stat-icon blue"><x-ui-icon name="user" /></div><div><p>Student ID</p><h2>{{ $student->reg_no }}</h2><small>Your registration number</small></div></article>
+        <article class="stat-card"><div class="stat-icon green"><x-ui-icon name="check" /></div><div><p>Academic status</p><h2>{{ ucfirst($student->status) }}</h2><small>Your current student status</small></div></article>
+        <article class="stat-card"><div class="stat-icon purple"><x-ui-icon name="book" /></div><div><p>Course enrollments</p><h2>{{ $student->enrollments->where('status', 'enrolled')->count() }}</h2><small>Currently enrolled courses</small></div></article>
+        <article class="stat-card"><div class="stat-icon blue"><x-ui-icon name="chart" /></div><div><p>Current GPA</p><h2>{{ $academicSummary['gpa'] === null ? '—' : number_format($academicSummary['gpa'], 2) }}</h2><small>{{ $academicSummary['results'] }} published result(s)</small></div></article>
+    </section>
+
+    <section class="student-section module-panel">
+        <div class="section-header">
+            <div><h2>My courses</h2><p>Course offerings connected to your student record.</p></div>
+            <a href="{{ route('enrollments.index') }}" class="btn btn-outline-primary">All enrollments</a>
         </div>
-
-        <p class="sidebar-label">STUDENT PORTAL</p>
-        <nav class="sidebar-nav">
-            <a href="{{ route('student.dashboard') }}" class="active">
-                <span>▦</span> My Dashboard
-            </a>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <div class="admin-profile">
-                <div class="admin-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
-                <div class="admin-info">
-                    <strong>{{ auth()->user()->name }}</strong>
-                    <small>{{ auth()->user()->email }}</small>
-                </div>
-            </div>
-            <form action="{{ route('admin.logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="logout-btn">Logout</button>
-            </form>
+        <div class="table-responsive">
+            <table class="table student-table align-middle mb-0">
+                <thead><tr><th>Course</th><th>Program</th><th>Academic term</th><th>Lecturer</th><th>Status</th></tr></thead>
+                <tbody>
+                @forelse($student->enrollments->sortByDesc('created_at')->take(6) as $enrollment)
+                    <tr>
+                        <td><span class="module-code">{{ $enrollment->courseOffering->course->code }}</span><strong class="d-block mt-1">{{ $enrollment->courseOffering->course->name }}</strong></td>
+                        <td>{{ $enrollment->courseOffering->degreeProgram->code }}</td>
+                        <td>{{ $enrollment->courseOffering->academic_year }}<span class="d-block text-muted small">Semester {{ $enrollment->courseOffering->semester }}</span></td>
+                        <td>{{ $enrollment->courseOffering->lecturer->name ?? 'Not assigned' }}</td>
+                        <td><span class="status-pill {{ in_array($enrollment->status, ['enrolled', 'completed']) ? 'is-active' : 'is-inactive' }}">{{ ucfirst($enrollment->status) }}</span></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5"><div class="module-empty"><strong>No courses enrolled yet</strong><span>Your registered courses will appear here once enrollment is completed.</span></div></td></tr>
+                @endforelse
+                </tbody>
+            </table>
         </div>
-    </aside>
+    </section>
 
-    <main class="main-content">
-        <header class="topbar">
-            <div>
-                <h1>My Student Portal</h1>
-                <p>Welcome back, {{ auth()->user()->name }}.</p>
-            </div>
-            <div class="topbar-actions">
-                <button type="button" id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
-                    <span id="themeIcon">☀</span>
-                    <span id="themeText">Light Mode</span>
-                </button>
-            </div>
-        </header>
-
-        <section class="stats-container">
-            <div class="stat-card">
-                <div class="stat-icon blue">♙</div>
-                <div>
-                    <p>Student ID</p>
-                    <h2>{{ $student->reg_no }}</h2>
-                    <small>Your registration number</small>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon green">✓</div>
-                <div>
-                    <p>Academic Status</p>
-                    <h2>{{ ucfirst($student->status) }}</h2>
-                    <small>Your current student status</small>
-                </div>
-            </div>
-        </section>
-
-        <section class="student-section">
-            <div class="section-header">
-                <div>
-                    <h2>My Profile</h2>
-                    <p>Your personal student information.</p>
-                </div>
-            </div>
-
-            <div class="table-responsive">
-                <table class="table student-table">
-                    <tbody>
-                        <tr><th>Full Name</th><td>{{ auth()->user()->name }}</td></tr>
-                        <tr><th>Email</th><td>{{ auth()->user()->email }}</td></tr>
-                        <tr><th>Student ID</th><td>{{ $student->reg_no }}</td></tr>
-                        <tr><th>Phone</th><td>{{ $student->phone ?? 'Not provided' }}</td></tr>
-                        <tr><th>Date of Birth</th><td>{{ $student->dob ?? 'Not provided' }}</td></tr>
-                        <tr><th>Gender</th><td>{{ ucfirst($student->gender ?? 'Not provided') }}</td></tr>
-                        <tr><th>Address</th><td>{{ $student->Address ?? 'Not provided' }}</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <footer class="dashboard-footer">
-            StudentHub &copy; {{ date('Y') }}
-        </footer>
-    </main>
-</div>
-
-@include('component.script')
-<script src="{{ asset('assets/js/theme.js') }}"></script>
-
-</body>
-</html>
+    <section class="student-section module-panel mt-4">
+        <div class="section-header"><div><h2>My profile</h2><p>Your personal and academic information.</p></div></div>
+        <div class="table-responsive">
+            <table class="table student-table mb-0">
+                <tbody>
+                    <tr><th>Full name</th><td>{{ auth()->user()->name }}</td></tr>
+                    <tr><th>Email</th><td>{{ auth()->user()->email }}</td></tr>
+                    <tr><th>Student ID</th><td>{{ $student->reg_no }}</td></tr>
+                    <tr><th>Phone</th><td>{{ $student->phone ?? 'Not provided' }}</td></tr>
+                    <tr><th>Date of birth</th><td>{{ $student->dob ?? 'Not provided' }}</td></tr>
+                    <tr><th>Gender</th><td>{{ ucfirst($student->gender ?? 'Not provided') }}</td></tr>
+                    <tr><th>Address</th><td>{{ $student->Address ?? 'Not provided' }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+@endsection

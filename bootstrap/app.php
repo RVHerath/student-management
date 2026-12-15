@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Middleware\EnsurePasswordIsChanged;
+use App\Http\Middleware\EnsureUserHasPermission;
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\PreventBackHistory;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,14 +17,16 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/login');
+        $middleware->validateCsrfTokens(except: ['payments/payhere/notify']);
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([
-            'prevent.back' => \App\Http\Middleware\PreventBackHistory::class,
-            'active' => \App\Http\Middleware\EnsureUserIsActive::class,
-            'permission' => \App\Http\Middleware\EnsureUserHasPermission::class,
+            'prevent.back' => PreventBackHistory::class,
+            'active' => EnsureUserIsActive::class,
+            'password.changed' => EnsurePasswordIsChanged::class,
+            'permission' => EnsureUserHasPermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
-

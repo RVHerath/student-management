@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Illuminate\Auth\Events\PasswordReset;
 
 class PasswordResetController extends Controller
 {
@@ -24,9 +24,12 @@ class PasswordResetController extends Controller
             'email' => ['required', 'email', 'max:255'],
         ]);
 
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        $email = (string) $request->input('email');
+        $status = Password::RESET_LINK_SENT;
+
+        if (User::where('email', $email)->where('status', 'active')->exists()) {
+            $status = Password::sendResetLink(['email' => $email]);
+        }
 
         return $status === Password::RESET_LINK_SENT
             ? back()->with('status', __($status))
@@ -69,6 +72,7 @@ class PasswordResetController extends Controller
                 $user->forceFill([
                     'password' => $password,
                     'remember_token' => Str::random(60),
+                    'must_change_password' => false,
                 ])->save();
 
                 event(new PasswordReset($user));

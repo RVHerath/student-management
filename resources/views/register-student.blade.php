@@ -1,133 +1,68 @@
+@extends('layouts.app')
 
-@include('component.head')
+@section('title', 'Register Student')
+@section('page-title', 'Register a student')
+@section('page-description', 'Add a student record and create their login account.')
 
-<div class="container mt-4 mb-5 student-register-page">
-
-    <h2 class="mb-4">Student Registration</h2>
-
-    {{-- Success Message --}}
-    @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
+@section('content')
+    <section class="student-section module-form-card">
+        <div class="section-header">
+            <div><h2>Student details</h2><p>Fields marked as required must be completed.</p></div>
         </div>
-    @endif
 
-    {{-- Validation Errors --}}
-    @if($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+        <form action="{{ route('student.store') }}" method="POST" class="row g-3">
+            @csrf
 
-    <form action="{{ route('student.store') }}" method="POST">
-
-        @csrf
-
-        <div class="row g-3">
-
-            <!-- Student ID -->
             <div class="col-md-6">
-                <label class="form-label">Student ID</label>
-                <input type="text"
-                       name="reg_no"
-                       class="form-control"
-                       placeholder="Enter Student ID"
-                       value="{{ old('reg_no') }}"
-                       required>
+                <label for="reg_no" class="form-label">Student ID</label>
+                <input id="reg_no" name="reg_no" class="form-control" value="{{ old('reg_no') }}" maxlength="255" required>
+                @error('reg_no')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
-
-            <!-- Full Name -->
             <div class="col-md-6">
-                <label class="form-label">Full Name</label>
-                <input type="text"
-                       name="name"
-                       class="form-control"
-                       placeholder="Enter Full Name"
-                       value="{{ old('name') }}"
-                       required>
+                <label for="name" class="form-label">Full name</label>
+                <input id="name" name="name" class="form-control" value="{{ old('name') }}" maxlength="255" autocomplete="name" required>
+                @error('name')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
-
-            <!-- Email Address -->
             <div class="col-md-6">
-                <label class="form-label">Email Address</label>
-                <input type="email"
-                       name="email"
-                       class="form-control"
-                       placeholder="Enter Email Address"
-                       value="{{ old('email') }}"
-                       required>
+                <label for="email" class="form-label">Email address</label>
+                <input id="email" name="email" type="email" class="form-control" value="{{ old('email') }}" maxlength="255" autocomplete="email" required>
+                @error('email')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
-
-            <!-- Phone Number -->
             <div class="col-md-6">
-                <label class="form-label">Phone Number</label>
-                <input type="tel"
-                       name="phone"
-                       class="form-control"
-                       placeholder="Enter Phone Number"
-                       value="{{ old('phone') }}"
-                       required>
+                <label for="phone" class="form-label">Phone number</label>
+                <input id="phone" name="phone" type="tel" class="form-control" value="{{ old('phone') }}" maxlength="20" autocomplete="tel" required>
+                @error('phone')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
-
-            <!-- Date of Birth -->
             <div class="col-md-6">
-                <label class="form-label">Date of Birth</label>
-                <input type="date"
-                       name="dob"
-                       class="form-control"
-                       value="{{ old('dob') }}"
-                       required>
+                <label for="dob" class="form-label">Date of birth</label>
+                <input id="dob" name="dob" type="date" class="form-control" value="{{ old('dob') }}" required>
+                @error('dob')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
-
-            <!-- Age -->
             <div class="col-md-6">
-                <label class="form-label">Age</label>
-                <input type="number"
-                       name="Age"
-                       class="form-control"
-                       placeholder="Enter Age"
-                       value="{{ old('Age') }}">
+                <label for="Age" class="form-label">Age <span class="text-muted">(optional)</span></label>
+                <input id="Age" name="Age" type="number" class="form-control" min="1" max="150" value="{{ old('Age') }}">
+                @error('Age')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
-
-            <!-- Gender -->
             <div class="col-md-6">
-                <label class="form-label">Gender</label>
-                <select name="gender" class="form-select" required>
-                    <option value="">Select Gender</option>
-                    <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>Male</option>
-                    <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>Female</option>
-                    <option value="other" {{ old('gender') == 'other' ? 'selected' : '' }}>Other</option>
+                <label for="gender" class="form-label">Gender</label>
+                <select id="gender" name="gender" class="form-select" required>
+                    <option value="">Select</option>
+                    <option value="male" @selected(old('gender') === 'male')>Male</option>
+                    <option value="female" @selected(old('gender') === 'female')>Female</option>
+                    <option value="other" @selected(old('gender') === 'other')>Other</option>
                 </select>
+                @error('gender')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
-
-            <!-- Address -->
             <div class="col-md-6">
-                <label class="form-label">Address</label>
-                <textarea name="Address"
-                          class="form-control"
-                          rows="1"
-                          placeholder="Enter Student Address"
-                          required>{{ old('Address') }}</textarea>
+                <label for="Address" class="form-label">Address</label>
+                <textarea id="Address" name="Address" class="form-control" rows="2" maxlength="255" autocomplete="street-address" required>{{ old('Address') }}</textarea>
+                @error('Address')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
-
-            <!-- Register Button -->
-            <div class="col-12 text-center">
-                <button type="submit" class="btn btn-register-student">
-                    Register Student
-                </button>
+            <div class="col-12 module-form-actions">
+                <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Register student</button>
             </div>
-
-        </div>
-
-    </form>
-
-</div>
-
-@include('component.script')
-
-</body>
-</html>
+        </form>
+    </section>
+    <p class="form-hint mt-3">The student account must be activated and given a temporary password from Student Account Approvals.</p>
+@endsection

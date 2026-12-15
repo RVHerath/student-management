@@ -1,6 +1,6 @@
 # StudentHub
 
-StudentHub is a Laravel-based student and university management system. The current implementation includes authentication, role/permission foundations, student registration and management, and admin analytics. Additional academic modules are planned and are not yet implemented.
+StudentHub is a Laravel-based university management system with role-based portals, academic workflows, fee invoices, in-app notifications, and reporting.
 
 ## Requirements
 
@@ -8,6 +8,7 @@ StudentHub is a Laravel-based student and university management system. The curr
 - Composer 2.
 - MySQL 8.0+ (the dashboard's monthly registration query uses MySQL `DATE_FORMAT`).
 - A web server or Laravel's local development server.
+- A PayHere merchant account is required to accept real online payments; sandbox mode is the default.
 
 ## Local setup
 
@@ -44,6 +45,12 @@ StudentHub is a Laravel-based student and university management system. The curr
 
    Open the local URL shown by Artisan.
 
+## Fee payments
+
+Set `PAYHERE_MODE=sandbox` for testing, then provide `PAYHERE_MERCHANT_ID` and `PAYHERE_MERCHANT_SECRET` in the server's `.env`. For production, switch to `PAYHERE_MODE=live` and configure `PAYHERE_NOTIFY_URL` to the public HTTPS address of `/payments/payhere/notify`. PayHere must be able to reach that endpoint; the application verifies the callback signature and invoice amount before recording a payment. Never expose or commit merchant credentials.
+
+Student contact details (email, phone, and address) must be present before starting checkout. Fee reports export as CSV (Excel-compatible); report pages can be printed and saved as PDF from the browser.
+
 ## Frontend assets
 
 Bootstrap is included locally under `public/assets/bootstrap-5.3.9-dist`. Dashboard theme, analytics, and student action scripts are stored under `public/assets/js`. Chart.js and SweetAlert2 are currently loaded from their public CDNs, so those features need an internet connection in the browser.
@@ -61,12 +68,20 @@ The PHPUnit environment uses an in-memory SQLite database. Ensure your PHP insta
 ## Current implementation notes
 
 - One user account can be linked to a student profile and can hold multiple roles.
-- Student-only accounts are directed to a personal portal that displays only their own profile.
-- HOD and Lecturer accounts are directed to a staff landing page. Global student data and unscoped student management are admin-only until department and course-offering scopes are implemented.
+- Super Admin, Admin, HOD, Lecturer, and Student roles have permission-aware portal navigation.
+- Course catalogues, degree-program links, term-based course offerings, lecturer assignments, student enrollment, attendance, quizzes, examinations/results, and timetables are implemented.
+- Student accounts see only their own enrollments, attendance, quiz attempts/results, examination results, fees, and targeted notifications. Quiz and exam notices are sent to enrolled students.
+- Students can register through `/student/register` and choose their own password; accounts remain pending until an administrator approves them from “Student Account Approvals”. Self-registered students can log in with their chosen password after approval. Accounts created by administrators can be given a temporary password there and are required to change it at first login. No email setup link or mail transport is required.
+- Administrators can create Lecturer and HOD accounts from “Staff Accounts”. Staff receive a temporary password, must change it at first login, and use `/login` to reach the staff portal. The password is not emailed.
+- Administrators can activate or deactivate staff accounts and reset staff temporary passwords from “Staff Accounts”. HOD accounts can be assigned to a department; HOD reports and academic data are scoped to that department.
+- Examination results include percentage, letter grade, and grade points using the configurable scale in `config/academic.php`; student GPA is credit-weighted across published examination results.
+- Fee invoices and PayHere checkout use LKR by default. Payment state changes only after a signature-verified callback.
+- Reports include enrollment, attendance, published results, and (for finance-authorized users) fee balances. CSV exports are available; PDF output uses the browser's print-to-PDF function.
+- Lecturer academic views and reports are limited to assigned course offerings. HOD academic views and reports are scoped to the department assigned to the HOD account.
 - The global admin dashboard requires an active Super Admin or Admin role as well as its route permissions.
 - Student registration numbers have a database-level unique index. If an existing database has duplicate `reg_no` values, resolve them before running migrations.
 - Withdrawn and graduated student records are read-only; withdrawal retains the student and academic record while deactivating the linked user account.
-- Department-scoped HOD access, lecturer-assignment scopes, user activation screens, and the remaining academic modules still need implementation before production use.
+- Production readiness still requires real PayHere credentials and a publicly reachable HTTPS notification URL, plus deployment-specific security, backup, monitoring, and user-acceptance testing.
 - Existing legacy student columns (`name`, `email`, `Address`, and `Age`) have been retained to avoid breaking current data. A future migration should consolidate these fields after legacy data has been checked and migrated.
 
 ## Security
