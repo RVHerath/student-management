@@ -25,7 +25,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('students', function (Blueprint $table) {
-            $table->dropColumn(['email', 'phone', 'gender','weight']);
+            $table->dropColumn(['email', 'phone', 'gender']);
             $table->integer('Age')->nullable(false)->change();
             //
         });

@@ -58,7 +58,8 @@
                        name="email"
                        class="form-control"
                        placeholder="Enter Email Address"
-                       value="{{ old('email') }}">
+                       value="{{ old('email') }}"
+                       required>
             </div>
 
             <!-- Phone Number -->
@@ -68,7 +69,8 @@
                        name="phone"
                        class="form-control"
                        placeholder="Enter Phone Number"
-                       value="{{ old('phone') }}">
+                       value="{{ old('phone') }}"
+                       required>
             </div>
 
             <!-- Date of Birth -->
@@ -94,7 +96,7 @@
             <!-- Gender -->
             <div class="col-md-6">
                 <label class="form-label">Gender</label>
-                <select name="gender" class="form-select">
+                <select name="gender" class="form-select" required>
                     <option value="">Select Gender</option>
                     <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>Male</option>
                     <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>Female</option>
@@ -126,3 +128,6 @@
 </div>
 
 @include('component.script')
+
+</body>
+</html>

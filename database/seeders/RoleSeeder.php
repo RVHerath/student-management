@@ -37,16 +37,19 @@ class RoleSeeder extends Seeder
             ],
         ];
 
-        foreach ($roles as $role) {
-            DB::table('roles')->updateOrInsert(
-                ['slug' => $role['slug']],
-                [
-                    'name' => $role['name'],
-                    'description' => $role['description'],
-                    'updated_at' => now(),
-                    'created_at' => now(),
-                ]
-            );
+        $now = now();
+
+        foreach ($roles as &$role) {
+            $role['created_at'] = $now;
+            $role['updated_at'] = $now;
         }
+
+        unset($role);
+
+        DB::table('roles')->upsert(
+            $roles,
+            ['slug'],
+            ['name', 'description', 'updated_at']
+        );
     }
 }

@@ -40,6 +40,15 @@ class User extends Authenticatable
             ->withTimestamps();
     }
 
+    // Check whether the user has at least one of the supplied active roles.
+    public function hasAnyRole(array $roleSlugs): bool
+    {
+        return $this->roles()
+            ->where('roles.status', 'active')
+            ->whereIn('roles.slug', $roleSlugs)
+            ->exists();
+    }
+
     // Check whether user has a specific permission
     public function hasPermission(string $permission): bool
     {

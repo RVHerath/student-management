@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Role;
+use App\Models\Student;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class StudentController extends Controller
+{
+    public function create()
+    {
+        $this->ensureAdministratorAccess();
+
+        return view('register-student');
+    }
+
+    public function store(Request $request)
+    {
+        $this->ensureAdministratorAccess();
+
+        $validated = $request->validate([
+            'reg_no' => ['required', 'string', 'max:255', 'unique:students,reg_no'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'Address' => ['required', 'string', 'max:255'],
+            'dob' => ['required', 'date', 'before:today'],
+            'Age' => ['nullable', 'integer', 'min:1', 'max:150'],
+            'phone' => ['required', 'string', 'max:20'],
+            'gender' => ['required', 'in:male,female,other'],
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            $studentRole = Role::where('slug', 'student')->firstOrFail();
+
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Str::random(64),
+            ]);
+
+            // Newly registered student accounts must be activated by an administrator.
+            $user->status = 'pending';
+            $user->save();
+
+            $student = new Student([
+                'reg_no' => $validated['reg_no'],
+                'Address' => $validated['Address'],
+                'dob' => $validated['dob'],
+                'Age' => $validated['Age'] ?? null,
+                'phone' => $validated['phone'],
+                'gender' => $validated['gender'],
+                'status' => 'active',
+            ]);
+
+            // Retain legacy columns until existing student data has been migrated.
+            $student->name = $validated['name'];
+            $student->email = $validated['email'];
+
+            $user->student()->save($student);
+            $user->roles()->syncWithoutDetaching([$studentRole->id]);
+        });
+
+        return redirect()->route('dashboard')
+            ->with('success', 'Student registered successfully!');
+    }
+
+    public function edit($id)
+    {
+        $this->ensureAdministratorAccess();
+
+        $student = Student::with('user')->findOrFail($id);
+
+        if (!$student->user) {
+            abort(409, 'This student does not have a linked user account.');
+        }
+
+        if (in_array($student->status, ['withdrawn', 'graduated'], true)) {
+            abort(409, 'Withdrawn or graduated students cannot be edited.');
+        }
+
+        return view('edit-student', compact('student'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $this->ensureAdministratorAccess();
+
+        $student = Student::with('user')->findOrFail($id);
+
+        if (!$student->user) {
+            abort(409, 'This student does not have a linked user account.');
+        }
+
+        if (in_array($student->status, ['withdrawn', 'graduated'], true)) {
+            abort(409, 'Withdrawn or graduated students cannot be edited.');
+        }
+
+        $validated = $request->validate([
+            'reg_no' => ['required', 'string', 'max:255', 'unique:students,reg_no,' . $student->id],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $student->user_id],
+            'Address' => ['required', 'string', 'max:255'],
+            'dob' => ['required', 'date', 'before:today'],
+            'Age' => ['nullable', 'integer', 'min:1', 'max:150'],
+            'phone' => ['required', 'string', 'max:20'],
+            'gender' => ['required', 'in:male,female,other'],
+        ]);
+
+        DB::transaction(function () use ($student, $validated) {
+            $user = $student->user;
+            $user->name = $validated['name'];
+            $user->email = $validated['email'];
+            $user->save();
+
+            $student->reg_no = $validated['reg_no'];
+            $student->Address = $validated['Address'];
+            $student->dob = $validated['dob'];
+            $student->Age = $validated['Age'] ?? null;
+            $student->phone = $validated['phone'];
+            $student->gender = $validated['gender'];
+
+            // Keep legacy fields synchronized during the transition period.
+            $student->name = $validated['name'];
+            $student->email = $validated['email'];
+            $student->save();
+        });
+
+        return redirect()->route('dashboard')
+            ->with('success', 'Student updated successfully!');
+    }
+
+    public function withdraw($id)
+    {
+        $this->ensureAdministratorAccess();
+
+        $student = Student::with('user')->findOrFail($id);
+
+        if (!$student->user) {
+            abort(409, 'This student does not have a linked user account.');
+        }
+
+        if ($student->status === 'withdrawn') {
+            return redirect()->route('dashboard')
+                ->with('success', 'Student is already withdrawn.');
+        }
+
+        if ($student->status === 'graduated') {
+            abort(409, 'Graduated student records are read-only and cannot be withdrawn.');
+        }
+
+        DB::transaction(function () use ($student) {
+            $student->status = 'withdrawn';
+            $student->save();
+
+            $student->user->status = 'inactive';
+            $student->user->save();
+        });
+
+        return redirect()->route('dashboard')
+            ->with('success', 'Student withdrawn successfully!');
+    }
+
+    private function ensureAdministratorAccess(): void
+    {
+        abort_unless(
+            Auth::user()?->hasAnyRole(['super-admin', 'admin']),
+            403,
+            'Student-wide management is limited to administrators until staff access scopes are configured.'
+        );
+    }
+
+}
