@@ -10,31 +10,28 @@ class UserRoleSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::transaction(function () {
+        $adminEmail = config('studenthub.initial_admin.email', 'admin@studenthub.com');
 
-            // Find the existing Admin user
+        DB::transaction(function () use ($adminEmail) {
             $user = DB::table('users')
-                ->where('email', 'admin@studenthub.com')
+                ->where('email', $adminEmail)
                 ->first();
 
             if (!$user) {
                 throw new RuntimeException(
-                    'Admin user not found.'
+                    "Initial administrator account not found: {$adminEmail}"
                 );
             }
 
-            // Find the Super Admin role
             $role = DB::table('roles')
                 ->where('slug', 'super-admin')
                 ->first();
 
             if (!$role) {
-                throw new RuntimeException(
-                    'Super Admin role not found.'
-                );
+                throw new RuntimeException('Super Admin role not found.');
             }
 
-            // Assign Super Admin role without duplicates
+            // Assign the Super Admin role without duplicating existing role links.
             DB::table('user_roles')->insertOrIgnore([
                 'user_id' => $user->id,
                 'role_id' => $role->id,

@@ -48,7 +48,7 @@
                         type="email"
                         autocomplete="email"
                         placeholder="Enter your email"
-                        value=" "
+                        value="{{ old('email') }}"
                         required
                     >
                 </div>
@@ -61,7 +61,7 @@
                             id="vs-pw"
                             name="password"
                             type="password"
-                            autocomplete="new-password"
+                            autocomplete="current-password"
                             placeholder="Enter your password"
                             required
                         >
@@ -83,7 +83,7 @@
                         Remember me
                     </label>
 
-                    <a href="#" class="vs-link">Forgot password?</a>
+                    <span class="vs-link" aria-disabled="true">Contact administrator for password reset</span>
                 </div>
 
                 <button type="submit" class="vs-btn">

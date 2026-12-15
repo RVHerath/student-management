@@ -6,3 +6,6 @@
     </div>   
 </div>
 @include('component.script')
+
+</body>
+</html>

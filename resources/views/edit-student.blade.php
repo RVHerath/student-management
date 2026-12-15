@@ -46,7 +46,7 @@
                 <input type="text"
                        name="name"
                        class="form-control"
-                       value="{{ old('name', $student->name) }}"
+                       value="{{ old('name', $student->user->name ?? $student->name) }}"
                        required>
             </div>
 
@@ -56,7 +56,8 @@
                 <input type="email"
                        name="email"
                        class="form-control"
-                       value="{{ old('email', $student->email) }}">
+                       value="{{ old('email', $student->user->email ?? $student->email) }}"
+                       required>
             </div>
 
             <!-- Phone Number -->
@@ -65,7 +66,8 @@
                 <input type="tel"
                        name="phone"
                        class="form-control"
-                       value="{{ old('phone', $student->phone) }}">
+                       value="{{ old('phone', $student->phone) }}"
+                       required>
             </div>
 
             <!-- Date of Birth -->
@@ -90,7 +92,7 @@
             <!-- Gender -->
             <div class="col-md-6">
                 <label class="form-label">Gender</label>
-                <select name="gender" class="form-select">
+                <select name="gender" class="form-select" required>
 
                     <option value="">Select Gender</option>
 
@@ -142,3 +144,6 @@
 </div>
 
 @include('component.script')
+
+</body>
+</html>

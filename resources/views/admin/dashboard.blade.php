@@ -33,6 +33,12 @@
                 </a>
             @endif
 
+            @if(auth()->user()->student)
+                <a href="{{ route('student.dashboard') }}">
+                    <span>♙</span> My Student Portal
+                </a>
+            @endif
+
         </nav>
 
         <p class="sidebar-label">GENERAL</p>
@@ -350,11 +356,11 @@
                                         <div class="student-name">
 
                                             <div class="student-avatar">
-                                                {{ strtoupper(substr($student->user->name ?? 'N', 0, 1)) }}
+                                                {{ strtoupper(substr($student->user->name ?? $student->name ?? 'N', 0, 1)) }}
                                             </div>
 
                                             <strong>
-                                                {{ $student->user->name ?? 'N/A' }}
+                                                {{ $student->user->name ?? $student->name ?? 'N/A' }}
                                             </strong>
 
                                         </div>
@@ -363,7 +369,7 @@
 
                                     <!-- Email -->
                                     <td>
-                                        {{ $student->user->email ?? 'N/A' }}
+                                        {{ $student->user->email ?? $student->email ?? 'N/A' }}
                                     </td>
 
                                     <!-- Phone -->
@@ -405,8 +411,7 @@
 
                                                 <form action="{{ route('student.delete', $student->id) }}"
                                                       method="POST"
-                                                      class="delete-student-form"
-                                                      style="display:inline;">
+                                                      class="delete-student-form d-inline">
 
                                                     @csrf
                                                     @method('DELETE')
@@ -515,12 +520,12 @@
 
                         <p>
                             <strong>Name:</strong>
-                            {{ $student->user->name ?? 'N/A' }}
+                            {{ $student->user->name ?? $student->name ?? 'N/A' }}
                         </p>
 
                         <p>
                             <strong>Email:</strong>
-                            {{ $student->user->email ?? 'N/A' }}
+                            {{ $student->user->email ?? $student->email ?? 'N/A' }}
                         </p>
 
                         <p>
@@ -613,3 +618,6 @@
 
 <!-- StudentHub Analytics JavaScript -->
 <script src="{{ asset('assets/js/analytics.js') }}"></script>
+
+</body>
+</html>
