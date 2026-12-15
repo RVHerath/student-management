@@ -72,7 +72,7 @@
         <section class="stats-container">
 
             <div class="stat-card">
-                <div class="stat-icon blue">▤</div>
+                <div class="stat-icon blue"><x-ui-icon name="building" /></div>
                 <div>
                     <p>Total Faculties</p>
                     <h2>{{ $faculties->count() }}</h2>
@@ -81,7 +81,7 @@
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon green">✓</div>
+                <div class="stat-icon green"><x-ui-icon name="check" /></div>
                 <div>
                     <p>Active Faculties</p>
                     <h2>{{ $faculties->where('status', 'active')->count() }}</h2>
@@ -90,7 +90,7 @@
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon purple">⊘</div>
+                <div class="stat-icon purple"><x-ui-icon name="document" /></div>
                 <div>
                     <p>Inactive Faculties</p>
                     <h2>{{ $faculties->where('status', 'inactive')->count() }}</h2>

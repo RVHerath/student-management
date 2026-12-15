@@ -1,0 +1,978 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Announcement;
+use App\Models\AttendanceSession;
+use App\Models\Course;
+use App\Models\CourseOffering;
+use App\Models\DegreeProgram;
+use App\Models\Department;
+use App\Models\Enrollment;
+use App\Models\Examination;
+use App\Models\Faculty;
+use App\Models\FeeInvoice;
+use App\Models\FeePayment;
+use App\Models\Permission;
+use App\Models\Quiz;
+use App\Models\QuizAttempt;
+use App\Models\Role;
+use App\Models\Student;
+use App\Models\TimetableEntry;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AcademicModulesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $role = $this->createRole('Admin', 'admin');
+        $this->admin = User::factory()->create(['status' => 'active']);
+
+        $this->grantPermissions($role, [
+            'courses.view',
+            'courses.manage',
+            'course_offerings.view',
+            'course_offerings.manage',
+            'enrollments.view',
+            'enrollments.manage',
+            'attendance.view',
+            'attendance.mark',
+            'quizzes.view',
+            'quizzes.manage',
+            'examinations.view',
+            'examinations.manage',
+            'results.enter',
+            'results.publish',
+            'timetable.view',
+            'timetable.manage',
+            'finance.view',
+            'finance.manage',
+            'notifications.view',
+            'notifications.manage',
+            'reports.view',
+            'reports.export',
+            'students.update',
+            'lecturers.manage',
+        ]);
+
+        $this->admin->roles()->attach($role->id);
+    }
+
+    public function test_admin_can_create_staff_accounts_with_forced_password_change(): void
+    {
+        $lecturerRole = $this->createRole('Lecturer', 'lecturer');
+        $this->grantPermissions($lecturerRole, ['dashboard.view']);
+        $hodRole = $this->createRole('HOD', 'hod');
+        $this->grantPermissions($hodRole, ['dashboard.view']);
+        $faculty = Faculty::create([
+            'name' => 'Faculty of Computing',
+            'code' => 'FOC',
+            'status' => 'active',
+        ]);
+        $department = Department::create([
+            'faculty_id' => $faculty->id,
+            'name' => 'Information Technology',
+            'code' => 'IT',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('staff-accounts.create'))
+            ->assertOk()
+            ->assertSeeText('Add a staff member')
+            ->assertSeeText('Lecturer')
+            ->assertSeeText('HOD');
+
+        $temporaryPassword = 'Staff-Temporary-123!';
+        $this->actingAs($this->admin)
+            ->post(route('staff-accounts.store'), [
+                'name' => 'New Lecturer',
+                'email' => 'lecturer@example.test',
+                'role' => 'lecturer',
+                'password' => $temporaryPassword,
+                'password_confirmation' => $temporaryPassword,
+            ])
+            ->assertRedirect(route('staff-accounts.index'))
+            ->assertSessionHas('success');
+
+        $lecturer = User::where('email', 'lecturer@example.test')->firstOrFail();
+        $this->assertSame('active', $lecturer->status);
+        $this->assertTrue($lecturer->must_change_password);
+        $this->assertTrue($lecturer->hasAnyRole(['lecturer']));
+
+        $this->actingAs($this->admin)
+            ->post(route('staff-accounts.store'), [
+                'name' => 'New HOD',
+                'email' => 'hod@example.test',
+                'role' => 'hod',
+                'department_id' => $department->id,
+                'password' => $temporaryPassword,
+                'password_confirmation' => $temporaryPassword,
+            ])
+            ->assertRedirect(route('staff-accounts.index'));
+
+        $hod = User::where('email', 'hod@example.test')->firstOrFail();
+        $this->assertTrue($hod->hasAnyRole(['hod']));
+        $this->assertSame($department->id, $hod->department_id);
+
+        $this->post(route('admin.logout'))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.authenticate'), [
+            'email' => $lecturer->email,
+            'password' => $temporaryPassword,
+        ])->assertRedirect(route('password.change'));
+
+        $this->put(route('password.change.update'), [
+            'current_password' => $temporaryPassword,
+            'password' => 'Lecturer-New-Password-123!',
+            'password_confirmation' => 'Lecturer-New-Password-123!',
+        ])->assertRedirect(route('staff.dashboard'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $lecturer->id,
+            'must_change_password' => false,
+        ]);
+        $this->get(route('staff.dashboard'))->assertOk();
+    }
+
+    public function test_hod_cannot_create_staff_accounts(): void
+    {
+        $hodRole = $this->createRole('HOD', 'hod');
+        $this->grantPermissions($hodRole, ['lecturers.manage']);
+        $hod = User::factory()->create(['status' => 'active']);
+        $hod->roles()->attach($hodRole->id);
+
+        $this->actingAs($hod)
+            ->get(route('staff-accounts.create'))
+            ->assertForbidden();
+    }
+
+    public function test_admin_can_create_a_course_linked_to_a_degree_program(): void
+    {
+        $program = $this->createProgram();
+
+        $this->actingAs($this->admin)
+            ->post(route('courses.store'), [
+                'code' => 'COMP101',
+                'name' => 'Introduction to Computing',
+                'credits' => 3,
+                'status' => 'active',
+                'degree_program_ids' => [$program->id],
+            ])
+            ->assertRedirect(route('courses.index'));
+
+        $course = Course::where('code', 'COMP101')->firstOrFail();
+        $this->assertDatabaseHas('course_degree_program', [
+            'course_id' => $course->id,
+            'degree_program_id' => $program->id,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('courses.index'))
+            ->assertOk()
+            ->assertSee('Introduction to Computing');
+    }
+
+    public function test_admin_can_activate_a_student_with_a_temporary_password_and_force_change_on_login(): void
+    {
+        $studentRole = $this->createRole('Pending Student', 'pending-student');
+        $this->grantPermissions($studentRole, ['dashboard.view']);
+        $studentUser = User::factory()->create([
+            'name' => 'Pending Student',
+            'status' => 'pending',
+            'email' => 'pending.student@example.test',
+            'must_change_password' => true,
+        ]);
+        $studentUser->roles()->attach($studentRole->id);
+        $student = $this->createStudent('STU0002', 'Pending Student', $studentUser);
+
+        $this->actingAs($this->admin)
+            ->get(route('student-accounts.pending'))
+            ->assertOk()
+            ->assertSeeText('Pending Student')
+            ->assertSeeText('Temporary password')
+            ->assertSeeText('Activate and set password');
+
+        $this->actingAs($this->admin)
+            ->post(route('student-accounts.activate', $student), [
+                'temporary_password' => 'FirstLogin-Temp-123',
+                'temporary_password_confirmation' => 'FirstLogin-Temp-123',
+            ])
+            ->assertRedirect(route('student-accounts.pending'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $studentUser->id,
+            'status' => 'active',
+            'must_change_password' => true,
+        ]);
+        $this->assertDatabaseMissing('password_reset_tokens', [
+            'email' => $studentUser->email,
+        ]);
+
+        $this->post(route('admin.logout'))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.authenticate'), [
+            'email' => $studentUser->email,
+            'password' => 'FirstLogin-Temp-123',
+        ])->assertRedirect(route('password.change'));
+
+        $this->get(route('password.change'))
+            ->assertOk()
+            ->assertSeeText('Choose a password only you know');
+
+        $this->get(route('student.dashboard'))
+            ->assertRedirect(route('password.change'));
+
+        $this->put(route('password.change.update'), [
+            'current_password' => 'FirstLogin-Temp-123',
+            'password' => 'MyStudentNewPassword123!',
+            'password_confirmation' => 'MyStudentNewPassword123!',
+        ])->assertRedirect(route('student.dashboard'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $studentUser->id,
+            'must_change_password' => false,
+        ]);
+        $this->get(route('student.dashboard'))
+            ->assertOk();
+    }
+
+    public function test_student_can_self_register_with_own_password_then_log_in_after_admin_approval(): void
+    {
+        $studentRole = $this->createRole('Student', 'student');
+        $this->grantPermissions($studentRole, ['dashboard.view']);
+
+        $this->get(route('student.self-register'))
+            ->assertOk()
+            ->assertSeeText('Create your student account');
+
+        $password = 'MySelfChosenStudentPass123!';
+        $this->post(route('student.self-register.store'), [
+            'reg_no' => 'STU0099',
+            'name' => 'Self Register Student',
+            'email' => 'self.student@example.test',
+            'Address' => 'Campus Road',
+            'dob' => '2005-04-15',
+            'Age' => 21,
+            'phone' => '0771234567',
+            'gender' => 'other',
+            'password' => $password,
+            'password_confirmation' => $password,
+        ])
+            ->assertRedirect(route('admin.login'))
+            ->assertSessionHas('status');
+
+        $studentUser = User::where('email', 'self.student@example.test')->firstOrFail();
+        $student = Student::where('reg_no', 'STU0099')->firstOrFail();
+        $this->assertDatabaseHas('users', [
+            'id' => $studentUser->id,
+            'status' => 'pending',
+            'must_change_password' => false,
+        ]);
+        $this->assertSame($studentUser->id, $student->user_id);
+
+        $this->from(route('admin.login'))
+            ->post(route('admin.authenticate'), [
+                'email' => $studentUser->email,
+                'password' => $password,
+            ])
+            ->assertRedirect(route('admin.login'))
+            ->assertSessionHasErrors('email');
+
+        $this->actingAs($this->admin)
+            ->post(route('student-accounts.activate', $student))
+            ->assertRedirect(route('student-accounts.pending'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $studentUser->id,
+            'status' => 'active',
+            'must_change_password' => false,
+        ]);
+
+        $this->post(route('admin.logout'));
+        $this->post(route('admin.authenticate'), [
+            'email' => $studentUser->email,
+            'password' => $password,
+        ])->assertRedirect(route('student.dashboard'));
+
+        $this->get(route('student.dashboard'))
+            ->assertOk();
+    }
+
+    public function test_course_offering_requires_a_linked_program_and_active_lecturer(): void
+    {
+        $program = $this->createProgram();
+        $otherProgram = $this->createProgram('BUS', 'Business');
+        $course = Course::create([
+            'code' => 'COMP201',
+            'name' => 'Data Structures',
+            'credits' => 4,
+            'status' => 'active',
+        ]);
+        $course->degreePrograms()->attach($program->id);
+
+        $lecturerRole = $this->createRole('Lecturer', 'lecturer');
+        $lecturer = User::factory()->create(['status' => 'active']);
+        $lecturer->roles()->attach($lecturerRole->id);
+
+        $payload = [
+            'course_id' => $course->id,
+            'degree_program_id' => $program->id,
+            'lecturer_user_id' => $lecturer->id,
+            'academic_year' => '2026/2027',
+            'semester' => 1,
+            'status' => 'open',
+        ];
+
+        $this->actingAs($this->admin)
+            ->post(route('course-offerings.store'), $payload)
+            ->assertRedirect(route('course-offerings.index'));
+
+        $this->assertDatabaseHas('course_offerings', [
+            'course_id' => $course->id,
+            'degree_program_id' => $program->id,
+            'lecturer_user_id' => $lecturer->id,
+            'academic_year' => '2026/2027',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('course-offerings.store'), $payload)
+            ->assertSessionHasErrors('course_id');
+
+        $this->actingAs($this->admin)
+            ->post(route('course-offerings.store'), array_merge($payload, [
+                'degree_program_id' => $otherProgram->id,
+            ]))
+            ->assertSessionHasErrors('degree_program_id');
+    }
+
+    public function test_enrollment_rejects_duplicate_student_offering_pairs(): void
+    {
+        $program = $this->createProgram();
+        $course = Course::create([
+            'code' => 'COMP301',
+            'name' => 'Databases',
+            'credits' => 3,
+            'status' => 'active',
+        ]);
+        $course->degreePrograms()->attach($program->id);
+        $offering = CourseOffering::create([
+            'course_id' => $course->id,
+            'degree_program_id' => $program->id,
+            'academic_year' => '2026/2027',
+            'semester' => 1,
+            'status' => 'open',
+        ]);
+        $student = new Student;
+        $student->forceFill([
+            'reg_no' => 'STU1001',
+            'name' => 'Sample Student',
+            'Address' => 'Campus',
+            'dob' => '2005-01-01',
+            'Age' => 21,
+            'status' => 'active',
+        ])->save();
+
+        $payload = [
+            'student_id' => $student->id,
+            'course_offering_id' => $offering->id,
+        ];
+
+        $this->actingAs($this->admin)
+            ->post(route('enrollments.store'), $payload)
+            ->assertRedirect(route('enrollments.index'));
+
+        $this->actingAs($this->admin)
+            ->post(route('enrollments.store'), $payload)
+            ->assertSessionHasErrors('course_offering_id');
+
+        $this->assertDatabaseCount('enrollments', 1);
+    }
+
+    public function test_student_portal_only_shows_the_authenticated_students_enrollments(): void
+    {
+        $studentRole = $this->createRole('Student', 'student');
+        $this->grantPermissions($studentRole, [
+            'dashboard.view',
+            'courses.view',
+            'course_offerings.view',
+            'enrollments.view',
+        ]);
+
+        $studentUser = User::factory()->create(['status' => 'active']);
+        $studentUser->roles()->attach($studentRole->id);
+        $student = $this->createStudent('STU2001', 'Student One', $studentUser);
+        $otherStudent = $this->createStudent('STU2002', 'Student Two');
+        $program = $this->createProgram();
+
+        foreach ([
+            ['code' => 'COMP401', 'name' => 'Algorithms', 'student' => $student],
+            ['code' => 'COMP402', 'name' => 'Networks', 'student' => $otherStudent],
+        ] as $courseData) {
+            $course = Course::create([
+                'code' => $courseData['code'],
+                'name' => $courseData['name'],
+                'credits' => 3,
+                'status' => 'active',
+            ]);
+            $course->degreePrograms()->attach($program->id);
+            $offering = CourseOffering::create([
+                'course_id' => $course->id,
+                'degree_program_id' => $program->id,
+                'academic_year' => '2026/2027',
+                'semester' => 1,
+                'status' => 'open',
+            ]);
+            $courseData['student']->enrollments()->create([
+                'course_offering_id' => $offering->id,
+                'status' => 'enrolled',
+            ]);
+        }
+
+        $this->actingAs($studentUser)
+            ->get(route('student.dashboard'))
+            ->assertOk()
+            ->assertSee('Algorithms')
+            ->assertDontSee('Networks');
+
+        $this->actingAs($studentUser)
+            ->get(route('enrollments.index'))
+            ->assertOk()
+            ->assertSee('STU2001')
+            ->assertDontSee('STU2002');
+    }
+
+    public function test_attendance_is_marked_only_for_students_enrolled_in_the_offering(): void
+    {
+        $program = $this->createProgram();
+        $course = Course::create([
+            'code' => 'COMP501',
+            'name' => 'Operating Systems',
+            'credits' => 3,
+            'status' => 'active',
+        ]);
+        $course->degreePrograms()->attach($program->id);
+        $offering = CourseOffering::create([
+            'course_id' => $course->id,
+            'degree_program_id' => $program->id,
+            'academic_year' => '2026/2027',
+            'semester' => 1,
+            'status' => 'open',
+        ]);
+        $student = $this->createStudent('STU3001', 'Attendance Student');
+        $student->enrollments()->create([
+            'course_offering_id' => $offering->id,
+            'status' => 'enrolled',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('attendance.sessions.store'), [
+                'course_offering_id' => $offering->id,
+                'held_on' => now()->toDateString(),
+                'topic' => 'Process scheduling',
+            ])
+            ->assertRedirect(route('attendance.index'));
+
+        $session = AttendanceSession::firstOrFail();
+        $this->actingAs($this->admin)
+            ->put(route('attendance.sessions.update', $session), [
+                'attendance' => [
+                    ['student_id' => $student->id, 'status' => 'present'],
+                ],
+            ])
+            ->assertRedirect(route('attendance.sessions.show', $session));
+
+        $this->assertDatabaseHas('attendance_records', [
+            'attendance_session_id' => $session->id,
+            'student_id' => $student->id,
+            'status' => 'present',
+            'marked_by' => $this->admin->id,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->put(route('attendance.sessions.update', $session), [
+                'attendance' => [
+                    ['student_id' => $student->id + 999, 'status' => 'present'],
+                ],
+            ])
+            ->assertSessionHasErrors('attendance');
+    }
+
+    public function test_student_quiz_attempts_are_auto_marked_then_published_with_essay_feedback(): void
+    {
+        $program = $this->createProgram();
+        $course = Course::create([
+            'code' => 'COMP601',
+            'name' => 'Software Design',
+            'credits' => 3,
+            'status' => 'active',
+        ]);
+        $course->degreePrograms()->attach($program->id);
+        $offering = CourseOffering::create([
+            'course_id' => $course->id,
+            'degree_program_id' => $program->id,
+            'academic_year' => '2026/2027',
+            'semester' => 1,
+            'status' => 'open',
+        ]);
+        $studentRole = $this->createRole('Quiz Student', 'quiz-student');
+        $this->grantPermissions($studentRole, ['quizzes.view', 'notifications.view']);
+        $studentUser = User::factory()->create(['status' => 'active']);
+        $studentUser->roles()->attach($studentRole->id);
+        $student = $this->createStudent('STU4001', 'Quiz Student', $studentUser);
+        $student->enrollments()->create([
+            'course_offering_id' => $offering->id,
+            'status' => 'enrolled',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('quizzes.store'), [
+                'course_offering_id' => $offering->id,
+                'title' => 'Design Fundamentals',
+                'description' => 'Answer each question carefully.',
+                'duration_minutes' => 30,
+                'max_attempts' => 1,
+                'opens_at' => now()->subMinute()->format('Y-m-d H:i:s'),
+                'closes_at' => now()->addHour()->format('Y-m-d H:i:s'),
+                'status' => 'published',
+                'questions' => [
+                    [
+                        'type' => 'mcq',
+                        'prompt' => 'Which principle hides internal state?',
+                        'marks' => 2,
+                        'options' => ['Encapsulation', 'Inheritance', '', ''],
+                        'correct_answer' => 'encapsulation',
+                    ],
+                    [
+                        'type' => 'essay',
+                        'prompt' => 'Explain why modularity matters.',
+                        'marks' => 3,
+                    ],
+                ],
+            ])
+            ->assertRedirect(route('quizzes.index'));
+
+        $quiz = Quiz::firstOrFail();
+        $this->assertDatabaseHas('announcements', [
+            'target_user_id' => $studentUser->id,
+            'title' => 'Quiz published: Design Fundamentals',
+        ]);
+        $this->actingAs($studentUser)
+            ->get(route('quizzes.show', $quiz))
+            ->assertOk()
+            ->assertSee('Design Fundamentals')
+            ->assertDontSee('Encapsulation');
+
+        $this->actingAs($studentUser)
+            ->post(route('quizzes.attempts.store', $quiz))
+            ->assertRedirect();
+        $attempt = QuizAttempt::firstOrFail();
+        $mcq = $quiz->questions()->where('type', 'mcq')->firstOrFail();
+        $essay = $quiz->questions()->where('type', 'essay')->firstOrFail();
+
+        $this->actingAs($studentUser)
+            ->get(route('quiz-attempts.show', $attempt))
+            ->assertOk()
+            ->assertSee('Which principle hides internal state?')
+            ->assertSee('Encapsulation')
+            ->assertDontSee('(Correct)');
+
+        $this->actingAs($studentUser)
+            ->post(route('quiz-attempts.submit', $attempt), [
+                'responses' => [
+                    $mcq->id => 'Encapsulation',
+                    $essay->id => 'Modularity makes systems easier to change.',
+                ],
+            ])
+            ->assertRedirect(route('quizzes.show', $quiz));
+
+        $attempt->refresh();
+        $this->assertSame('submitted', $attempt->status);
+        $this->assertEquals(2, $attempt->score);
+
+        $this->actingAs($this->admin)
+            ->post(route('quizzes.results.publish', $quiz))
+            ->assertUnprocessable();
+
+        $this->actingAs($studentUser)
+            ->from(route('quizzes.show', $quiz))
+            ->post(route('quizzes.attempts.store', $quiz))
+            ->assertSessionHasErrors('quiz');
+
+        $this->actingAs($this->admin)
+            ->post(route('quiz-attempts.grade', $attempt), [
+                'responses' => [
+                    $essay->id => [
+                        'marks' => 2.5,
+                        'feedback' => 'Good explanation.',
+                    ],
+                ],
+            ])
+            ->assertRedirect();
+        $attempt->refresh();
+        $this->assertSame('graded', $attempt->status);
+        $this->assertEquals(4.5, $attempt->score);
+
+        $this->actingAs($this->admin)
+            ->post(route('quizzes.results.publish', $quiz))
+            ->assertRedirect();
+
+        $this->actingAs($studentUser)
+            ->get(route('quizzes.show', $quiz))
+            ->assertOk()
+            ->assertSee('Good explanation.')
+            ->assertSee('4.5 marks');
+
+        $this->actingAs($studentUser)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSeeText('Quiz results published: Design Fundamentals');
+    }
+
+    public function test_exam_marks_are_scoped_to_enrolled_students_and_hidden_until_published(): void
+    {
+        $program = $this->createProgram();
+        $course = Course::create([
+            'code' => 'COMP701',
+            'name' => 'Networks',
+            'credits' => 3,
+            'status' => 'active',
+        ]);
+        $course->degreePrograms()->attach($program->id);
+        $offering = CourseOffering::create([
+            'course_id' => $course->id,
+            'degree_program_id' => $program->id,
+            'academic_year' => '2026/2027',
+            'semester' => 1,
+            'status' => 'open',
+        ]);
+        $studentRole = $this->createRole('Student', 'student');
+        $this->grantPermissions($studentRole, ['examinations.view']);
+        $studentUser = User::factory()->create(['status' => 'active']);
+        $studentUser->roles()->attach($studentRole->id);
+        $student = $this->createStudent('STU5001', 'Exam Student', $studentUser);
+        $student->enrollments()->create([
+            'course_offering_id' => $offering->id,
+            'status' => 'enrolled',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('examinations.store'), [
+                'course_offering_id' => $offering->id,
+                'title' => 'Networks Final',
+                'type' => 'final',
+                'scheduled_at' => now()->addWeek()->format('Y-m-d H:i:s'),
+                'duration_minutes' => 120,
+                'max_marks' => 100,
+            ])
+            ->assertRedirect(route('examinations.index'));
+        $examination = Examination::firstOrFail();
+
+        $this->actingAs($studentUser)
+            ->get(route('examinations.show', $examination))
+            ->assertOk()
+            ->assertSee('Results have not been published')
+            ->assertDontSee('88');
+
+        $this->actingAs($this->admin)
+            ->put(route('examinations.results.store', $examination), [
+                'results' => [
+                    ['student_id' => $student->id, 'marks' => 88, 'feedback' => 'Strong work.'],
+                ],
+            ])
+            ->assertRedirect();
+        $this->assertDatabaseHas('exam_results', [
+            'examination_id' => $examination->id,
+            'student_id' => $student->id,
+            'marks' => 88,
+            'percentage' => 88.00,
+            'grade_letter' => 'A',
+            'grade_points' => 4.00,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('examinations.results.publish', $examination))
+            ->assertRedirect();
+
+        $this->actingAs($studentUser)
+            ->get(route('examinations.show', $examination))
+            ->assertOk()
+            ->assertSee('88.00 / 100')
+            ->assertSee('88.0%')
+            ->assertSee('A')
+            ->assertSee('4.00 GPA')
+            ->assertSee('Strong work.');
+    }
+
+    public function test_timetable_rejects_overlapping_room_bookings(): void
+    {
+        $program = $this->createProgram();
+        $course = Course::create([
+            'code' => 'COMP801',
+            'name' => 'Distributed Systems',
+            'credits' => 3,
+            'status' => 'active',
+        ]);
+        $course->degreePrograms()->attach($program->id);
+        $offering = CourseOffering::create([
+            'course_id' => $course->id,
+            'degree_program_id' => $program->id,
+            'academic_year' => '2026/2027',
+            'semester' => 1,
+            'status' => 'open',
+        ]);
+        $payload = [
+            'course_offering_id' => $offering->id,
+            'weekday' => 2,
+            'starts_at' => '10:00',
+            'ends_at' => '11:00',
+            'room' => 'Lab 1',
+        ];
+
+        $this->actingAs($this->admin)
+            ->post(route('timetable.store'), $payload)
+            ->assertRedirect(route('timetable.index'));
+        $this->assertDatabaseCount('timetable_entries', 1);
+
+        $otherCourse = Course::create([
+            'code' => 'COMP802',
+            'name' => 'Cloud Computing',
+            'credits' => 3,
+            'status' => 'active',
+        ]);
+        $otherCourse->degreePrograms()->attach($program->id);
+        $otherOffering = CourseOffering::create([
+            'course_id' => $otherCourse->id,
+            'degree_program_id' => $program->id,
+            'academic_year' => '2026/2027',
+            'semester' => 1,
+            'status' => 'open',
+        ]);
+        $this->actingAs($this->admin)
+            ->post(route('timetable.store'), array_merge($payload, [
+                'starts_at' => '10:30',
+                'ends_at' => '11:30',
+                'course_offering_id' => $otherOffering->id,
+            ]))
+            ->assertSessionHasErrors('starts_at');
+
+        $this->assertSame(1, TimetableEntry::count());
+    }
+
+    public function test_payhere_callback_requires_a_valid_signature_before_marking_fees_paid(): void
+    {
+        config([
+            'services.payhere.merchant_id' => 'merchant-test',
+            'services.payhere.merchant_secret' => 'secret-test',
+            'services.payhere.currency' => 'LKR',
+            'services.payhere.mode' => 'sandbox',
+        ]);
+
+        $studentRole = $this->createRole('Fee Student', 'fee-student');
+        $this->grantPermissions($studentRole, ['finance.view']);
+        $studentUser = User::factory()->create(['status' => 'active']);
+        $studentUser->roles()->attach($studentRole->id);
+        $student = $this->createStudent('STU6001', 'Fee Student', $studentUser);
+        $student->forceFill([
+            'phone' => '0771234567',
+            'Address' => '1 Campus Road',
+            'email' => $studentUser->email,
+        ])->save();
+
+        $this->actingAs($this->admin)
+            ->post(route('fees.store'), [
+                'student_id' => $student->id,
+                'description' => 'Semester fee',
+                'term' => '2026/2027 S1',
+                'amount' => 2500,
+            ])
+            ->assertRedirect(route('fees.index'));
+        $invoice = FeeInvoice::firstOrFail();
+
+        $this->actingAs($studentUser)
+            ->post(route('fees.checkout', $invoice))
+            ->assertOk()
+            ->assertSee('https://sandbox.payhere.lk/pay/checkout')
+            ->assertSee('merchant-test');
+        $payment = FeePayment::firstOrFail();
+
+        $hashedSecret = strtoupper(md5('secret-test'));
+        $signature = strtoupper(md5(
+            'merchant-test'.$payment->order_id.'2500.00'.'LKR'.'2'.$hashedSecret
+        ));
+        $callback = [
+            'merchant_id' => 'merchant-test',
+            'order_id' => $payment->order_id,
+            'payment_id' => 'PH-TEST-1',
+            'payhere_amount' => '2500.00',
+            'payhere_currency' => 'LKR',
+            'status_code' => 2,
+            'md5sig' => $signature,
+            'method' => 'VISA',
+        ];
+
+        $this->post(route('payments.payhere.notify'), $callback)
+            ->assertOk()
+            ->assertSeeText('OK');
+        $this->assertDatabaseHas('fee_payments', [
+            'id' => $payment->id,
+            'status' => 'paid',
+            'provider_payment_id' => 'PH-TEST-1',
+        ]);
+
+        $this->post(route('payments.payhere.notify'), array_merge($callback, [
+            'payment_id' => 'PH-TEST-2',
+            'md5sig' => str_repeat('0', 32),
+        ]))->assertBadRequest();
+        $this->assertDatabaseHas('fee_payments', ['id' => $payment->id, 'status' => 'paid']);
+    }
+
+    public function test_students_only_see_announcements_addressed_to_them_and_can_mark_them_read(): void
+    {
+        $studentRole = $this->createRole('Announcement Student', 'announcement-student');
+        $this->grantPermissions($studentRole, ['notifications.view']);
+        $studentUser = User::factory()->create(['status' => 'active']);
+        $studentUser->roles()->attach($studentRole->id);
+        $this->createStudent('STU7001', 'Announcement Student', $studentUser);
+
+        $otherRole = $this->createRole('Other Announcement Student', 'other-announcement-student');
+        $this->grantPermissions($otherRole, ['notifications.view']);
+        $otherUser = User::factory()->create(['status' => 'active']);
+        $otherUser->roles()->attach($otherRole->id);
+        Announcement::create([
+            'created_by' => $this->admin->id,
+            'target_user_id' => $studentUser->id,
+            'title' => 'Student-specific update',
+            'body' => 'A private academic notice.',
+            'audience' => 'individual',
+            'published_at' => now(),
+        ]);
+
+        $this->actingAs($studentUser)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSeeText('Student-specific update');
+
+        $announcement = Announcement::firstOrFail();
+        $this->post(route('notifications.read', $announcement))->assertRedirect();
+        $this->assertDatabaseHas('announcement_reads', [
+            'announcement_id' => $announcement->id,
+            'user_id' => $studentUser->id,
+        ]);
+
+        $this->actingAs($otherUser)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertDontSeeText('Student-specific update');
+    }
+
+    public function test_reports_show_and_export_only_active_enrollments(): void
+    {
+        $program = $this->createProgram();
+        $course = Course::create([
+            'code' => 'RPT101',
+            'name' => 'Reporting Fundamentals',
+            'credits' => 3,
+            'status' => 'active',
+        ]);
+        $course->degreePrograms()->attach($program->id);
+        $offering = CourseOffering::create([
+            'course_id' => $course->id,
+            'degree_program_id' => $program->id,
+            'academic_year' => '2026/2027',
+            'semester' => 1,
+            'status' => 'open',
+        ]);
+        $student = $this->createStudent('STU8001', '=Private Student', null);
+        Enrollment::create([
+            'student_id' => $student->id,
+            'course_offering_id' => $offering->id,
+            'status' => 'enrolled',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('reports.index'))
+            ->assertOk()
+            ->assertSeeText('=Private Student')
+            ->assertSeeText('Reporting Fundamentals');
+
+        $response = $this->actingAs($this->admin)
+            ->get(route('reports.export', ['type' => 'enrollments']))
+            ->assertOk()
+            ->assertDownload();
+
+        $this->assertStringContainsString("'=Private Student", $response->streamedContent());
+        $this->assertSame(1, Enrollment::where('status', 'enrolled')->count());
+    }
+
+    private function createProgram(string $code = 'SCI', string $name = 'Science'): DegreeProgram
+    {
+        $faculty = Faculty::create([
+            'name' => "{$name} Faculty",
+            'code' => "{$code}F",
+            'status' => 'active',
+        ]);
+        $department = Department::create([
+            'faculty_id' => $faculty->id,
+            'name' => "{$name} Department",
+            'code' => "{$code}D",
+            'status' => 'active',
+        ]);
+
+        return DegreeProgram::create([
+            'department_id' => $department->id,
+            'name' => "{$name} Degree",
+            'code' => $code,
+            'duration_years' => 4,
+            'status' => 'active',
+        ]);
+    }
+
+    private function createRole(string $name, string $slug): Role
+    {
+        $role = new Role;
+        $role->forceFill([
+            'name' => $name,
+            'slug' => $slug,
+            'status' => 'active',
+        ])->save();
+
+        return $role;
+    }
+
+    private function createStudent(string $regNo, string $name, ?User $user = null): Student
+    {
+        $student = new Student;
+        $student->forceFill([
+            'user_id' => $user?->id,
+            'reg_no' => $regNo,
+            'name' => $name,
+            'Address' => 'Campus',
+            'dob' => '2005-01-01',
+            'Age' => 21,
+            'status' => 'active',
+        ])->save();
+
+        return $student;
+    }
+
+    private function grantPermissions(Role $role, array $slugs): void
+    {
+        foreach ($slugs as $slug) {
+            $permission = Permission::where('slug', $slug)->first();
+            if (! $permission) {
+                $permission = new Permission;
+                $permission->forceFill(['name' => $slug, 'slug' => $slug])->save();
+            }
+
+            $role->permissions()->syncWithoutDetaching([$permission->id]);
+        }
+    }
+}

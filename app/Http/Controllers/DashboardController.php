@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Enrollment;
 use App\Models\Student;
+use App\Services\AcademicScope;
+use App\Services\GradeScale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -147,8 +150,18 @@ class DashboardController extends Controller
             'This portal is reserved for HOD and Lecturer accounts.'
         );
 
+        $offeringsQuery = app(AcademicScope::class)->offerings($user)
+            ->with(['course', 'degreeProgram', 'lecturer']);
+
+        $offerings = (clone $offeringsQuery)->latest()->take(5)->get();
+        $offeringCount = (clone $offeringsQuery)->count();
+        $enrollmentCount = Enrollment::whereIn(
+            'course_offering_id',
+            (clone $offeringsQuery)->select('course_offerings.id')
+        )->count();
+
         return response()
-            ->view('staff.dashboard')
+            ->view('staff.dashboard', compact('offerings', 'offeringCount', 'enrollmentCount'))
             ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');
@@ -160,9 +173,16 @@ class DashboardController extends Controller
         $student = $user?->student;
 
         abort_unless($student, 403, 'No student profile is linked to this account.');
+        $student->load([
+            'enrollments.courseOffering.course',
+            'enrollments.courseOffering.degreeProgram',
+            'enrollments.courseOffering.lecturer',
+        ]);
+
+        $academicSummary = app(GradeScale::class)->gpaForStudent($student);
 
         return response()
-            ->view('student.dashboard', compact('student'))
+            ->view('student.dashboard', compact('student', 'academicSummary'))
             ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');

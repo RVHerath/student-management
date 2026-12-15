@@ -25,4 +25,9 @@ class Department extends Model
     {
         return $this->hasMany(DegreeProgram::class);
     }
+
+    public function staff(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
 }

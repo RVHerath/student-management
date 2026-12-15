@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color" content="#0b1413">
+    <meta name="theme-color" content="#f3f5f6">
 
     <title>Sign In | StudentHub</title>
 
@@ -29,9 +29,9 @@
 
             <!-- HEADING -->
             <div class="vs-heading">
-                <h1 class="vs-h1">Welcome back</h1>
+                <h1 class="vs-h1">Sign in</h1>
                 <p class="vs-sub">
-                    Sign in to access your StudentHub account.
+                    Use your university account to continue.
                 </p>
             </div>
 
@@ -53,6 +53,12 @@
                 </div>
             @endif
 
+            @if(session('status'))
+                <div class="alert alert-success" role="status">
+                    {{ session('status') }}
+                </div>
+            @endif
+
             <!-- LOGIN FORM -->
             <form action="{{ route('admin.authenticate') }}"
                   method="POST"
@@ -70,7 +76,7 @@
                         name="email"
                         type="email"
                         autocomplete="username"
-                        placeholder="Enter your email address"
+                        placeholder="name@university.edu"
                         required
                         autofocus
                     >
@@ -89,7 +95,7 @@
                             name="password"
                             type="password"
                             autocomplete="current-password"
-                            placeholder="Enter your password"
+                            placeholder="Password"
                             required
                         >
 
@@ -138,6 +144,10 @@
 
             </form>
 
+            <p class="student-signup-prompt">
+                New student? <a href="{{ route('student.self-register') }}">Create your account</a>
+            </p>
+
             <!-- FOOTER -->
             <footer class="vs-foot">
 
@@ -146,7 +156,7 @@
                 </p>
 
                 <p class="vs-footer-sub">
-                    Student Management System
+                    University management portal
                 </p>
 
             </footer>
@@ -171,14 +181,13 @@
             <div class="vs-quote">
 
                 <span class="vs-quote-label">
-                    YOUR ACADEMIC JOURNEY
+                    STUDENTHUB · UNIVERSITY PORTAL
                 </span>
 
-                <h2>Welcome to StudentHub</h2>
+                <h2>University work, in one place.</h2>
 
                 <p>
-                    Manage students smarter.
-                    Make education better.
+                    Courses, student records, attendance and results—all connected in one workspace.
                 </p>
 
             </div>

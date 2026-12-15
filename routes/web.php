@@ -1,22 +1,40 @@
 
 <?php
 
+use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CourseController;
+use App\Http\Controllers\CourseOfferingController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\FacultyController;
-use App\Http\Controllers\PageController;
-use App\Http\Controllers\StudentController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DegreeProgramController;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\ExaminationController;
+use App\Http\Controllers\FacultyController;
+use App\Http\Controllers\FeeController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\PasswordChangeController;
+use App\Http\Controllers\QuizController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\StaffAccountController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\StudentSelfRegistrationController;
+use App\Http\Controllers\TimetableController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect()->route('admin.login');
 });
 
 // Protected routes.
-Route::middleware(['auth', 'active', 'prevent.back'])->group(function () {
+Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group(function () {
+
+    Route::get('/change-password', [PasswordChangeController::class, 'edit'])
+        ->name('password.change');
+    Route::put('/change-password', [PasswordChangeController::class, 'update'])
+        ->name('password.change.update');
 
     // Dashboard routes.
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])
@@ -30,6 +48,139 @@ Route::middleware(['auth', 'active', 'prevent.back'])->group(function () {
     Route::get('/staff/dashboard', [DashboardController::class, 'staffDashboard'])
         ->middleware('permission:dashboard.view')
         ->name('staff.dashboard');
+
+    Route::middleware('permission:courses.view')->group(function () {
+        Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+
+        Route::middleware('permission:courses.manage')->group(function () {
+            Route::get('/courses/create', [CourseController::class, 'create'])->name('courses.create');
+            Route::post('/courses', [CourseController::class, 'store'])->name('courses.store');
+            Route::get('/courses/{course}/edit', [CourseController::class, 'edit'])->name('courses.edit');
+            Route::put('/courses/{course}', [CourseController::class, 'update'])->name('courses.update');
+        });
+    });
+
+    Route::middleware('permission:course_offerings.view')->group(function () {
+        Route::get('/course-offerings', [CourseOfferingController::class, 'index'])
+            ->name('course-offerings.index');
+
+        Route::middleware('permission:course_offerings.manage')->group(function () {
+            Route::get('/course-offerings/create', [CourseOfferingController::class, 'create'])
+                ->name('course-offerings.create');
+            Route::post('/course-offerings', [CourseOfferingController::class, 'store'])
+                ->name('course-offerings.store');
+            Route::get('/course-offerings/{courseOffering}/edit', [CourseOfferingController::class, 'edit'])
+                ->name('course-offerings.edit');
+            Route::put('/course-offerings/{courseOffering}', [CourseOfferingController::class, 'update'])
+                ->name('course-offerings.update');
+        });
+    });
+
+    Route::middleware('permission:enrollments.view')->group(function () {
+        Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments.index');
+
+        Route::middleware('permission:enrollments.manage')->group(function () {
+            Route::post('/enrollments', [EnrollmentController::class, 'store'])->name('enrollments.store');
+            Route::put('/enrollments/{enrollment}', [EnrollmentController::class, 'update'])
+                ->name('enrollments.update');
+        });
+    });
+
+    Route::middleware('permission:attendance.view')->group(function () {
+        Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('/attendance/sessions/{attendanceSession}', [AttendanceController::class, 'show'])
+            ->name('attendance.sessions.show');
+
+        Route::middleware('permission:attendance.mark')->group(function () {
+            Route::post('/attendance/sessions', [AttendanceController::class, 'store'])
+                ->name('attendance.sessions.store');
+            Route::put('/attendance/sessions/{attendanceSession}', [AttendanceController::class, 'update'])
+                ->name('attendance.sessions.update');
+        });
+    });
+
+    Route::middleware('permission:quizzes.view')->group(function () {
+        Route::get('/quizzes', [QuizController::class, 'index'])->name('quizzes.index');
+        Route::get('/quizzes/create', [QuizController::class, 'create'])
+            ->middleware('permission:quizzes.manage')
+            ->name('quizzes.create');
+        Route::get('/quizzes/{quiz}', [QuizController::class, 'show'])->name('quizzes.show');
+        Route::post('/quizzes/{quiz}/attempts', [QuizController::class, 'startAttempt'])
+            ->name('quizzes.attempts.store');
+        Route::get('/quiz-attempts/{quizAttempt}', [QuizController::class, 'showAttempt'])
+            ->name('quiz-attempts.show');
+        Route::post('/quiz-attempts/{quizAttempt}/submit', [QuizController::class, 'submitAttempt'])
+            ->name('quiz-attempts.submit');
+
+        Route::middleware('permission:quizzes.manage')->group(function () {
+            Route::post('/quizzes', [QuizController::class, 'store'])->name('quizzes.store');
+            Route::post('/quizzes/{quiz}/publish', [QuizController::class, 'publish'])
+                ->name('quizzes.publish');
+            Route::post('/quizzes/{quiz}/publish-results', [QuizController::class, 'publishResults'])
+                ->name('quizzes.results.publish');
+            Route::post('/quiz-attempts/{quizAttempt}/grade', [QuizController::class, 'gradeAttempt'])
+                ->name('quiz-attempts.grade');
+        });
+    });
+
+    Route::middleware('permission:examinations.view')->group(function () {
+        Route::get('/examinations', [ExaminationController::class, 'index'])
+            ->name('examinations.index');
+        Route::get('/examinations/create', [ExaminationController::class, 'create'])
+            ->middleware('permission:examinations.manage')
+            ->name('examinations.create');
+        Route::post('/examinations', [ExaminationController::class, 'store'])
+            ->middleware('permission:examinations.manage')
+            ->name('examinations.store');
+        Route::get('/examinations/{examination}', [ExaminationController::class, 'show'])
+            ->name('examinations.show');
+        Route::put('/examinations/{examination}/results', [ExaminationController::class, 'storeResults'])
+            ->middleware('permission:results.enter')
+            ->name('examinations.results.store');
+        Route::post('/examinations/{examination}/publish-results', [ExaminationController::class, 'publishResults'])
+            ->middleware('permission:results.publish')
+            ->name('examinations.results.publish');
+    });
+
+    Route::middleware('permission:timetable.view')->group(function () {
+        Route::get('/timetable', [TimetableController::class, 'index'])->name('timetable.index');
+        Route::get('/timetable/create', [TimetableController::class, 'create'])
+            ->middleware('permission:timetable.manage')
+            ->name('timetable.create');
+        Route::post('/timetable', [TimetableController::class, 'store'])
+            ->middleware('permission:timetable.manage')
+            ->name('timetable.store');
+    });
+
+    Route::middleware('permission:finance.view')->group(function () {
+        Route::get('/fees', [FeeController::class, 'index'])->name('fees.index');
+        Route::post('/fees/{feeInvoice}/checkout', [FeeController::class, 'checkout'])
+            ->name('fees.checkout');
+        Route::get('/fees/payments/{payment}/return', [FeeController::class, 'returnFromGateway'])
+            ->name('fees.payments.return');
+        Route::get('/fees/payments/{payment}/cancel', [FeeController::class, 'cancelFromGateway'])
+            ->name('fees.payments.cancel');
+
+        Route::post('/fees', [FeeController::class, 'storeInvoice'])
+            ->middleware('permission:finance.manage')
+            ->name('fees.store');
+    });
+
+    Route::middleware('permission:notifications.view')->group(function () {
+        Route::get('/notifications', [AnnouncementController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/{announcement}/read', [AnnouncementController::class, 'markRead'])
+            ->name('notifications.read');
+        Route::post('/notifications', [AnnouncementController::class, 'store'])
+            ->middleware('permission:notifications.manage')
+            ->name('notifications.store');
+    });
+
+    Route::middleware('permission:reports.view')->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export', [ReportController::class, 'export'])
+            ->middleware('permission:reports.export')
+            ->name('reports.export');
+    });
 
     // Faculty Management Routes.
     Route::middleware('permission:faculties.view')->group(function () {
@@ -52,7 +203,7 @@ Route::middleware(['auth', 'active', 'prevent.back'])->group(function () {
                 ->name('faculties.update');
         });
     });
-        // Department Management Routes.
+    // Department Management Routes.
     Route::middleware('permission:departments.view')->group(function () {
 
         Route::get('/departments', [DepartmentController::class, 'index'])
@@ -100,8 +251,15 @@ Route::middleware(['auth', 'active', 'prevent.back'])->group(function () {
 
     });
 
-
     // Student registration and management.
+    Route::get('/student-accounts/pending', [StudentController::class, 'pendingAccounts'])
+        ->middleware('permission:students.update')
+        ->name('student-accounts.pending');
+
+    Route::post('/student-accounts/{student}/activate', [StudentController::class, 'activateAccount'])
+        ->middleware('permission:students.update')
+        ->name('student-accounts.activate');
+
     Route::get('/register-student', [StudentController::class, 'create'])
         ->middleware('permission:students.create')
         ->name('student.register');
@@ -122,6 +280,19 @@ Route::middleware(['auth', 'active', 'prevent.back'])->group(function () {
         ->middleware('permission:students.withdraw')
         ->name('student.delete');
 
+    Route::middleware('permission:lecturers.manage')->group(function () {
+        Route::get('/staff-accounts', [StaffAccountController::class, 'index'])
+            ->name('staff-accounts.index');
+        Route::get('/staff-accounts/create', [StaffAccountController::class, 'create'])
+            ->name('staff-accounts.create');
+        Route::post('/staff-accounts', [StaffAccountController::class, 'store'])
+            ->name('staff-accounts.store');
+        Route::post('/staff-accounts/{staff}/reset-password', [StaffAccountController::class, 'resetPassword'])
+            ->name('staff-accounts.reset-password');
+        Route::put('/staff-accounts/{staff}/status', [StaffAccountController::class, 'updateStatus'])
+            ->name('staff-accounts.status');
+    });
+
     // General information pages.
     Route::get('/about', [PageController::class, 'about'])
         ->name('admin.about');
@@ -132,6 +303,18 @@ Route::middleware(['auth', 'active', 'prevent.back'])->group(function () {
     // Logout.
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('admin.logout');
+});
+
+Route::post('/payments/payhere/notify', [FeeController::class, 'notifyPayHere'])
+    ->name('payments.payhere.notify')
+    ->middleware('throttle:60,1');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/student/register', [StudentSelfRegistrationController::class, 'create'])
+        ->name('student.self-register');
+    Route::post('/student/register', [StudentSelfRegistrationController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('student.self-register.store');
 });
 
 // Login routes.

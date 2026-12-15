@@ -82,7 +82,7 @@
         <section class="stats-container">
 
             <div class="stat-card">
-                <div class="stat-icon blue">♙</div>
+                <div class="stat-icon blue"><x-ui-icon name="users" /></div>
                 <div>
                     <p>Total Students</p>
                     <h2>{{ $totalStudents }}</h2>
@@ -91,7 +91,7 @@
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon green">✓</div>
+                <div class="stat-icon green"><x-ui-icon name="check" /></div>
                 <div>
                     <p>Active Students</p>
                     <h2>{{ $activeStudents }}</h2>
@@ -100,7 +100,7 @@
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon purple">↗</div>
+                <div class="stat-icon purple"><x-ui-icon name="chart" /></div>
                 <div>
                     <p>Withdrawn Students</p>
                     <h2>{{ $withdrawnStudents }}</h2>
@@ -109,16 +109,19 @@
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon blue">◷</div>
+                <div class="stat-icon blue"><x-ui-icon name="clock" /></div>
                 <div>
                     <p>Pending Accounts</p>
                     <h2>{{ $pendingStudentAccounts }}</h2>
                     <small>Awaiting account activation</small>
+                    @if(auth()->user()->hasPermission('students.update'))
+                        <a href="{{ route('student-accounts.pending') }}" class="btn btn-sm btn-outline-primary mt-2">Review pending accounts</a>
+                    @endif
                 </div>
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon purple">⊘</div>
+                <div class="stat-icon purple"><x-ui-icon name="document" /></div>
                 <div>
                     <p>Inactive Accounts</p>
                     <h2>{{ $inactiveStudentAccounts }}</h2>
@@ -127,7 +130,7 @@
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon green">♂</div>
+                <div class="stat-icon green"><x-ui-icon name="user" /></div>
                 <div>
                     <p>Male Students</p>
                     <h2>{{ $maleStudents }}</h2>
@@ -136,7 +139,7 @@
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon purple">♀</div>
+                <div class="stat-icon purple"><x-ui-icon name="user" /></div>
                 <div>
                     <p>Female Students</p>
                     <h2>{{ $femaleStudents }}</h2>
