@@ -99,11 +99,24 @@
         </div>
     </section>
 
-    <aside class="vs-brand-side" aria-hidden="true">
+<aside class="vs-brand-side">
+    <div class="vs-image-container">
+
+        <img
+            src="{{ asset('assets/login/img/abcd.jpg') }}"
+            alt="Student studying with laptop"
+            class="vs-login-image"
+        >
+
+        <div class="vs-image-overlay"></div>
+
         <div class="vs-quote">
-            <p>Manage students smarter. Make education better</p>
+            <h2>Welcome to StudentHub</h2>
+            <p>Manage students smarter. Make education better.</p>
         </div>
-    </aside>
+
+    </div>
+</aside>
 
 </main>
 
