@@ -541,9 +541,6 @@
 <!-- Chart.js Library -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<!-- StudentHub Theme JavaScript -->
-<script src="{{ asset('assets/js/theme.js') }}"></script>
-
 <!-- StudentHub Analytics JavaScript -->
 <script src="{{ asset('assets/js/analytics.js') }}"></script>
 
