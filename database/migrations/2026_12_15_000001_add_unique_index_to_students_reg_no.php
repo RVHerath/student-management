@@ -16,8 +16,8 @@ return new class extends Migration
             ->pluck('reg_no');
 
         if ($duplicateNumbers->isNotEmpty()) {
-            throw new \RuntimeException(
-                'Cannot add the unique student registration number index. Resolve duplicate reg_no values first: ' .
+            throw new RuntimeException(
+                'Cannot add the unique student registration number index. Resolve duplicate reg_no values first: '.
                 $duplicateNumbers->implode(', ')
             );
         }

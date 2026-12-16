@@ -45,6 +45,27 @@ StudentHub is a Laravel-based university management system with role-based porta
 
    Open the local URL shown by Artisan.
 
+## Student password reset emails
+
+Students with active accounts can choose **Forgot Password?** on `/login`, enter their registered email address, and use the emailed link to set a new password. The reset flow uses Laravel's built-in password broker and reset-token table.
+
+When an administrator approves a student account, StudentHub also emails an approval notice with a sign-in link. If delivery fails, the account remains approved, the administrator sees a warning, and can resend the notice from **Student Account Approvals** after correcting SMTP settings.
+
+The example environment uses `MAIL_MAILER=log`, so password-reset and approval messages are written to `storage/logs/laravel.log` during local development instead of being delivered. To send real email, configure your provider's SMTP values in `.env`:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=null
+MAIL_HOST=your-smtp-host
+MAIL_PORT=587
+MAIL_USERNAME=your-smtp-username
+MAIL_PASSWORD="your-smtp-password"
+MAIL_FROM_ADDRESS=your-verified-sender@example.com
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Use the SMTP host, port, credentials, and verified sender address provided by your email provider. With port `587`, leave `MAIL_SCHEME=null` and Laravel uses SMTP with STARTTLS; for implicit TLS on port `465`, use `MAIL_SCHEME=smtps`. Keep these values in `.env`; never commit credentials. Clear cached configuration after changing mail settings with `php artisan config:clear`.
+
 ## Fee payments
 
 Set `PAYHERE_MODE=sandbox` for testing, then provide `PAYHERE_MERCHANT_ID` and `PAYHERE_MERCHANT_SECRET` in the server's `.env`. For production, switch to `PAYHERE_MODE=live` and configure `PAYHERE_NOTIFY_URL` to the public HTTPS address of `/payments/payhere/notify`. PayHere must be able to reach that endpoint; the application verifies the callback signature and invoice amount before recording a payment. Never expose or commit merchant credentials.
@@ -78,9 +99,8 @@ The PHPUnit environment uses an in-memory SQLite database. Ensure your PHP insta
 - Super Admin, Admin, HOD, Lecturer, and Student roles have permission-aware portal navigation.
 - Course catalogues, degree-program links, term-based course offerings, lecturer assignments, student enrollment, attendance, quizzes, examinations/results, and timetables are implemented.
 - Student accounts see only their own enrollments, attendance, quiz attempts/results, examination results, fees, and targeted notifications. Quiz and exam notices are sent to enrolled students.
-- Students can register through `/student/register` and choose their own password; accounts remain pending until an administrator approves them from “Student Account Approvals”. Self-registered students can log in with their chosen password after approval. Accounts created by administrators can be given a temporary password there and are required to change it at first login. No email setup link or mail transport is required.
-- Administrators can create Lecturer and HOD accounts from “Staff Accounts”. Staff receive a temporary password, must change it at first login, and use `/login` to reach the staff portal. The password is not emailed.
-- Administrators can activate or deactivate staff accounts and reset staff temporary passwords from “Staff Accounts”. HOD accounts can be assigned to a department; HOD reports and academic data are scoped to that department.
+- Students can register through `/student/register` and choose their own password; accounts remain pending until an administrator approves them from “Student Account Approvals”. Approval sends a sign-in email, and administrators can resend it for active student accounts. Accounts created by administrators receive a time-limited password setup link when approved. Active students can also request a password reset link by email from the login page; configure SMTP as described above for delivery.
+- Administrators can create Lecturer and HOD accounts from “Staff Accounts”. Staff receive a time-limited password setup link by email and use `/login` to reach the staff portal. Administrators can resend setup links until setup is complete; staff can request later password resets themselves using “Forgot Password?” on the login page. HOD accounts can be assigned to a department; HOD reports and academic data are scoped to that department.
 - Examination results include percentage, letter grade, and grade points using the configurable scale in `config/academic.php`; student GPA is credit-weighted across published examination results.
 - Fee invoices and PayHere checkout use LKR by default. Payment state changes only after a signature-verified callback.
 - Reports include enrollment, attendance, published results, and (for finance-authorized users) fee balances. CSV exports are available; PDF output uses the browser's print-to-PDF function.

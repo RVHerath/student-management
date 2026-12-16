@@ -20,7 +20,7 @@ class AdminUserSeeder extends Seeder
 
         $password = $adminConfig['password'] ?? null;
 
-        if (!is_string($password) || strlen($password) < 12) {
+        if (! is_string($password) || strlen($password) < 12) {
             throw new RuntimeException(
                 'A new administrator is required. Set STUDENTHUB_ADMIN_PASSWORD in .env (at least 12 characters) before running the seeder.'
             );

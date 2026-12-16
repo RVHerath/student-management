@@ -48,7 +48,7 @@ class FacultyController extends Controller
                 'required',
                 'string',
                 'max:20',
-                'unique:faculties,code,' . $faculty->id,
+                'unique:faculties,code,'.$faculty->id,
             ],
             'description' => ['nullable', 'string'],
             'status' => ['required', 'in:active,inactive'],

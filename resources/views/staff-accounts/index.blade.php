@@ -29,7 +29,7 @@
                                 @endif
                             </td>
                             <td><span class="status-pill {{ $user->status === 'active' ? 'is-active' : 'is-inactive' }}">{{ ucfirst($user->status) }}</span></td>
-                            <td>{{ $user->must_change_password ? 'Change required' : 'Complete' }}</td>
+                            <td>{{ $user->must_change_password ? 'Setup pending' : 'Complete' }}</td>
                             <td class="text-end">
                                 <form action="{{ route('staff-accounts.status', $user) }}" method="POST" class="d-inline">
                                     @csrf @method('PUT')
@@ -38,17 +38,14 @@
                                         {{ $user->status === 'active' ? 'Deactivate' : 'Activate' }}
                                     </button>
                                 </form>
-                                <details class="d-inline-block ms-1">
-                                    <summary class="btn btn-sm btn-outline-primary">Reset password</summary>
-                                    <form action="{{ route('staff-accounts.reset-password', $user) }}" method="POST" class="module-panel mt-2 text-start" style="min-width: 280px;">
+                                @if($user->status === 'active' && $user->must_change_password)
+                                    <form action="{{ route('staff-accounts.resend-setup-email', $user) }}" method="POST" class="d-inline-block ms-1">
                                         @csrf
-                                        <label class="form-label" for="reset_password_{{ $user->id }}">Temporary password</label>
-                                        <input class="form-control mb-2" id="reset_password_{{ $user->id }}" name="password" type="password" minlength="12" required>
-                                        <label class="form-label" for="reset_password_confirmation_{{ $user->id }}">Confirm password</label>
-                                        <input class="form-control mb-3" id="reset_password_confirmation_{{ $user->id }}" name="password_confirmation" type="password" minlength="12" required>
-                                        <button type="submit" class="btn btn-sm btn-primary w-100">Save temporary password</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                                            Resend setup email
+                                        </button>
                                     </form>
-                                </details>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -59,5 +56,5 @@
         </div>
         <div class="module-pagination">{{ $staff->links() }}</div>
     </section>
-    <p class="form-hint mt-3">Staff sign in at <code>/login</code>. Their first sign-in prompts them to replace the temporary password.</p>
+    <p class="form-hint mt-3">Staff sign in at <code>/login</code>. If they forget their password after setup, use <strong>Forgot Password?</strong> on the login page to receive a reset link by email.</p>
 @endsection

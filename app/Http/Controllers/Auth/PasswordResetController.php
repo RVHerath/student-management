@@ -8,6 +8,7 @@ use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class PasswordResetController extends Controller
 {
@@ -26,9 +27,21 @@ class PasswordResetController extends Controller
 
         $email = (string) $request->input('email');
         $status = Password::RESET_LINK_SENT;
+        $user = User::where('email', $email)->where('status', 'active')->first();
 
-        if (User::where('email', $email)->where('status', 'active')->exists()) {
-            $status = Password::sendResetLink(['email' => $email]);
+        if ($user) {
+            $broker = Password::broker();
+
+            try {
+                $status = $broker->sendResetLink(['email' => $email]);
+            } catch (TransportExceptionInterface $exception) {
+                report($exception);
+                $broker->getRepository()->delete($user);
+
+                return back()->withErrors([
+                    'email' => 'The reset email could not be sent. Please try again after the mail settings are corrected.',
+                ])->onlyInput('email');
+            }
         }
 
         return $status === Password::RESET_LINK_SENT
