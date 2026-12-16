@@ -17,7 +17,7 @@ class UserRoleSeeder extends Seeder
                 ->where('email', $adminEmail)
                 ->first();
 
-            if (!$user) {
+            if (! $user) {
                 throw new RuntimeException(
                     "Initial administrator account not found: {$adminEmail}"
                 );
@@ -27,7 +27,7 @@ class UserRoleSeeder extends Seeder
                 ->where('slug', 'super-admin')
                 ->first();
 
-            if (!$role) {
+            if (! $role) {
                 throw new RuntimeException('Super Admin role not found.');
             }
 

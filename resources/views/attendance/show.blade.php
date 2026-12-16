@@ -3,6 +3,9 @@
 @section('title', 'Mark Attendance')
 @section('page-title', 'Mark attendance')
 @section('page-description', $attendanceSession->courseOffering->course->code.' · '.$attendanceSession->held_on->format('M d, Y').' · '.$attendanceSession->courseOffering->academic_year)
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/attendance/show/css/show.css') }}">
+@endpush
 @section('page-action')<a href="{{ route('attendance.index') }}" class="btn btn-outline-secondary">Back to sessions</a>@endsection
 
 @section('content')

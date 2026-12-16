@@ -3,6 +3,9 @@
 @section('title', 'Pay Fee Invoice')
 @section('page-title', 'Secure fee payment')
 @section('page-description', 'You will be redirected to PayHere to securely complete payment.')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/fees/css/fees.css') }}">
+@endpush
 
 @section('content')
     <section class="module-form-card payment-checkout-card">

@@ -260,6 +260,10 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
         ->middleware('permission:students.update')
         ->name('student-accounts.activate');
 
+    Route::post('/student-accounts/{student}/approval-email', [StudentController::class, 'resendApprovalEmail'])
+        ->middleware(['permission:students.update', 'throttle:6,1'])
+        ->name('student-accounts.approval-email');
+
     Route::get('/register-student', [StudentController::class, 'create'])
         ->middleware('permission:students.create')
         ->name('student.register');
@@ -287,8 +291,9 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
             ->name('staff-accounts.create');
         Route::post('/staff-accounts', [StaffAccountController::class, 'store'])
             ->name('staff-accounts.store');
-        Route::post('/staff-accounts/{staff}/reset-password', [StaffAccountController::class, 'resetPassword'])
-            ->name('staff-accounts.reset-password');
+        Route::post('/staff-accounts/{staff}/resend-setup-email', [StaffAccountController::class, 'resendSetupEmail'])
+            ->middleware('throttle:6,1')
+            ->name('staff-accounts.resend-setup-email');
         Route::put('/staff-accounts/{staff}/status', [StaffAccountController::class, 'updateStatus'])
             ->name('staff-accounts.status');
     });

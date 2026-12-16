@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Role;
 use App\Models\Student;
 use App\Models\User;
-use App\Models\Role;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 class AdminController extends Controller
@@ -50,7 +50,6 @@ class AdminController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-
         /*
         |--------------------------------------------------------------------------
         | Student Statistics
@@ -68,7 +67,6 @@ class AdminController extends Controller
         $withdrawnStudents = Student::where('status', 'withdrawn')
             ->count();
 
-
         /*
         |--------------------------------------------------------------------------
         | Gender Statistics
@@ -85,7 +83,6 @@ class AdminController extends Controller
             ->where('gender', 'female')
             ->count();
 
-
         /*
         |--------------------------------------------------------------------------
         | Student Academic Status Statistics
@@ -93,12 +90,11 @@ class AdminController extends Controller
         */
 
         $studentStatusCounts = Student::select(
-                'status',
-                DB::raw('COUNT(*) as total')
-            )
+            'status',
+            DB::raw('COUNT(*) as total')
+        )
             ->groupBy('status')
             ->get();
-
 
         /*
         |--------------------------------------------------------------------------
@@ -112,34 +108,33 @@ class AdminController extends Controller
 
         // Pending student accounts
         $pendingStudentAccounts = Student::join(
-                'users',
-                'students.user_id',
-                '=',
-                'users.id'
-            )
+            'users',
+            'students.user_id',
+            '=',
+            'users.id'
+        )
             ->where('users.status', 'pending')
             ->count();
 
         // Active student accounts
         $activeStudentAccounts = Student::join(
-                'users',
-                'students.user_id',
-                '=',
-                'users.id'
-            )
+            'users',
+            'students.user_id',
+            '=',
+            'users.id'
+        )
             ->where('users.status', 'active')
             ->count();
 
         // Inactive student accounts
         $inactiveStudentAccounts = Student::join(
-                'users',
-                'students.user_id',
-                '=',
-                'users.id'
-            )
+            'users',
+            'students.user_id',
+            '=',
+            'users.id'
+        )
             ->where('users.status', 'inactive')
             ->count();
-
 
         /*
         |--------------------------------------------------------------------------
@@ -148,18 +143,17 @@ class AdminController extends Controller
         */
 
         $accountStatusCounts = Student::join(
-                'users',
-                'students.user_id',
-                '=',
-                'users.id'
-            )
+            'users',
+            'students.user_id',
+            '=',
+            'users.id'
+        )
             ->select(
                 'users.status',
                 DB::raw('COUNT(*) as total')
             )
             ->groupBy('users.status')
             ->get();
-
 
         /*
         |--------------------------------------------------------------------------
@@ -184,7 +178,7 @@ class AdminController extends Controller
             ")
             ->whereBetween('created_at', [
                 $startMonth,
-                $endMonth
+                $endMonth,
             ])
             ->groupBy('month')
             ->orderBy('month')
@@ -215,7 +209,6 @@ class AdminController extends Controller
         $registrationTotals = $monthlyRegistrations
             ->pluck('total')
             ->values();
-
 
         /*
         |--------------------------------------------------------------------------
@@ -257,7 +250,6 @@ class AdminController extends Controller
             ->header('Expires', '0');
     }
 
-
     // Show Login Page
     public function login()
     {
@@ -268,7 +260,6 @@ class AdminController extends Controller
         return view('auth.login');
     }
 
-
     // Authenticate User
     public function authenticate(Request $request)
     {
@@ -277,7 +268,7 @@ class AdminController extends Controller
             'password' => 'required',
         ]);
 
-        $key = Str::lower($request->input('email')) . '|' . $request->ip();
+        $key = Str::lower($request->input('email')).'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
 
@@ -320,7 +311,6 @@ class AdminController extends Controller
         ])->onlyInput('email');
     }
 
-
     // Logout
     public function logout(Request $request)
     {
@@ -337,20 +327,17 @@ class AdminController extends Controller
             ]);
     }
 
-
     // About Page
     public function about()
     {
         return view('about');
     }
 
-
     // Contact Page
     public function contact()
     {
         return view('contact');
     }
-
 
     /*
     |--------------------------------------------------------------------------
@@ -414,7 +401,6 @@ class AdminController extends Controller
             ->with('success', 'Student registered successfully!');
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | Edit Student
@@ -428,7 +414,6 @@ class AdminController extends Controller
         return view('edit-student', compact('student'));
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | Update Student
@@ -440,7 +425,7 @@ class AdminController extends Controller
         $student = Student::with('user')->findOrFail($id);
 
         // Ensure Student has a linked User account
-        if (!$student->user) {
+        if (! $student->user) {
             abort(409, 'This student does not have a linked user account.');
         }
 
@@ -450,9 +435,9 @@ class AdminController extends Controller
         }
 
         $validated = $request->validate([
-            'reg_no' => 'required|string|max:255|unique:students,reg_no,' . $student->id,
+            'reg_no' => 'required|string|max:255|unique:students,reg_no,'.$student->id,
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $student->user_id,
+            'email' => 'required|email|max:255|unique:users,email,'.$student->user_id,
             'Address' => 'required|string|max:255',
             'dob' => 'required|date|before:today',
             'Age' => 'nullable|integer|min:1|max:150',
@@ -488,7 +473,6 @@ class AdminController extends Controller
             ->with('success', 'Student updated successfully!');
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | Withdraw Student
@@ -500,7 +484,7 @@ class AdminController extends Controller
         $student = Student::with('user')->findOrFail($id);
 
         // Ensure Student has a linked User account
-        if (!$student->user) {
+        if (! $student->user) {
             abort(409, 'This student does not have a linked user account.');
         }
 

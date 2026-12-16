@@ -1,0 +1,14 @@
+.program-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.program-tags span {
+    background: var(--panel-hover);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    padding: 4px 7px;
+}

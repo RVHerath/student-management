@@ -10,7 +10,8 @@
     <title>Sign In | StudentHub</title>
 
     <link rel="stylesheet" href="{{ asset('assets/bootstrap-5.3.9-dist/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/login/css/login.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/auth.css') }}">
+    @include('components.sweetalert-styles')
 </head>
 <body>
 
@@ -171,7 +172,7 @@
         <div class="vs-image-container">
 
             <img
-                src="{{ asset('assets/login/img/abcd.jpg') }}"
+                src="{{ asset('assets/pages/auth/login/images/abcd.jpg') }}"
                 alt="Student studying with a laptop"
                 class="vs-login-image"
             >
@@ -198,7 +199,9 @@
 
 </main>
 
-<script src="{{ asset('assets/login/js/login.js') }}"></script>ok
+@include('components.sweetalert-messages')
+@include('components.sweetalert-scripts')
+<script src="{{ asset('assets/pages/auth/login/js/login.js') }}"></script>
 
 </body>
 </html>

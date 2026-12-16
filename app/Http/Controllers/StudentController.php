@@ -5,13 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\User;
+use App\Notifications\StudentAccountApproved;
+use App\Services\PasswordSetupLinkSender;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class StudentController extends Controller
 {
+    public function __construct(private PasswordSetupLinkSender $passwordSetupLinkSender) {}
+
     public function create()
     {
         $this->ensureAdministratorAccess();
@@ -82,7 +88,7 @@ class StudentController extends Controller
         return view('student-accounts.pending', compact('students'));
     }
 
-    public function activateAccount(Request $request, Student $student)
+    public function activateAccount(Student $student)
     {
         $this->ensureAdministratorAccess();
         $student->loadMissing('user');
@@ -91,36 +97,36 @@ class StudentController extends Controller
         abort_unless(
             in_array($student->user->status, ['pending', 'active'], true),
             409,
-            'This account cannot be activated or assigned a temporary password.'
+            'This account cannot be activated.'
         );
 
-        $needsTemporaryPassword = $student->user->status === 'active'
-            || $student->user->must_change_password;
-        $validated = $request->validate([
-            'temporary_password' => [
-                $needsTemporaryPassword ? 'required' : 'nullable',
-                'string',
-                'min:12',
-                'confirmed',
-            ],
-        ]);
         $wasPending = $student->user->status === 'pending';
-        $userChanges = ['status' => 'active'];
-        if (filled($validated['temporary_password'] ?? null)) {
-            $userChanges['password'] = $validated['temporary_password'];
-            $userChanges['must_change_password'] = true;
+        $student->user->forceFill(['status' => 'active'])->save();
+
+        if ($wasPending && ! $this->sendApprovalEmail($student->user)) {
+            return redirect()->route('student-accounts.pending')
+                ->with('warning', 'Student account approved, but the email could not be delivered. Check the mail settings and use Resend email to retry.');
         }
-        $student->user->forceFill($userChanges)->save();
 
         return redirect()->route('student-accounts.pending')
-            ->with(
-                'success',
-                $wasPending
-                    ? (filled($validated['temporary_password'] ?? null)
-                        ? 'Student account activated with a temporary password. Give it to the student through a secure channel.'
-                        : 'Student account approved. The student can now log in with the password they set during registration.')
-                    : 'Temporary password reset. Give it to the student through a secure channel.'
-            );
+            ->with('success', 'Student account approved and email sent.');
+    }
+
+    public function resendApprovalEmail(Student $student)
+    {
+        $this->ensureAdministratorAccess();
+        $student->loadMissing('user');
+
+        abort_if(! $student->user, 409, 'This student does not have a linked user account.');
+        abort_unless($student->user->status === 'active', 409, 'Only active student accounts can receive an approval email.');
+
+        if (! $this->sendApprovalEmail($student->user)) {
+            return redirect()->route('student-accounts.pending')
+                ->with('warning', 'The email could not be delivered. Check the mail settings and try again.');
+        }
+
+        return redirect()->route('student-accounts.pending')
+            ->with('success', 'Email sent to the student.');
     }
 
     public function edit($id)
@@ -226,5 +232,32 @@ class StudentController extends Controller
             403,
             'Student-wide management is limited to administrators until staff access scopes are configured.'
         );
+    }
+
+    private function sendApprovalEmail(User $user): bool
+    {
+        if (config('mail.default') === 'log') {
+            return false;
+        }
+
+        $needsPasswordSetup = $user->must_change_password;
+
+        try {
+            if ($needsPasswordSetup) {
+                return $this->passwordSetupLinkSender->send($user);
+            }
+
+            $user->notify(new StudentAccountApproved);
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+
+            if ($needsPasswordSetup) {
+                Password::broker()->getRepository()->delete($user);
+            }
+
+            return false;
+        }
+
+        return true;
     }
 }

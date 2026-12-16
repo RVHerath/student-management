@@ -1,0 +1,11 @@
+.enrollment-create-card {
+    max-width: none;
+    margin-bottom: 22px;
+}
+
+.enrollment-status-form {
+    display: flex;
+    gap: 7px;
+    justify-content: flex-end;
+    min-width: 180px;
+}

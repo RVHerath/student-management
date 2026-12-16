@@ -3,6 +3,9 @@
 @section('title', 'Course Management')
 @section('page-title', 'Course management')
 @section('page-description', 'Maintain your course catalogue, credit values, and degree program links.')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/courses/index/css/index.css') }}">
+@endpush
 @section('page-action')
     @if(auth()->user()->hasPermission('courses.manage'))
         <a href="{{ route('courses.create') }}" class="btn btn-primary px-3"><x-ui-icon name="plus" /> Add course</a>

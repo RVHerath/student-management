@@ -64,5 +64,5 @@
             </div>
         </form>
     </section>
-    <p class="form-hint mt-3">The student account must be activated and given a temporary password from Student Account Approvals.</p>
+    <p class="form-hint mt-3">The student account must be activated from Student Account Approvals. The student will receive an email with a secure link to set their password.</p>
 @endsection

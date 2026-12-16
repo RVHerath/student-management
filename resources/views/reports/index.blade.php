@@ -3,6 +3,9 @@
 @section('title', 'Reports & Analytics')
 @section('page-title', 'Reports & analytics')
 @section('page-description', 'Academic activity summaries, filtered to your authorized course offerings.')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/reports/index/css/index.css') }}">
+@endpush
 
 @section('content')
     <div class="row g-3 report-summary-grid">
@@ -23,7 +26,7 @@
                 @if(auth()->user()->hasPermission('reports.export'))
                     <a class="btn btn-primary" href="{{ route('reports.export', ['type' => $type]) }}">Export CSV</a>
                 @endif
-                <button class="btn btn-outline-secondary" type="button" onclick="window.print()">Print / Save PDF</button>
+                <button class="btn btn-outline-secondary" id="printReport" type="button">Print / Save PDF</button>
             </div>
         </div>
         <div class="table-responsive">
@@ -42,3 +45,7 @@
     </section>
 
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/pages/reports/index/js/index.js') }}"></script>
+@endpush

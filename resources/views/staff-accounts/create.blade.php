@@ -7,7 +7,7 @@
 @section('content')
     <section class="student-section module-panel">
         <div class="section-header">
-            <div><h2>Account details</h2><p>New accounts are ready to use as soon as they are created.</p></div>
+            <div><h2>Account details</h2><p>Staff receive a secure password setup link by email after the account is created.</p></div>
         </div>
 
         @if($roles->isEmpty())
@@ -60,48 +60,16 @@
                     @error('department_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
-                <div class="col-12">
-                    <div class="section-header mb-0">
-                        <div><h2>Sign-in details</h2><p>Set a temporary password to pass to the staff member.</p></div>
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <label for="password" class="form-label">Temporary password</label>
-                    <input id="password" name="password" type="password"
-                           class="form-control @error('password') is-invalid @enderror"
-                           minlength="12" autocomplete="new-password" required>
-                    @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    <div class="form-text">At least 12 characters. The staff member will replace it after signing in.</div>
-                </div>
-
-                <div class="col-md-6">
-                    <label for="password_confirmation" class="form-label">Confirm password</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password"
-                           class="form-control" minlength="12" autocomplete="new-password" required>
-                </div>
-
                 <div class="col-12 d-flex gap-2 flex-wrap">
-                    <button type="submit" class="btn btn-primary">Save staff account</button>
+                    <button type="submit" class="btn btn-primary">Create account and email setup link</button>
                     <a href="{{ route('staff-accounts.index') }}" class="btn btn-outline-secondary">Back to staff list</a>
                 </div>
             </form>
         @endif
     </section>
-    <p class="form-hint mt-3">The password is not emailed. Pass it to the staff member directly.</p>
+    <p class="form-hint mt-3">The setup link expires after the configured password-reset period. The staff member sets their own password.</p>
 @endsection
 
 @push('scripts')
-<script>
-document.querySelectorAll('input[name="role"]').forEach(function (roleInput) {
-    roleInput.addEventListener('change', function () {
-        const departmentField = document.querySelector('.department-field');
-        if (!departmentField) return;
-        const selected = document.querySelector('input[name="role"]:checked');
-        const isHod = selected && selected.value === 'hod';
-        departmentField.hidden = !isHod;
-        document.getElementById('department_id').required = isHod;
-    });
-});
-</script>
+    <script src="{{ asset('assets/pages/staff-accounts/create/js/create.js') }}"></script>
 @endpush

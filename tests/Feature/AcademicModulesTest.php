@@ -20,7 +20,10 @@ use App\Models\Role;
 use App\Models\Student;
 use App\Models\TimetableEntry;
 use App\Models\User;
+use App\Notifications\StudentAccountApproved;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class AcademicModulesTest extends TestCase
@@ -66,8 +69,10 @@ class AcademicModulesTest extends TestCase
         $this->admin->roles()->attach($role->id);
     }
 
-    public function test_admin_can_create_staff_accounts_with_forced_password_change(): void
+    public function test_admin_can_create_staff_accounts_with_password_setup_email(): void
     {
+        Notification::fake();
+
         $lecturerRole = $this->createRole('Lecturer', 'lecturer');
         $this->grantPermissions($lecturerRole, ['dashboard.view']);
         $hodRole = $this->createRole('HOD', 'hod');
@@ -89,16 +94,15 @@ class AcademicModulesTest extends TestCase
             ->assertOk()
             ->assertSeeText('Add a staff member')
             ->assertSeeText('Lecturer')
-            ->assertSeeText('HOD');
+            ->assertSeeText('HOD')
+            ->assertSeeText('email setup link')
+            ->assertDontSee('name="password"');
 
-        $temporaryPassword = 'Staff-Temporary-123!';
         $this->actingAs($this->admin)
             ->post(route('staff-accounts.store'), [
                 'name' => 'New Lecturer',
                 'email' => 'lecturer@example.test',
                 'role' => 'lecturer',
-                'password' => $temporaryPassword,
-                'password_confirmation' => $temporaryPassword,
             ])
             ->assertRedirect(route('staff-accounts.index'))
             ->assertSessionHas('success');
@@ -107,6 +111,8 @@ class AcademicModulesTest extends TestCase
         $this->assertSame('active', $lecturer->status);
         $this->assertTrue($lecturer->must_change_password);
         $this->assertTrue($lecturer->hasAnyRole(['lecturer']));
+        Notification::assertSentTo($lecturer, ResetPassword::class);
+        $this->assertDatabaseHas('password_reset_tokens', ['email' => $lecturer->email]);
 
         $this->actingAs($this->admin)
             ->post(route('staff-accounts.store'), [
@@ -114,32 +120,76 @@ class AcademicModulesTest extends TestCase
                 'email' => 'hod@example.test',
                 'role' => 'hod',
                 'department_id' => $department->id,
-                'password' => $temporaryPassword,
-                'password_confirmation' => $temporaryPassword,
             ])
-            ->assertRedirect(route('staff-accounts.index'));
+            ->assertRedirect(route('staff-accounts.index'))
+            ->assertSessionHas('success');
 
         $hod = User::where('email', 'hod@example.test')->firstOrFail();
         $this->assertTrue($hod->hasAnyRole(['hod']));
         $this->assertSame($department->id, $hod->department_id);
+        Notification::assertSentTo($hod, ResetPassword::class);
 
+        $this->actingAs($this->admin)
+            ->get(route('staff-accounts.index'))
+            ->assertOk()
+            ->assertSeeText('Resend setup email')
+            ->assertDontSeeText('Email password reset link')
+            ->assertDontSeeText('Temporary password')
+            ->assertDontSee('name="password"');
+
+        $setupLink = Notification::sent($lecturer, ResetPassword::class)->first();
+        $newPassword = 'Lecturer-New-Password-123!';
         $this->post(route('admin.logout'))->assertRedirect(route('admin.login'));
-        $this->post(route('admin.authenticate'), [
+        $this->post(route('password.update'), [
+            'token' => $setupLink->token,
             'email' => $lecturer->email,
-            'password' => $temporaryPassword,
-        ])->assertRedirect(route('password.change'));
-
-        $this->put(route('password.change.update'), [
-            'current_password' => $temporaryPassword,
-            'password' => 'Lecturer-New-Password-123!',
-            'password_confirmation' => 'Lecturer-New-Password-123!',
-        ])->assertRedirect(route('staff.dashboard'));
+            'password' => $newPassword,
+            'password_confirmation' => $newPassword,
+        ])->assertRedirect(route('admin.login'))
+            ->assertSessionHas('status');
 
         $this->assertDatabaseHas('users', [
             'id' => $lecturer->id,
             'must_change_password' => false,
         ]);
+        $this->post(route('admin.authenticate'), [
+            'email' => $lecturer->email,
+            'password' => $newPassword,
+        ])->assertRedirect(route('staff.dashboard'));
+
         $this->get(route('staff.dashboard'))->assertOk();
+    }
+
+    public function test_staff_account_is_created_and_can_receive_a_setup_email_later_if_mailer_is_log_only(): void
+    {
+        Notification::fake();
+        config(['mail.default' => 'log']);
+
+        $lecturerRole = $this->createRole('Lecturer', 'lecturer');
+        $this->grantPermissions($lecturerRole, ['dashboard.view']);
+
+        $this->actingAs($this->admin)
+            ->post(route('staff-accounts.store'), [
+                'name' => 'Mail Pending Lecturer',
+                'email' => 'mail.pending.lecturer@example.test',
+                'role' => 'lecturer',
+            ])
+            ->assertRedirect(route('staff-accounts.index'))
+            ->assertSessionHas('warning');
+
+        $lecturer = User::where('email', 'mail.pending.lecturer@example.test')->firstOrFail();
+        $this->assertSame('active', $lecturer->status);
+        $this->assertTrue($lecturer->must_change_password);
+        Notification::assertNothingSent();
+
+        config(['mail.default' => 'array']);
+        $this->actingAs($this->admin)
+            ->from(route('staff-accounts.index'))
+            ->post(route('staff-accounts.resend-setup-email', $lecturer))
+            ->assertRedirect(route('staff-accounts.index'))
+            ->assertSessionHas('success');
+
+        Notification::assertSentTo($lecturer, ResetPassword::class);
     }
 
     public function test_hod_cannot_create_staff_accounts(): void
@@ -180,8 +230,10 @@ class AcademicModulesTest extends TestCase
             ->assertSee('Introduction to Computing');
     }
 
-    public function test_admin_can_activate_a_student_with_a_temporary_password_and_force_change_on_login(): void
+    public function test_admin_can_approve_an_admin_created_student_and_email_a_password_setup_link(): void
     {
+        Notification::fake();
+
         $studentRole = $this->createRole('Pending Student', 'pending-student');
         $this->grantPermissions($studentRole, ['dashboard.view']);
         $studentUser = User::factory()->create([
@@ -197,55 +249,56 @@ class AcademicModulesTest extends TestCase
             ->get(route('student-accounts.pending'))
             ->assertOk()
             ->assertSeeText('Pending Student')
-            ->assertSeeText('Temporary password')
-            ->assertSeeText('Activate and set password');
+            ->assertSeeText('Approve account')
+            ->assertDontSee('temporary_password')
+            ->assertDontSeeText('Temporary password');
 
         $this->actingAs($this->admin)
-            ->post(route('student-accounts.activate', $student), [
-                'temporary_password' => 'FirstLogin-Temp-123',
-                'temporary_password_confirmation' => 'FirstLogin-Temp-123',
-            ])
+            ->post(route('student-accounts.activate', $student))
             ->assertRedirect(route('student-accounts.pending'))
             ->assertSessionHas('success');
+
+        Notification::assertSentTo($studentUser, ResetPassword::class);
 
         $this->assertDatabaseHas('users', [
             'id' => $studentUser->id,
             'status' => 'active',
             'must_change_password' => true,
         ]);
-        $this->assertDatabaseMissing('password_reset_tokens', [
+        $this->assertDatabaseHas('password_reset_tokens', [
             'email' => $studentUser->email,
         ]);
 
+        $setupLink = Notification::sent($studentUser, ResetPassword::class)->first();
+        $newPassword = 'NewStudentPassword-123!';
         $this->post(route('admin.logout'))->assertRedirect(route('admin.login'));
-        $this->post(route('admin.authenticate'), [
+        $this->post(route('password.update'), [
+            'token' => $setupLink->token,
             'email' => $studentUser->email,
-            'password' => 'FirstLogin-Temp-123',
-        ])->assertRedirect(route('password.change'));
-
-        $this->get(route('password.change'))
-            ->assertOk()
-            ->assertSeeText('Choose a password only you know');
-
-        $this->get(route('student.dashboard'))
-            ->assertRedirect(route('password.change'));
-
-        $this->put(route('password.change.update'), [
-            'current_password' => 'FirstLogin-Temp-123',
-            'password' => 'MyStudentNewPassword123!',
-            'password_confirmation' => 'MyStudentNewPassword123!',
-        ])->assertRedirect(route('student.dashboard'));
+            'password' => $newPassword,
+            'password_confirmation' => $newPassword,
+        ])->assertRedirect(route('admin.login'))
+            ->assertSessionHas('status');
 
         $this->assertDatabaseHas('users', [
             'id' => $studentUser->id,
+            'status' => 'active',
             'must_change_password' => false,
         ]);
+
+        $this->post(route('admin.authenticate'), [
+            'email' => $studentUser->email,
+            'password' => $newPassword,
+        ])->assertRedirect(route('student.dashboard'));
+
         $this->get(route('student.dashboard'))
             ->assertOk();
     }
 
     public function test_student_can_self_register_with_own_password_then_log_in_after_admin_approval(): void
     {
+        Notification::fake();
+
         $studentRole = $this->createRole('Student', 'student');
         $this->grantPermissions($studentRole, ['dashboard.view']);
 
@@ -290,6 +343,17 @@ class AcademicModulesTest extends TestCase
             ->post(route('student-accounts.activate', $student))
             ->assertRedirect(route('student-accounts.pending'));
 
+        Notification::assertSentToTimes($studentUser, StudentAccountApproved::class, 1);
+        $this->actingAs($this->admin)
+            ->post(route('student-accounts.approval-email', $student))
+            ->assertRedirect(route('student-accounts.pending'))
+            ->assertSessionHas('success');
+        Notification::assertSentToTimes($studentUser, StudentAccountApproved::class, 2);
+        $this->actingAs($this->admin)
+            ->get(route('student-accounts.pending'))
+            ->assertOk()
+            ->assertSeeText('Resend email');
+
         $this->assertDatabaseHas('users', [
             'id' => $studentUser->id,
             'status' => 'active',
@@ -304,6 +368,31 @@ class AcademicModulesTest extends TestCase
 
         $this->get(route('student.dashboard'))
             ->assertOk();
+    }
+
+    public function test_approval_with_log_mailer_warns_that_no_email_was_delivered(): void
+    {
+        Notification::fake();
+        config(['mail.default' => 'log']);
+
+        $studentRole = $this->createRole('Student', 'student');
+        $studentUser = User::factory()->create([
+            'status' => 'pending',
+            'must_change_password' => false,
+        ]);
+        $studentUser->roles()->attach($studentRole->id);
+        $student = $this->createStudent('STU0098', 'Log Mail Student', $studentUser);
+
+        $this->actingAs($this->admin)
+            ->post(route('student-accounts.activate', $student))
+            ->assertRedirect(route('student-accounts.pending'))
+            ->assertSessionHas('warning');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $studentUser->id,
+            'status' => 'active',
+        ]);
+        Notification::assertNothingSent();
     }
 
     public function test_course_offering_requires_a_linked_program_and_active_lecturer(): void

@@ -3,6 +3,9 @@
 @section('title', isset($course) ? 'Edit Course' : 'Add Course')
 @section('page-title', isset($course) ? 'Edit course' : 'Create a course')
 @section('page-description', 'Define the course details and the degree programs that include it.')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/courses/form/css/form.css') }}">
+@endpush
 @section('page-action')
     <a href="{{ route('courses.index') }}" class="btn btn-outline-secondary">Back to courses</a>
 @endsection

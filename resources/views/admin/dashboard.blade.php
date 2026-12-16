@@ -515,21 +515,19 @@
      ANALYTICS DATA BRIDGE
 ======================================== -->
 
-<script>
-    window.studentHubAnalytics = {{ Illuminate\Support\Js::from([
+@php
+    $studentHubAnalytics = [
         'registrationMonths' => $registrationMonths,
         'registrationTotals' => $registrationTotals,
-
         'maleStudents' => $maleStudents,
         'femaleStudents' => $femaleStudents,
-
         'studentStatusLabels' => $studentStatusCounts->pluck('status')->values(),
         'studentStatusTotals' => $studentStatusCounts->pluck('total')->values(),
-
         'accountStatusLabels' => $accountStatusCounts->pluck('status')->values(),
         'accountStatusTotals' => $accountStatusCounts->pluck('total')->values(),
-    ]) }};
-</script>
+    ];
+@endphp
+<script type="application/json" id="studentHubAnalytics">{!! json_encode($studentHubAnalytics, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
 
 
 <!-- ========================================
@@ -541,11 +539,8 @@
 <!-- Chart.js Library -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<!-- StudentHub Theme JavaScript -->
-<script src="{{ asset('assets/js/theme.js') }}"></script>
-
 <!-- StudentHub Analytics JavaScript -->
-<script src="{{ asset('assets/js/analytics.js') }}"></script>
+<script src="{{ asset('assets/pages/admin/dashboard/js/analytics.js') }}"></script>
 
 </body>
 </html>

@@ -3,6 +3,9 @@
 @section('title', 'Fees & Payments')
 @section('page-title', $canManage ? 'Fees & payments' : 'My fees & payments')
 @section('page-description', $canManage ? 'Create student fee invoices and review payment histories.' : 'Review your fee balances and pay outstanding invoices securely.')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/fees/css/fees.css') }}">
+@endpush
 
 @section('content')
     @if($canManage)
