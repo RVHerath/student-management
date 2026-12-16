@@ -3,6 +3,9 @@
 @section('title', 'Payment Status')
 @section('page-title', 'Payment status')
 @section('page-description', 'Payment status is confirmed by a secure PayHere server notification.')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/fees/css/fees.css') }}">
+@endpush
 
 @section('content')
     <section class="module-form-card payment-checkout-card">

@@ -3,6 +3,9 @@
 @section('title', 'Create Quiz')
 @section('page-title', 'Create a quiz')
 @section('page-description', 'Build a quiz with multiple-choice, true/false, and essay questions.')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/quizzes/css/quizzes.css') }}">
+@endpush
 @section('page-action')<a href="{{ route('quizzes.index') }}" class="btn btn-outline-secondary">Back to quizzes</a>@endsection
 
 @section('content')
@@ -120,42 +123,8 @@
             </div>
         </fieldset>
     </template>
-    <script>
-        (() => {
-            const list = document.getElementById('questions');
-            const template = document.getElementById('questionTemplate');
-            const refresh = () => {
-                [...list.querySelectorAll('[data-question]')].forEach((card, index) => {
-                    card.querySelector('[data-number]').textContent = index + 1;
-                    const type = card.querySelector('.question-type').value;
-                    card.querySelector('.options-fields').hidden = type !== 'mcq';
-                    card.querySelector('.correct-answer-field').hidden = type === 'essay';
-                });
-            };
-            const addQuestion = () => {
-                const index = Date.now() + Math.floor(Math.random() * 1000);
-                const card = template.content.firstElementChild.cloneNode(true);
-                card.querySelectorAll('[data-field]').forEach((field) => {
-                    field.name = `questions[${index}][${field.dataset.field}]`;
-                });
-                card.querySelectorAll('[data-option]').forEach((field) => {
-                    field.name = `questions[${index}][options][]`;
-                });
-                list.append(card);
-                refresh();
-            };
-            document.getElementById('addQuestion').addEventListener('click', addQuestion);
-            list.addEventListener('click', (event) => {
-                if (event.target.closest('.remove-question')) {
-                    const cards = list.querySelectorAll('[data-question]');
-                    if (cards.length > 1) event.target.closest('[data-question]').remove();
-                    refresh();
-                }
-            });
-            list.addEventListener('change', (event) => {
-                if (event.target.matches('.question-type')) refresh();
-            });
-            refresh();
-        })();
-    </script>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/pages/quizzes/create/js/create.js') }}"></script>
+@endpush

@@ -3,6 +3,9 @@
 @section('title', 'Attendance Management')
 @section('page-title', $studentView ? 'My attendance' : 'Attendance management')
 @section('page-description', $studentView ? 'Review your attendance records and course attendance rate.' : 'Record attendance for enrolled students and review class sessions.')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/attendance/index/css/index.css') }}">
+@endpush
 
 @section('content')
     @if($studentView)

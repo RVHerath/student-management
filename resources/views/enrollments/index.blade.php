@@ -3,6 +3,9 @@
 @section('title', 'Student Enrollments')
 @section('page-title', 'Student enrollments')
 @section('page-description', 'Register students for open course offerings and track enrollment status.')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/enrollments/index/css/index.css') }}">
+@endpush
 
 @section('content')
     @if($canManage)

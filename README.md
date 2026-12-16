@@ -53,11 +53,14 @@ Student contact details (email, phone, and address) must be present before start
 
 ## Frontend assets
 
-- Static application stylesheets, scripts, and images used by Blade pages are grouped under `public/assets/css`, `public/assets/js`, and `public/assets/images`.
+- Shared stylesheets and scripts are stored under `public/assets/css/shared` and `public/assets/js/shared`.
+- Page-specific assets follow the Blade view path under `public/assets/pages` (for example, `pages/quizzes/create/js`). Add `css`, `js`, or `images` subfolders only when that page has assets of that type.
+- Shared authentication styles are in `public/assets/css/shared/auth.css`; the login page's script and hero image are grouped under `public/assets/pages/auth/login`.
+- General images are stored under `public/assets/images`.
 - Vite source entry points remain under `resources/css` and `resources/js`, as configured in `vite.config.js`.
 - Bootstrap vendor files remain grouped under `public/assets/bootstrap-5.3.9-dist`.
 
-Chart.js and SweetAlert2 are currently loaded from their public CDNs, so those features need an internet connection in the browser.
+Chart.js and SweetAlert2 are loaded from public CDNs, so those features need an internet connection in the browser. SweetAlert2 presents shared success, error, and validation feedback, plus confirmation dialogs for consequential actions; existing inline alerts remain as a fallback if the CDN is unavailable.
 
 ## Testing
 

@@ -5,7 +5,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // GET ANALYTICS DATA
     // ========================================
 
-    const analytics = window.studentHubAnalytics;
+    const analyticsElement = document.getElementById('studentHubAnalytics');
+    const analytics = analyticsElement
+        ? JSON.parse(analyticsElement.textContent)
+        : null;
 
     // Stop if data or Chart.js is unavailable
     if (!analytics || typeof Chart === 'undefined') {

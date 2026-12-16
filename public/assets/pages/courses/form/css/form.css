@@ -1,0 +1,51 @@
+.program-picker {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 10px;
+}
+
+.program-option {
+    align-items: center;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    cursor: pointer;
+    display: flex;
+    gap: 11px;
+    min-width: 0;
+    padding: 12px;
+}
+
+.program-option:has(input:checked) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(13, 148, 136, .12);
+}
+
+.program-option input {
+    accent-color: var(--accent);
+    height: 16px;
+    width: 16px;
+}
+
+.program-option span,
+.program-option small {
+    display: block;
+}
+
+.program-option strong {
+    color: var(--text-primary);
+    font-size: 13px;
+}
+
+.program-option small {
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+@media (max-width: 768px) {
+    .program-picker {
+        grid-template-columns: 1fr;
+    }
+}

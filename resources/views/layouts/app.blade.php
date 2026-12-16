@@ -6,7 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'StudentHub') | StudentHub</title>
     <link rel="stylesheet" href="{{ asset('assets/bootstrap-5.3.9-dist/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/dashboard.css') }}">
+    @include('components.sweetalert-styles')
+    @stack('styles')
 </head>
 <body>
 <div class="dashboard-wrapper">
@@ -51,7 +53,9 @@
     </main>
 </div>
 <script src="{{ asset('assets/bootstrap-5.3.9-dist/js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('assets/js/theme.js') }}"></script>
+<script src="{{ asset('assets/js/shared/theme.js') }}"></script>
+@include('components.sweetalert-messages')
+@include('components.sweetalert-scripts')
 @stack('scripts')
 </body>
 </html>

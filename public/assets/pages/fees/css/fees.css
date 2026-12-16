@@ -1,0 +1,52 @@
+.fee-create-card,
+.payment-checkout-card {
+    margin-bottom: 20px;
+}
+
+.payment-history summary {
+    color: var(--accent);
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.payment-history-row {
+    display: grid;
+    grid-template-columns: minmax(130px, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    padding-top: 10px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.payment-amount {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--panel-hover);
+}
+
+.payment-amount span {
+    color: var(--text-muted);
+}
+
+.payment-amount strong {
+    color: var(--text-primary);
+    font-size: 24px;
+}
+
+@media (max-width: 700px) {
+    .payment-amount {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .payment-history-row {
+        grid-template-columns: 1fr auto;
+    }
+}

@@ -6,7 +6,8 @@
     <meta name="theme-color" content="#f3f5f6">
     <title>Student Registration | StudentHub</title>
     <link rel="stylesheet" href="{{ asset('assets/bootstrap-5.3.9-dist/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/login.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/auth.css') }}">
+    @include('components.sweetalert-styles')
 </head>
 <body>
 <main class="student-self-register">
@@ -84,5 +85,7 @@
         <p class="student-signup-prompt mt-4 mb-0">Already registered? <a href="{{ route('admin.login') }}">Sign in</a></p>
     </section>
 </main>
+@include('components.sweetalert-messages')
+@include('components.sweetalert-scripts')
 </body>
 </html>

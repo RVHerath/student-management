@@ -3,6 +3,9 @@
 @section('title', 'Quiz Attempt')
 @section('page-title', $quizAttempt->quiz->title)
 @section('page-description', $quizAttempt->quiz->courseOffering->course->code.' · Attempt '.$quizAttempt->attempt_number)
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/quizzes/css/quizzes.css') }}">
+@endpush
 @section('page-action')<a href="{{ route('quizzes.show', $quizAttempt->quiz) }}" class="btn btn-outline-secondary">Back to quiz</a>@endsection
 
 @section('content')
@@ -30,19 +33,6 @@
                 @endforeach
                 <div class="module-form-actions"><button class="btn btn-primary px-4" type="submit">Submit answers</button></div>
             </form>
-            <script>
-                (() => {
-                    const timer = document.getElementById('quizTimer');
-                    const expires = Number(timer.dataset.expires) * 1000;
-                    const update = () => {
-                        const seconds = Math.max(0, Math.floor((expires - Date.now()) / 1000));
-                        timer.querySelector('strong').textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-                        if (seconds === 0) timer.classList.add('timer-expired');
-                    };
-                    update();
-                    window.setInterval(update, 1000);
-                })();
-            </script>
         @else
             <div class="quiz-attempt-complete">
                 <span class="form-mark"><x-ui-icon name="check" /></span>
@@ -57,3 +47,7 @@
         @endif
     </section>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/pages/quizzes/attempt/js/attempt.js') }}"></script>
+@endpush

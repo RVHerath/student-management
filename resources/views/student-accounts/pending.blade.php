@@ -20,7 +20,7 @@
                             <td>{{ $student->user->email }}</td>
                             <td><span class="status-pill {{ $student->user->status === 'pending' ? 'is-inactive' : 'is-active' }}">{{ ucfirst($student->user->status) }}</span></td>
                             <td colspan="2">
-                                <form action="{{ route('student-accounts.activate', $student) }}" method="POST" class="d-flex align-items-end gap-2 flex-wrap" onsubmit="return confirm('{{ $student->user->status === 'pending' && !$student->user->must_change_password ? 'Approve this student account?' : 'Save this temporary password? The student will be required to change it at first login.' }}')">
+                                <form action="{{ route('student-accounts.activate', $student) }}" method="POST" class="d-flex align-items-end gap-2 flex-wrap" data-confirm-message="{{ $student->user->status === 'pending' && !$student->user->must_change_password ? 'Approve this student account?' : 'Save this temporary password? The student will be required to change it at first login.' }}">
                                     @csrf
                                     @if($student->user->status === 'pending' && !$student->user->must_change_password)
                                         <button type="submit" class="btn btn-sm btn-primary">Approve account</button>
@@ -48,3 +48,7 @@
     </section>
     <p class="form-hint mt-3">Share the temporary password with the student through a secure channel. They must change it at first sign-in. The application does not send or store the temporary password in plain text.</p>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/pages/student-accounts/pending/js/pending.js') }}"></script>
+@endpush

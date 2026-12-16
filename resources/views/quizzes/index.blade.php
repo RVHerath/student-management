@@ -3,6 +3,9 @@
 @section('title', 'Quizzes')
 @section('page-title', 'Quiz management')
 @section('page-description', $canManage ? 'Create quizzes, review attempts, and publish marks and feedback.' : 'Take quizzes for your currently enrolled courses and review published results.')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/quizzes/css/quizzes.css') }}">
+@endpush
 @section('page-action')
     @if($canManage)<a href="{{ route('quizzes.create') }}" class="btn btn-primary px-3"><x-ui-icon name="plus" /> Create quiz</a>@endif
 @endsection

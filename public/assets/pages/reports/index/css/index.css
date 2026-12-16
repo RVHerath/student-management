@@ -1,0 +1,69 @@
+.report-summary-grid {
+    margin-bottom: 4px;
+}
+
+.report-stat-card {
+    display: grid;
+    min-height: 132px;
+    gap: 7px;
+    padding: 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    background: var(--panel-bg);
+    box-shadow: var(--shadow);
+}
+
+.report-stat-card span,
+.report-stat-card small {
+    color: var(--text-muted);
+}
+
+.report-stat-card strong {
+    color: var(--text-primary);
+    font-size: 28px;
+}
+
+.report-toolbar {
+    align-items: flex-start !important;
+}
+
+.report-preview-note {
+    margin: 14px 20px 20px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .report-toolbar {
+        flex-direction: column;
+    }
+}
+
+@media print {
+    .sidebar,
+    .topbar,
+    .report-toolbar form,
+    .report-toolbar a,
+    .report-toolbar button,
+    .report-preview-note,
+    .dashboard-footer {
+        display: none !important;
+    }
+
+    .main-content,
+    .content-wrapper {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    .student-section,
+    .report-stat-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    body {
+        background: white !important;
+    }
+}

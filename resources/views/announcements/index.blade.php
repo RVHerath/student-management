@@ -3,6 +3,9 @@
 @section('title', 'Notifications')
 @section('page-title', 'Notifications & announcements')
 @section('page-description', 'University announcements and student-specific academic updates.')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/announcements/index/css/index.css') }}">
+@endpush
 
 @section('content')
     @if($canManage)
@@ -19,11 +22,6 @@
                 <div class="module-form-actions"><button class="btn btn-primary px-4" type="submit">Publish announcement</button></div>
             </form>
         </section>
-        <script>
-            document.getElementById('audience').addEventListener('change', function () {
-                document.getElementById('recipient-field').classList.toggle('d-none', this.value !== 'individual');
-            });
-        </script>
     @endif
 
     <section class="student-section module-panel mt-4">
@@ -44,3 +42,7 @@
         <div class="module-pagination">{{ $announcements->links() }}</div>
     </section>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/pages/announcements/index/js/index.js') }}"></script>
+@endpush

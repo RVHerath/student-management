@@ -3,6 +3,9 @@
 @section('title', $quiz->title)
 @section('page-title', $quiz->title)
 @section('page-description', $quiz->courseOffering->course->code.' · '.$quiz->courseOffering->degreeProgram->name.' · '.$quiz->duration_minutes.' minutes')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/quizzes/css/quizzes.css') }}">
+@endpush
 @section('page-action')<a href="{{ route('quizzes.index') }}" class="btn btn-outline-secondary">Back to quizzes</a>@endsection
 
 @section('content')

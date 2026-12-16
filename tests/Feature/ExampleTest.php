@@ -15,7 +15,18 @@ class ExampleTest extends TestCase
     public function test_guest_can_open_the_login_page(): void
     {
         $this->get('/login')
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('sweetalert2.min.css')
+            ->assertSee('assets/js/shared/sweet-alerts.js');
+    }
+
+    public function test_guest_login_page_renders_flash_messages_for_sweetalert(): void
+    {
+        $this->withSession(['success' => 'Account saved.'])
+            ->get('/login')
+            ->assertOk()
+            ->assertSee('id="sweetAlertMessages"', false)
+            ->assertSee('Account saved.');
     }
 
     public function test_guest_cannot_open_the_admin_dashboard(): void
