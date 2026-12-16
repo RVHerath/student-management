@@ -7,7 +7,7 @@
     <title>Forgot Password | StudentHub</title>
 
     <link rel="stylesheet" href="{{ asset('assets/bootstrap-5.3.9-dist/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/login/css/login.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/login.css') }}">
 </head>
 <body>
 

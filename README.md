@@ -53,7 +53,11 @@ Student contact details (email, phone, and address) must be present before start
 
 ## Frontend assets
 
-Bootstrap is included locally under `public/assets/bootstrap-5.3.9-dist`. Dashboard theme, analytics, and student action scripts are stored under `public/assets/js`. Chart.js and SweetAlert2 are currently loaded from their public CDNs, so those features need an internet connection in the browser.
+- Static application stylesheets, scripts, and images used by Blade pages are grouped under `public/assets/css`, `public/assets/js`, and `public/assets/images`.
+- Vite source entry points remain under `resources/css` and `resources/js`, as configured in `vite.config.js`.
+- Bootstrap vendor files remain grouped under `public/assets/bootstrap-5.3.9-dist`.
+
+Chart.js and SweetAlert2 are currently loaded from their public CDNs, so those features need an internet connection in the browser.
 
 ## Testing
 
