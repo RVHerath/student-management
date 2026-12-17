@@ -14,8 +14,13 @@ use Illuminate\Validation\ValidationException;
 
 class QuizController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($filters['search'] ?? '');
+
         $user = auth()->user();
         $canManage = $user->hasPermission('quizzes.manage');
         if (! $canManage && $user->hasAnyRole(['student'])) {
@@ -36,10 +41,25 @@ class QuizController extends Controller
                         ->where('lecturer_user_id', $user->id));
                 }
             })
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%'.$search.'%';
+                $query->where(function ($query) use ($like) {
+                    $query->where('title', 'like', $like)
+                        ->orWhere('description', 'like', $like)
+                        ->orWhere('status', 'like', $like)
+                        ->orWhereHas('courseOffering.course', fn ($courseQuery) => $courseQuery
+                            ->where('code', 'like', $like)
+                            ->orWhere('name', 'like', $like))
+                        ->orWhereHas('courseOffering.degreeProgram', fn ($programQuery) => $programQuery
+                            ->where('code', 'like', $like)
+                            ->orWhere('name', 'like', $like));
+                });
+            })
             ->latest()
-            ->paginate(12);
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('quizzes.index', compact('quizzes', 'canManage'));
+        return view('quizzes.index', compact('quizzes', 'canManage', 'search'));
     }
 
     public function create()
@@ -111,8 +131,13 @@ class QuizController extends Controller
         return redirect()->route('quizzes.index')->with('success', 'Quiz and questions created successfully.');
     }
 
-    public function show(Quiz $quiz)
+    public function show(Request $request, Quiz $quiz)
     {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($filters['search'] ?? '');
+
         $user = auth()->user();
         $canManage = $user->hasPermission('quizzes.manage');
 
@@ -140,10 +165,25 @@ class QuizController extends Controller
         $attempts = $quiz->attempts()
             ->with('student.user', 'responses.question')
             ->when(! $canManage, fn ($query) => $query->where('student_id', $user->student->id))
+            ->when($canManage && $search !== '', function ($query) use ($search) {
+                $like = '%'.$search.'%';
+                $query->where(function ($query) use ($like) {
+                    $query->where('status', 'like', $like)
+                        ->orWhere('score', 'like', $like)
+                        ->orWhere('attempt_number', 'like', $like)
+                        ->orWhereHas('student', function ($studentQuery) use ($like) {
+                            $studentQuery->where('reg_no', 'like', $like)
+                                ->orWhere('name', 'like', $like)
+                                ->orWhereHas('user', fn ($userQuery) => $userQuery
+                                    ->where('name', 'like', $like)
+                                    ->orWhere('email', 'like', $like));
+                        });
+                });
+            })
             ->latest()
             ->get();
 
-        return view('quizzes.show', compact('quiz', 'attempts', 'canManage'));
+        return view('quizzes.show', compact('quiz', 'attempts', 'canManage', 'search'));
     }
 
     public function publish(Quiz $quiz)

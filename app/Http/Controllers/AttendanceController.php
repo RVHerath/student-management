@@ -12,8 +12,13 @@ use Illuminate\Validation\ValidationException;
 
 class AttendanceController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($filters['search'] ?? '');
+
         $user = auth()->user();
 
         if ($user->hasAnyRole(['student']) && ! $user->hasPermission('attendance.mark')) {
@@ -25,8 +30,32 @@ class AttendanceController extends Controller
                 'attendanceSession.courseOffering.degreeProgram',
             ])
                 ->where('student_id', $student->id)
+                ->when($search !== '', function ($query) use ($search) {
+                    $like = '%'.$search.'%';
+                    $query->where(function ($query) use ($like) {
+                        $query->where('status', 'like', $like)
+                            ->orWhereHas('attendanceSession', function ($sessionQuery) use ($like) {
+                                $sessionQuery->where('topic', 'like', $like)
+                                    ->orWhere('held_on', 'like', $like)
+                                    ->orWhereHas('courseOffering.course', fn ($courseQuery) => $courseQuery
+                                        ->where('code', 'like', $like)
+                                        ->orWhere('name', 'like', $like))
+                                    ->orWhereHas('courseOffering.degreeProgram', fn ($programQuery) => $programQuery
+                                        ->where('code', 'like', $like)
+                                        ->orWhere('name', 'like', $like));
+                            })
+                            ->orWhereHas('student', function ($studentQuery) use ($like) {
+                                $studentQuery->where('reg_no', 'like', $like)
+                                    ->orWhere('name', 'like', $like)
+                                    ->orWhereHas('user', fn ($userQuery) => $userQuery
+                                        ->where('name', 'like', $like)
+                                        ->orWhere('email', 'like', $like));
+                            });
+                    });
+                })
                 ->latest()
-                ->paginate(12);
+                ->paginate(12)
+                ->withQueryString();
 
             $markedCount = AttendanceRecord::where('student_id', $student->id)
                 ->whereIn('status', ['present', 'absent', 'late'])
@@ -40,6 +69,7 @@ class AttendanceController extends Controller
                 'records' => $records,
                 'sessions' => null,
                 'offerings' => collect(),
+                'search' => $search,
                 'attendanceRate' => $markedCount > 0 ? round($attendedCount / $markedCount * 100, 1) : 0,
                 'markedCount' => $markedCount,
             ]);
@@ -55,8 +85,29 @@ class AttendanceController extends Controller
         $sessions = (clone $visibleSessions)
             ->with(['courseOffering.course', 'courseOffering.degreeProgram', 'creator'])
             ->withCount('records')
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%'.$search.'%';
+                $query->where(function ($query) use ($like) {
+                    $query->where('topic', 'like', $like)
+                        ->orWhere('held_on', 'like', $like)
+                        ->orWhereHas('courseOffering.course', fn ($courseQuery) => $courseQuery
+                            ->where('code', 'like', $like)
+                            ->orWhere('name', 'like', $like))
+                        ->orWhereHas('courseOffering.degreeProgram', fn ($programQuery) => $programQuery
+                            ->where('code', 'like', $like)
+                            ->orWhere('name', 'like', $like))
+                        ->orWhereHas('records.student', function ($studentQuery) use ($like) {
+                            $studentQuery->where('reg_no', 'like', $like)
+                                ->orWhere('name', 'like', $like)
+                                ->orWhereHas('user', fn ($userQuery) => $userQuery
+                                    ->where('name', 'like', $like)
+                                    ->orWhere('email', 'like', $like));
+                        });
+                });
+            })
             ->latest('held_on')
-            ->paginate(12);
+            ->paginate(12)
+            ->withQueryString();
 
         $canMark = $user->hasPermission('attendance.mark');
         $offerings = $canMark
@@ -88,6 +139,7 @@ class AttendanceController extends Controller
             'studentView' => false,
             'records' => null,
             'sessions' => $sessions,
+            'search' => $search,
             'offerings' => $offerings,
             'canMark' => $canMark,
             'attendanceRate' => $markedCount > 0 ? round($attendedCount / $markedCount * 100, 1) : 0,
@@ -125,27 +177,43 @@ class AttendanceController extends Controller
             ->with('success', 'Attendance session created. Mark the enrolled students below.');
     }
 
-    public function show(AttendanceSession $attendanceSession)
+    public function show(Request $request, AttendanceSession $attendanceSession)
     {
         abort_unless(auth()->user()->hasPermission('attendance.mark'), 403);
         $this->authorizeOffering($attendanceSession->courseOffering);
 
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($filters['search'] ?? '');
+
         $attendanceSession->load([
             'courseOffering.course',
             'courseOffering.degreeProgram',
-            'courseOffering.enrollments' => fn ($query) => $query
-                ->where('status', 'enrolled')
-                ->with(['student.user', 'student']),
             'records',
         ]);
 
-        $students = $attendanceSession->courseOffering->enrollments
+        $students = $attendanceSession->courseOffering->enrollments()
+            ->where('status', 'enrolled')
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%'.$search.'%';
+                $query->whereHas('student', function ($studentQuery) use ($like) {
+                    $studentQuery->where('reg_no', 'like', $like)
+                        ->orWhere('name', 'like', $like)
+                        ->orWhere('email', 'like', $like)
+                        ->orWhereHas('user', fn ($userQuery) => $userQuery
+                            ->where('name', 'like', $like)
+                            ->orWhere('email', 'like', $like));
+                });
+            })
+            ->with('student.user')
+            ->get()
             ->map(fn ($enrollment) => $enrollment->student)
             ->filter()
             ->values();
         $recordsByStudent = $attendanceSession->records->keyBy('student_id');
 
-        return view('attendance.show', compact('attendanceSession', 'students', 'recordsByStudent'));
+        return view('attendance.show', compact('attendanceSession', 'students', 'recordsByStudent', 'search'));
     }
 
     public function update(Request $request, AttendanceSession $attendanceSession)

@@ -16,7 +16,14 @@
         </section>
 
         <section class="student-section module-panel">
-            <div class="section-header"><div><h2>Attendance history</h2><p>Only your own attendance records are visible in this portal.</p></div></div>
+            <div class="section-header">
+                <div><h2>Attendance history</h2><p>Only your own attendance records are visible in this portal.</p></div>
+                <form action="{{ route('attendance.index') }}" method="GET" class="module-search">
+                    <input class="form-control" type="search" name="search" value="{{ $search }}" placeholder="Search course, date, topic, or status">
+                    <button class="btn btn-outline-primary" type="submit">Search</button>
+                    @if($search)<a class="btn btn-outline-secondary" href="{{ route('attendance.index') }}">Clear</a>@endif
+                </form>
+            </div>
             <div class="table-responsive">
                 <table class="table student-table align-middle mb-0">
                     <thead><tr><th>Course</th><th>Program</th><th>Class date</th><th>Topic</th><th>Status</th></tr></thead>
@@ -68,7 +75,14 @@
         @endif
 
         <section class="student-section module-panel mt-4">
-            <div class="section-header"><div><h2>Class sessions</h2><p>Open a session to record or review attendance.</p></div></div>
+            <div class="section-header">
+                <div><h2>Class sessions</h2><p>Open a session to record or review attendance.</p></div>
+                <form action="{{ route('attendance.index') }}" method="GET" class="module-search">
+                    <input class="form-control" type="search" name="search" value="{{ $search }}" placeholder="Search course, date, or topic">
+                    <button class="btn btn-outline-primary" type="submit">Search</button>
+                    @if($search)<a class="btn btn-outline-secondary" href="{{ route('attendance.index') }}">Clear</a>@endif
+                </form>
+            </div>
             <div class="table-responsive">
                 <table class="table student-table align-middle mb-0">
                     <thead><tr><th>Course</th><th>Program</th><th>Date</th><th>Topic</th><th>Students marked</th><th class="text-end">Action</th></tr></thead>

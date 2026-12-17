@@ -10,16 +10,33 @@ use Illuminate\Validation\Rule;
 
 class AnnouncementController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($filters['search'] ?? '');
+
         $user = auth()->user();
         $announcements = $this->accessibleAnnouncements($user)
             ->with(['creator', 'reads' => fn ($query) => $query->where('user_id', $user->id)])
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%'.$search.'%';
+                $query->where(function ($query) use ($like) {
+                    $query->where('title', 'like', $like)
+                        ->orWhere('body', 'like', $like)
+                        ->orWhere('audience', 'like', $like)
+                        ->orWhereHas('creator', fn ($creatorQuery) => $creatorQuery
+                            ->where('name', 'like', $like));
+                });
+            })
             ->latest('published_at')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
         return view('announcements.index', [
             'announcements' => $announcements,
+            'search' => $search,
             'canManage' => $user->hasPermission('notifications.manage'),
             'recipients' => $user->hasPermission('notifications.manage')
                 ? User::where('status', 'active')->orderBy('name')->get(['id', 'name', 'email'])

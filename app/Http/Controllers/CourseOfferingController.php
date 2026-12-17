@@ -18,7 +18,9 @@ class CourseOfferingController extends Controller
         $filters = $request->validate([
             'academic_year' => ['nullable', 'string', 'max:9'],
             'semester' => ['nullable', 'integer', Rule::in([1, 2])],
+            'search' => ['nullable', 'string', 'max:100'],
         ]);
+        $search = trim($filters['search'] ?? '');
 
         $user = auth()->user();
         $visibleOfferings = app(AcademicScope::class)->offerings($user);
@@ -30,6 +32,22 @@ class CourseOfferingController extends Controller
             ->with(['course', 'degreeProgram', 'lecturer'])
             ->when($filters['academic_year'] ?? null, fn ($query, $year) => $query->where('academic_year', $year))
             ->when($filters['semester'] ?? null, fn ($query, $semester) => $query->where('semester', $semester))
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%'.$search.'%';
+                $query->where(function ($query) use ($like) {
+                    $query->where('academic_year', 'like', $like)
+                        ->orWhere('semester', 'like', $like)
+                        ->orWhereHas('course', fn ($courseQuery) => $courseQuery
+                            ->where('code', 'like', $like)
+                            ->orWhere('name', 'like', $like))
+                        ->orWhereHas('degreeProgram', fn ($programQuery) => $programQuery
+                            ->where('code', 'like', $like)
+                            ->orWhere('name', 'like', $like))
+                        ->orWhereHas('lecturer', fn ($lecturerQuery) => $lecturerQuery
+                            ->where('name', 'like', $like)
+                            ->orWhere('email', 'like', $like));
+                });
+            })
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -37,6 +55,7 @@ class CourseOfferingController extends Controller
         return view('course-offerings.index', [
             'offerings' => $offerings,
             'filters' => $filters,
+            'search' => $search,
             'totalOfferings' => (clone $visibleOfferings)->count(),
             'openOfferings' => (clone $visibleOfferings)->where('status', 'open')->count(),
             'assignedOfferings' => (clone $visibleOfferings)->whereNotNull('lecturer_user_id')->count(),

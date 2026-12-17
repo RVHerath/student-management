@@ -1,83 +1,20 @@
 
-@include('component.head')
+@extends('layouts.app')
 
-<div class="dashboard-wrapper">
+@section('title', 'Dashboard')
+@section('page-title', 'Dashboard')
+@section('page-description', 'Welcome back, '.auth()->user()->name.'! Manage your students here.')
+@section('page-action')
+    @if(auth()->user()->hasPermission('students.create'))
+        <a href="{{ route('student.register') }}" class="btn btn-primary">+ Add New Student</a>
+    @endif
+@endsection
 
-    @include('components.sidebar')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/admin/dashboard/css/dashboard.css') }}">
+@endpush
 
-    <!-- Main Content -->
-    <main class="main-content">
-
-        <!-- Topbar -->
-        <header class="topbar">
-
-            <div>
-                <h1>Dashboard</h1>
-
-                <p>
-                    Welcome back, {{ auth()->user()->name }}!
-                    Manage your students here.
-                </p>
-            </div>
-
-            <div class="topbar-actions">
-
-                <!-- Theme Toggle -->
-                <button type="button"
-                        id="themeToggle"
-                        class="theme-toggle"
-                        aria-label="Toggle theme">
-
-                    <span id="themeIcon">☀</span>
-                    <span id="themeText">Light Mode</span>
-
-                </button>
-
-                @if(auth()->user()->hasPermission('students.create'))
-                    <a href="{{ route('student.register') }}"
-                       class="btn btn-primary">
-                        + Add New Student
-                    </a>
-                @endif
-
-            </div>
-
-        </header>
-
-        <!-- Success Message -->
-        @if(session('success'))
-
-            <div class="alert alert-success alert-dismissible fade show">
-
-                {{ session('success') }}
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert">
-                </button>
-
-            </div>
-
-        @endif
-
-        <!-- Validation / Error Messages -->
-        @if($errors->any())
-
-            <div class="alert alert-danger alert-dismissible fade show">
-
-                @foreach($errors->all() as $error)
-                    <p class="mb-1">{{ $error }}</p>
-                @endforeach
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert">
-                </button>
-
-            </div>
-
-        @endif
-
+@section('content')
         <!-- Analytics Statistics -->
         <section class="stats-container">
 
@@ -283,9 +220,7 @@
 
                                         <div class="student-name">
 
-                                            <div class="student-avatar">
-                                                {{ strtoupper(substr($student->user->name ?? $student->name ?? 'N', 0, 1)) }}
-                                            </div>
+                                            <x-profile-avatar :user="$student->user" :name="$student->user->name ?? $student->name ?? 'N'" class="student-avatar" size="sm" />
 
                                             <strong>
                                                 {{ $student->user->name ?? $student->name ?? 'N/A' }}
@@ -399,17 +334,6 @@
             </section>
 
         @endif
-
-        <!-- Footer -->
-        <footer class="dashboard-footer">
-
-            Student Management System &copy; {{ date('Y') }}
-
-        </footer>
-
-    </main>
-
-</div>
 
 <!-- Student Details Modals -->
 @if(auth()->user()->hasPermission('students.view'))
@@ -527,20 +451,10 @@
         'accountStatusTotals' => $accountStatusCounts->pluck('total')->values(),
     ];
 @endphp
-<script type="application/json" id="studentHubAnalytics">{!! json_encode($studentHubAnalytics, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
+@endsection
 
-
-<!-- ========================================
-     JAVASCRIPT FILES
-======================================== -->
-
-@include('component.script')
-
-<!-- Chart.js Library -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<!-- StudentHub Analytics JavaScript -->
-<script src="{{ asset('assets/pages/admin/dashboard/js/analytics.js') }}"></script>
-
-</body>
-</html>
+@push('scripts')
+    <script type="application/json" id="studentHubAnalytics">{!! json_encode($studentHubAnalytics, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
+    <script src="{{ asset('assets/vendor/chart.js/chart.umd.min.js') }}"></script>
+    <script src="{{ asset('assets/pages/admin/dashboard/js/analytics.js') }}"></script>
+@endpush

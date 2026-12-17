@@ -329,6 +329,9 @@ body {
     height: 100%;
     object-fit: cover;
     object-position: center;
+    transform: scale(1.025) translate3d(var(--image-shift-x, 0), var(--image-shift-y, 0), 0);
+    transition: transform .6s cubic-bezier(.2, .75, .25, 1);
+    will-change: transform;
 }
 
 .vs-image-overlay {

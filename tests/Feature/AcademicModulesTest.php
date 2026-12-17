@@ -798,6 +798,12 @@ class AcademicModulesTest extends TestCase
             ->assertSee('A')
             ->assertSee('4.00 GPA')
             ->assertSee('Strong work.');
+
+        $this->actingAs($this->admin)
+            ->get(route('examinations.show', ['examination' => $examination, 'search' => 'No matching student']))
+            ->assertOk()
+            ->assertSeeText('Search results')
+            ->assertSeeText('No results matched your search');
     }
 
     public function test_timetable_rejects_overlapping_room_bookings(): void

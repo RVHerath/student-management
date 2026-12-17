@@ -93,8 +93,15 @@ class DashboardController extends Controller
         $startMonth = now()->startOfMonth()->subMonths(5);
         $endMonth = now()->endOfMonth();
 
+        $monthExpression = match (DB::getDriverName()) {
+            'sqlite' => "strftime('%Y-%m', created_at)",
+            'pgsql' => "TO_CHAR(created_at, 'YYYY-MM')",
+            'sqlsrv' => "FORMAT(created_at, 'yyyy-MM')",
+            default => "DATE_FORMAT(created_at, '%Y-%m')",
+        };
+
         $monthlyRegistrationCounts = Student::selectRaw(
-            "DATE_FORMAT(created_at, '%Y-%m') as month, COUNT(*) as total"
+            "{$monthExpression} as month, COUNT(*) as total"
         )
             ->whereBetween('created_at', [$startMonth, $endMonth])
             ->groupBy('month')

@@ -3,3 +3,4 @@
 @include('components.sweetalert-scripts')
 <script src="{{ asset('assets/js/shared/student-actions.js') }}"></script>
 <script src="{{ asset('assets/js/shared/theme.js') }}"></script>
+<script src="{{ asset('assets/js/shared/scroll-experience.js') }}"></script>
