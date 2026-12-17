@@ -26,16 +26,7 @@
                         <td><span class="module-code">{{ $enrollment->courseOffering->course->code }}</span><strong class="d-block mt-1">{{ $enrollment->courseOffering->course->name }}</strong></td>
                         <td>{{ $enrollment->courseOffering->degreeProgram->code }}</td>
                         <td>{{ $enrollment->courseOffering->academic_year }}<span class="d-block text-muted small">Semester {{ $enrollment->courseOffering->semester }}</span></td>
-                        <td>
-                            @if($enrollment->courseOffering->lecturer)
-                                <span class="person-cell">
-                                    <x-profile-avatar :user="$enrollment->courseOffering->lecturer" size="sm" />
-                                    <span>{{ $enrollment->courseOffering->lecturer->name }}</span>
-                                </span>
-                            @else
-                                Not assigned
-                            @endif
-                        </td>
+                        <td>{{ $enrollment->courseOffering->lecturer->name ?? 'Not assigned' }}</td>
                         <td><span class="status-pill {{ in_array($enrollment->status, ['enrolled', 'completed']) ? 'is-active' : 'is-inactive' }}">{{ ucfirst($enrollment->status) }}</span></td>
                     </tr>
                 @empty

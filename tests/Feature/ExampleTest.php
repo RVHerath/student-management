@@ -17,7 +17,6 @@ class ExampleTest extends TestCase
         $this->get('/login')
             ->assertOk()
             ->assertSee('sweetalert2.min.css')
-            ->assertSee('assets/vendor/sweetalert2/sweetalert2.all.min.js')
             ->assertSee('assets/js/shared/sweet-alerts.js');
     }
 

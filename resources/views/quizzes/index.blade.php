@@ -12,14 +12,7 @@
 
 @section('content')
     <section class="student-section module-panel">
-        <div class="section-header">
-            <div><h2>{{ $canManage ? 'Course quizzes' : 'Available quizzes' }}</h2><p>Quiz visibility follows your course and role permissions.</p></div>
-            <form action="{{ route('quizzes.index') }}" method="GET" class="module-search">
-                <input class="form-control" type="search" name="search" value="{{ $search }}" placeholder="Search quiz or course">
-                <button class="btn btn-outline-primary" type="submit">Search</button>
-                @if($search)<a class="btn btn-outline-secondary" href="{{ route('quizzes.index') }}">Clear</a>@endif
-            </form>
-        </div>
+        <div class="section-header"><div><h2>{{ $canManage ? 'Course quizzes' : 'Available quizzes' }}</h2><p>Quiz visibility follows your course and role permissions.</p></div></div>
         <div class="table-responsive">
             <table class="table student-table align-middle mb-0">
                 <thead><tr><th>Quiz</th><th>Course</th><th>Availability</th><th>Questions</th><th>Status</th><th class="text-end">Action</th></tr></thead>

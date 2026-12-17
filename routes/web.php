@@ -16,7 +16,6 @@ use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\FeeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PasswordChangeController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StaffAccountController;
@@ -31,12 +30,6 @@ Route::get('/', function () {
 
 // Protected routes.
 Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group(function () {
-
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profile/photo', [ProfileController::class, 'update'])->name('profile.photo.update');
-    Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
-    Route::get('/users/{user}/profile-photo', [ProfileController::class, 'showPhoto'])
-        ->name('profile-photos.show');
 
     Route::get('/change-password', [PasswordChangeController::class, 'edit'])
         ->name('password.change');

@@ -48,21 +48,10 @@
 
             <div class="quiz-question-preview">
                 <h2>Student attempts</h2>
-                <form action="{{ route('quizzes.show', $quiz) }}" method="GET" class="module-search mb-3">
-                    <input class="form-control" type="search" name="search" value="{{ $search }}" placeholder="Search student, status, or score">
-                    <button class="btn btn-outline-primary" type="submit">Search attempts</button>
-                    @if($search)<a class="btn btn-outline-secondary" href="{{ route('quizzes.show', $quiz) }}">Clear</a>@endif
-                </form>
                 @forelse($attempts as $attempt)
                     <article class="quiz-preview-question">
                         <div class="quiz-attempt-heading">
-                            <div class="person-cell">
-                                <x-profile-avatar :user="$attempt->student->user" :name="$attempt->student->user->name ?? $attempt->student->name" size="sm" />
-                                <span>
-                                    <strong>{{ $attempt->student->user->name ?? $attempt->student->name }}</strong>
-                                    <small class="d-block text-muted">{{ $attempt->student->reg_no }} · Attempt {{ $attempt->attempt_number }}</small>
-                                </span>
-                            </div>
+                            <div><strong>{{ $attempt->student->user->name ?? $attempt->student->name }}</strong><span class="d-block text-muted small">{{ $attempt->student->reg_no }} · Attempt {{ $attempt->attempt_number }}</span></div>
                             <span class="status-pill {{ $attempt->status === 'graded' ? 'is-active' : 'is-inactive' }}">{{ ucfirst(str_replace('_', ' ', $attempt->status)) }} · {{ $attempt->score }} marks</span>
                         </div>
                         @if($attempt->status === 'submitted')

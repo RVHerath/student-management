@@ -10,9 +10,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-/**
- * @property string|null $profile_photo_path
- */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

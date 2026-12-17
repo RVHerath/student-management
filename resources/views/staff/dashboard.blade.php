@@ -25,16 +25,7 @@
                         <td><span class="module-code">{{ $offering->course->code }}</span><strong class="d-block mt-1">{{ $offering->course->name }}</strong></td>
                         <td>{{ $offering->degreeProgram->code }}</td>
                         <td>{{ $offering->academic_year }} <span class="d-block text-muted small">Semester {{ $offering->semester }}</span></td>
-                        <td>
-                            @if($offering->lecturer)
-                                <span class="person-cell">
-                                    <x-profile-avatar :user="$offering->lecturer" size="sm" />
-                                    <span>{{ $offering->lecturer->name }}</span>
-                                </span>
-                            @else
-                                Not assigned
-                            @endif
-                        </td>
+                        <td>{{ $offering->lecturer->name ?? 'Not assigned' }}</td>
                         <td><span class="status-pill {{ $offering->status === 'open' ? 'is-active' : 'is-inactive' }}">{{ ucfirst($offering->status) }}</span></td>
                     </tr>
                 @empty

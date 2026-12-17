@@ -26,14 +26,7 @@
     @endif
 
     <section class="student-section module-panel mt-4">
-        <div class="section-header">
-            <div><h2>{{ $canManage ? 'Student fee register' : 'Your invoices' }}</h2><p>Outstanding balances update only after a verified PayHere payment callback.</p></div>
-            <form action="{{ route('fees.index') }}" method="GET" class="module-search">
-                <input class="form-control" type="search" name="search" value="{{ $search }}" placeholder="Search invoice, student, or payment">
-                <button class="btn btn-outline-primary" type="submit">Search</button>
-                @if($search)<a class="btn btn-outline-secondary" href="{{ route('fees.index') }}">Clear</a>@endif
-            </form>
-        </div>
+        <div class="section-header"><div><h2>{{ $canManage ? 'Student fee register' : 'Your invoices' }}</h2><p>Outstanding balances update only after a verified PayHere payment callback.</p></div></div>
         <div class="table-responsive">
             <table class="table student-table align-middle mb-0">
                 <thead><tr>@if($canManage)<th>Student</th>@endif<th>Invoice</th><th>Term</th><th>Due date</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Payment history</th>@if(!$canManage)<th class="text-end">Action</th>@endif</tr></thead>
@@ -42,17 +35,7 @@
                     @php($paid = (float) $invoice->payments->where('status', 'paid')->sum('amount'))
                     @php($balance = max(0, (float) $invoice->amount - $paid))
                     <tr>
-                        @if($canManage)
-                            <td>
-                                <span class="person-cell">
-                                    <x-profile-avatar :user="$invoice->student->user" :name="$invoice->student->user->name ?? $invoice->student->name" size="sm" />
-                                    <span>
-                                        <strong>{{ $invoice->student->user->name ?? $invoice->student->name }}</strong>
-                                        <small class="d-block text-muted">{{ $invoice->student->reg_no }}</small>
-                                    </span>
-                                </span>
-                            </td>
-                        @endif
+                        @if($canManage)<td><strong>{{ $invoice->student->user->name ?? $invoice->student->name }}</strong><span class="d-block text-muted small">{{ $invoice->student->reg_no }}</span></td>@endif
                         <td><strong>{{ $invoice->description }}</strong><span class="d-block text-muted small">#INV-{{ str_pad($invoice->id, 6, '0', STR_PAD_LEFT) }}</span></td>
                         <td>{{ $invoice->term ?: '—' }}</td>
                         <td>{{ $invoice->due_date?->format('M d, Y') ?? '—' }}</td>
