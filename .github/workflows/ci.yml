@@ -39,21 +39,39 @@ jobs:
           node-version: '22'
 
       - name: Generate temporary browser-test credentials
+        id: browser-test-credentials
         run: |
           password="$(openssl rand -hex 24)"
-          echo "STUDENTHUB_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
-          echo "E2E_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+          echo "::add-mask::$password"
+          echo "password=$password" >> "$GITHUB_OUTPUT"
 
       - name: Install PHP dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Prepare test application
+        env:
+          STUDENTHUB_ADMIN_PASSWORD: ${{ steps.browser-test-credentials.outputs.password }}
         run: |
           cp .env.example .env
           php artisan key:generate --force
           mkdir -p database
           touch database/database.sqlite
           php artisan migrate:fresh --seed --force
+
+      - name: Verify browser-test admin credentials
+        env:
+          E2E_ADMIN_PASSWORD: ${{ steps.browser-test-credentials.outputs.password }}
+        run: |
+          php -r '
+          require "vendor/autoload.php";
+          $app = require "bootstrap/app.php";
+          $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+          $admin = App\Models\User::where("email", getenv("E2E_ADMIN_EMAIL"))->first();
+          if (!$admin || !Illuminate\Support\Facades\Hash::check(getenv("E2E_ADMIN_PASSWORD"), $admin->password)) {
+              fwrite(STDERR, "Seeded admin credentials do not match the browser-test credentials.\n");
+              exit(1);
+          }
+          '
 
       - name: Install frontend dependencies
         run: npm install --package-lock=false
@@ -68,4 +86,6 @@ jobs:
         run: php artisan test
 
       - name: Run browser tests
+        env:
+          E2E_ADMIN_PASSWORD: ${{ steps.browser-test-credentials.outputs.password }}
         run: npm run test:e2e
