@@ -56,8 +56,15 @@ class ProfileController extends Controller
         return redirect()->route('profile.edit')->with('success', 'Profile photo removed.');
     }
 
-    public function showPhoto(User $user)
+    public function showPhoto(Request $request, User $user)
     {
+        $viewer = $request->user();
+
+        abort_unless(
+            $viewer->is($user) || $viewer->hasPermission('users.view'),
+            404
+        );
+
         $path = $user->getAttribute('profile_photo_path');
         $expectedDirectory = 'profile-photos/'.$user->getKey().'/';
 

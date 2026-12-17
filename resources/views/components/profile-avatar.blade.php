@@ -2,7 +2,10 @@
 
 @php
     $displayName = $name ?? $user?->name ?? 'User';
-    $photoUrl = $user?->profile_photo_path
+    $viewer = auth()->user();
+    $canViewPhoto = $viewer && $user
+        && ($viewer->is($user) || $viewer->hasPermission('users.view'));
+    $photoUrl = $canViewPhoto && $user->profile_photo_path
         ? route('profile-photos.show', $user, false)
         : null;
 @endphp
