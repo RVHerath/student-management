@@ -20,7 +20,16 @@
                         <td>{{ substr($entry->starts_at, 0, 5) }} – {{ substr($entry->ends_at, 0, 5) }}</td>
                         <td><span class="module-code">{{ $entry->courseOffering->course->code }}</span><strong class="d-block mt-1">{{ $entry->courseOffering->course->name }}</strong></td>
                         <td>{{ $entry->courseOffering->degreeProgram->code }}<span class="d-block text-muted small">{{ $entry->courseOffering->academic_year }} · Semester {{ $entry->courseOffering->semester }}</span></td>
-                        <td>{{ $entry->courseOffering->lecturer->name ?? 'Not assigned' }}</td>
+                        <td>
+                            @if($entry->courseOffering->lecturer)
+                                <span class="person-cell">
+                                    <x-profile-avatar :user="$entry->courseOffering->lecturer" size="sm" />
+                                    <span>{{ $entry->courseOffering->lecturer->name }}</span>
+                                </span>
+                            @else
+                                Not assigned
+                            @endif
+                        </td>
                         <td>{{ $entry->room }}</td>
                     </tr>
                 @empty

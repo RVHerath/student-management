@@ -16,7 +16,12 @@
                     @forelse($students as $student)
                         <tr>
                             <td><strong>{{ $student->reg_no }}</strong></td>
-                            <td>{{ $student->user->name }}</td>
+                            <td>
+                                <span class="person-cell">
+                                    <x-profile-avatar :user="$student->user" :name="$student->user->name" size="sm" />
+                                    <span>{{ $student->user->name }}</span>
+                                </span>
+                            </td>
                             <td>{{ $student->user->email }}</td>
                             <td><span class="status-pill {{ $student->user->status === 'pending' ? 'is-inactive' : 'is-active' }}">{{ ucfirst($student->user->status) }}</span></td>
                             <td class="text-end">
@@ -28,7 +33,7 @@
                                 @else
                                     <form action="{{ route('student-accounts.approval-email', $student) }}" method="POST" class="mt-2">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-primary">Account approve email</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Resend email</button>
                                     </form>
                                 @endif
                             </td>
