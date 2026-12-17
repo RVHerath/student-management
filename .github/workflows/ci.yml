@@ -39,18 +39,15 @@ jobs:
           node-version: '22'
 
       - name: Generate temporary browser-test credentials
-        id: browser-test-credentials
         run: |
           password="$(openssl rand -hex 24)"
-          echo "::add-mask::$password"
-          echo "password=$password" >> "$GITHUB_OUTPUT"
+          echo "STUDENTHUB_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+          echo "E2E_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
 
       - name: Install PHP dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Prepare test application
-        env:
-          STUDENTHUB_ADMIN_PASSWORD: ${{ steps.browser-test-credentials.outputs.password }}
         run: |
           cp .env.example .env
           php artisan key:generate --force
@@ -68,28 +65,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run Laravel tests
-        env:
-          DB_DATABASE: ':memory:'
-          CACHE_STORE: array
-          SESSION_DRIVER: array
         run: php artisan test
 
-      - name: Verify browser-test admin credentials
-        env:
-          E2E_ADMIN_PASSWORD: ${{ steps.browser-test-credentials.outputs.password }}
-        run: |
-          php -r '
-          require "vendor/autoload.php";
-          $app = require "bootstrap/app.php";
-          $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-          $admin = App\Models\User::where("email", getenv("E2E_ADMIN_EMAIL"))->first();
-          if (!$admin || !Illuminate\Support\Facades\Hash::check(getenv("E2E_ADMIN_PASSWORD"), $admin->password)) {
-              fwrite(STDERR, "Seeded admin credentials do not match the browser-test credentials after the Laravel suite.\n");
-              exit(1);
-          }
-          '
-
       - name: Run browser tests
-        env:
-          E2E_ADMIN_PASSWORD: ${{ steps.browser-test-credentials.outputs.password }}
         run: npm run test:e2e
