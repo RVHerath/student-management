@@ -11,14 +11,7 @@
 
 @section('content')
     <section class="student-section module-panel">
-        <div class="section-header">
-            <div><h2>{{ $canManage ? 'Examination schedule' : 'Your examinations' }}</h2><p>Marks are shown to students only after results are published.</p></div>
-            <form action="{{ route('examinations.index') }}" method="GET" class="module-search">
-                <input class="form-control" type="search" name="search" value="{{ $search }}" placeholder="Search exam, course, or type">
-                <button class="btn btn-outline-primary" type="submit">Search</button>
-                @if($search)<a class="btn btn-outline-secondary" href="{{ route('examinations.index') }}">Clear</a>@endif
-            </form>
-        </div>
+        <div class="section-header"><div><h2>{{ $canManage ? 'Examination schedule' : 'Your examinations' }}</h2><p>Marks are shown to students only after results are published.</p></div></div>
         <div class="table-responsive">
             <table class="table student-table align-middle mb-0">
                 <thead><tr><th>Examination</th><th>Course</th><th>Schedule</th><th>Duration</th><th>Maximum marks</th><th>Results</th><th class="text-end">Action</th></tr></thead>

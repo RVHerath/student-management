@@ -14,13 +14,8 @@ use Illuminate\Validation\ValidationException;
 
 class ExaminationController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $filters = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-        ]);
-        $search = trim($filters['search'] ?? '');
-
         $user = auth()->user();
         $canManage = $user->hasPermission('examinations.manage');
 
@@ -35,24 +30,10 @@ class ExaminationController extends Controller
                         ->where('lecturer_user_id', $user->id));
                 }
             })
-            ->when($search !== '', function ($query) use ($search) {
-            $like = '%'.$search.'%';
-            $query->where(function ($query) use ($like) {
-                $query->where('title', 'like', $like)
-                    ->orWhere('type', 'like', $like)
-                    ->orWhereHas('courseOffering.course', fn ($courseQuery) => $courseQuery
-                        ->where('code', 'like', $like)
-                        ->orWhere('name', 'like', $like))
-                    ->orWhereHas('courseOffering.degreeProgram', fn ($programQuery) => $programQuery
-                        ->where('code', 'like', $like)
-                        ->orWhere('name', 'like', $like));
-            });
-            })
             ->latest('scheduled_at')
-            ->paginate(12)
-            ->withQueryString();
+            ->paginate(12);
 
-        return view('examinations.index', compact('examinations', 'canManage', 'search'));
+        return view('examinations.index', compact('examinations', 'canManage'));
     }
 
     public function create()
@@ -93,13 +74,8 @@ class ExaminationController extends Controller
         return redirect()->route('examinations.index')->with('success', 'Examination scheduled successfully.');
     }
 
-    public function show(Request $request, Examination $examination)
+    public function show(Examination $examination)
     {
-        $filters = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-        ]);
-        $search = trim($filters['search'] ?? '');
-
         $user = auth()->user();
         $canManage = $user->hasPermission('examinations.manage');
         $canEnterResults = $user->hasPermission('results.enter');
@@ -137,40 +113,12 @@ class ExaminationController extends Controller
                 ->filter()
             : collect();
 
-        if (
-            $search !== ''
-            && ! $isStudent
-            && (! $canEnterResults || $examination->results_published_at || $students->isEmpty())
-        ) {
-            $needle = mb_strtolower($search);
-            $results = $results->filter(function ($result) use ($needle) {
-                $values = [
-                    $result->student->reg_no,
-                    $result->student->name,
-                    $result->student->user?->name,
-                    $result->student->user?->email,
-                    (string) $result->marks,
-                    $result->grade_letter,
-                    $result->feedback,
-                ];
-
-                foreach ($values as $value) {
-                    if ($value !== null && mb_stripos((string) $value, $needle) !== false) {
-                        return true;
-                    }
-                }
-
-                return false;
-            });
-        }
-
         return view('examinations.show', compact(
             'examination',
             'results',
             'students',
             'isStudent',
-            'canEnterResults',
-            'search'
+            'canEnterResults'
         ));
     }
 

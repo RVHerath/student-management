@@ -25,14 +25,7 @@
     @endif
 
     <section class="student-section module-panel mt-4">
-        <div class="section-header">
-            <div><h2>Your notifications</h2><p>Unread updates are highlighted. Mark them read when reviewed.</p></div>
-            <form action="{{ route('notifications.index') }}" method="GET" class="module-search">
-                <input class="form-control" type="search" name="search" value="{{ $search }}" placeholder="Search announcements">
-                <button class="btn btn-outline-primary" type="submit">Search</button>
-                @if($search)<a class="btn btn-outline-secondary" href="{{ route('notifications.index') }}">Clear</a>@endif
-            </form>
-        </div>
+        <div class="section-header"><div><h2>Your notifications</h2><p>Unread updates are highlighted. Mark them read when reviewed.</p></div></div>
         <div class="announcement-list">
             @forelse($announcements as $announcement)
                 @php($isRead = $announcement->reads->isNotEmpty())

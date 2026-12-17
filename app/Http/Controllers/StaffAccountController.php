@@ -16,33 +16,16 @@ class StaffAccountController extends Controller
 {
     public function __construct(private PasswordSetupLinkSender $passwordSetupLinkSender) {}
 
-    public function index(Request $request)
+    public function index()
     {
         $this->ensureAdministratorAccess();
 
-        $filters = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-        ]);
-        $search = trim($filters['search'] ?? '');
-
         $staff = User::with(['roles', 'department'])
             ->whereHas('roles', fn ($query) => $query->whereIn('slug', ['hod', 'lecturer']))
-            ->when($search !== '', function ($query) use ($search) {
-                $like = '%'.$search.'%';
-                $query->where(function ($query) use ($like) {
-                    $query->where('name', 'like', $like)
-                        ->orWhere('email', 'like', $like)
-                        ->orWhereHas('department', fn ($departmentQuery) => $departmentQuery
-                            ->where('name', 'like', $like))
-                        ->orWhereHas('roles', fn ($roleQuery) => $roleQuery
-                            ->where('name', 'like', $like));
-                });
-            })
             ->latest()
             ->paginate(15);
-        $staff->withQueryString();
 
-        return view('staff-accounts.index', compact('staff', 'search'));
+        return view('staff-accounts.index', compact('staff'));
     }
 
     public function create()

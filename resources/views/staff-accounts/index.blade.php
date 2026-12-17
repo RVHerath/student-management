@@ -11,11 +11,6 @@
     <section class="student-section module-panel">
         <div class="section-header">
             <div><h2>Teaching staff</h2><p>Manage staff access to StudentHub.</p></div>
-            <form action="{{ route('staff-accounts.index') }}" method="GET" class="module-search">
-                <input class="form-control" type="search" name="search" value="{{ $search }}" placeholder="Search name, email, role, or department">
-                <button class="btn btn-outline-primary" type="submit">Search</button>
-                @if($search)<a class="btn btn-outline-secondary" href="{{ route('staff-accounts.index') }}">Clear</a>@endif
-            </form>
         </div>
         <div class="table-responsive">
             <table class="table student-table align-middle mb-0">
@@ -23,12 +18,7 @@
                 <tbody>
                     @forelse($staff as $user)
                         <tr>
-                            <td>
-                                <span class="person-cell">
-                                    <x-profile-avatar :user="$user" size="sm" />
-                                    <strong>{{ $user->name }}</strong>
-                                </span>
-                            </td>
+                            <td><strong>{{ $user->name }}</strong></td>
                             <td>{{ $user->email }}</td>
                             <td>
                                 @foreach($user->roles->whereIn('slug', ['hod', 'lecturer']) as $role)
@@ -59,7 +49,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6"><div class="module-empty"><strong>{{ $search ? 'No staff matched your search' : 'No staff members added' }}</strong><span>{{ $search ? 'Try another name, email, role, or department.' : 'Add a lecturer or HOD to give them access to StudentHub.' }}</span></div></td></tr>
+                        <tr><td colspan="5"><div class="module-empty"><strong>No staff members added</strong><span>Add a lecturer or HOD to give them access to StudentHub.</span></div></td></tr>
                     @endforelse
                 </tbody>
             </table>

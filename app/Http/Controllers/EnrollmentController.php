@@ -10,13 +10,8 @@ use Illuminate\Validation\Rule;
 
 class EnrollmentController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $filters = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-        ]);
-        $search = trim($filters['search'] ?? '');
-
         $user = auth()->user();
         $canManage = $user->hasPermission('enrollments.manage');
 
@@ -35,33 +30,12 @@ class EnrollmentController extends Controller
                     });
                 }
             })
-            ->when($search !== '', function ($query) use ($search) {
-                $like = '%'.$search.'%';
-                $query->where(function ($query) use ($like) {
-                    $query->where('status', 'like', $like)
-                        ->orWhereHas('student', function ($studentQuery) use ($like) {
-                            $studentQuery->where('reg_no', 'like', $like)
-                                ->orWhere('name', 'like', $like)
-                                ->orWhereHas('user', fn ($userQuery) => $userQuery
-                                    ->where('name', 'like', $like)
-                                    ->orWhere('email', 'like', $like));
-                        })
-                        ->orWhereHas('courseOffering.course', fn ($courseQuery) => $courseQuery
-                            ->where('code', 'like', $like)
-                            ->orWhere('name', 'like', $like))
-                        ->orWhereHas('courseOffering.degreeProgram', fn ($programQuery) => $programQuery
-                            ->where('code', 'like', $like)
-                            ->orWhere('name', 'like', $like));
-                });
-            })
             ->latest()
-            ->paginate(12)
-            ->withQueryString();
+            ->paginate(12);
 
         return view('enrollments.index', [
             'enrollments' => $enrollments,
             'canManage' => $canManage,
-            'search' => $search,
             'students' => $canManage
                 ? Student::with('user')->where('status', 'active')->orderBy('reg_no')->get()
                 : collect(),

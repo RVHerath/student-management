@@ -160,11 +160,6 @@
 
     <nav class="sidebar-nav">
 
-        <a href="{{ route('profile.edit') }}"
-           class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">
-            <x-ui-icon name="user" /> My profile
-        </a>
-
         <a href="{{ route('admin.about') }}">
             <x-ui-icon name="info" /> About Us
         </a>
@@ -180,7 +175,9 @@
 
         <div class="admin-profile">
 
-            <x-profile-avatar :user="auth()->user()" class="admin-avatar" size="md" />
+            <div class="admin-avatar">
+                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+            </div>
 
             <div class="admin-info">
                 <strong>{{ auth()->user()->name }}</strong>
