@@ -28,7 +28,7 @@
                                 @else
                                     <form action="{{ route('student-accounts.approval-email', $student) }}" method="POST" class="mt-2">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-primary">Account approve email</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Reset Password</button>
                                     </form>
                                 @endif
                             </td>

@@ -352,7 +352,7 @@ class AcademicModulesTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('student-accounts.pending'))
             ->assertOk()
-            ->assertSeeText('Resend email');
+            ->assertSeeText('Resend approval email');
 
         $this->assertDatabaseHas('users', [
             'id' => $studentUser->id,
