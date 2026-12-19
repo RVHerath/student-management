@@ -7,12 +7,18 @@
     --sh-mint: #e7f5f1;
     --sh-line: #e3ece9;
     --sh-card-shadow: 0 12px 34px rgba(22, 65, 58, .055);
+    --sh-page-background: #f1f7f5;
+    --sh-main-background:
+        radial-gradient(ellipse at 8% 0%, rgba(13, 148, 136, .09), transparent 36%),
+        radial-gradient(ellipse at 96% 20%, rgba(89, 120, 166, .06), transparent 32%),
+        linear-gradient(140deg, rgba(249, 252, 251, .84), rgba(237, 245, 242, .88) 58%, rgba(242, 246, 247, .9)),
+        url("../../images/campus/faculty-campus.jpg") center 42% / cover fixed;
 }
 body:not([data-theme="dark"]) {
-    background: #f5f8f7;
+    background: var(--sh-page-background);
     color: var(--sh-ink);
 }
-.dashboard-wrapper { background: #f5f8f7; }
+.dashboard-wrapper { background: var(--sh-page-background); }
 .sidebar {
     width: 264px;
     padding: 26px 17px 18px;
@@ -56,7 +62,7 @@ body:not([data-theme="dark"]) {
     background: #fff; color: #6b7d79; font-weight: 650; transition: .2s;
 }
 .sidebar-bottom .logout-btn:hover { color: #b54747; background: #fff4f3; border-color: #f3d7d4; }
-.main-content { padding: 32px clamp(18px, 3vw, 42px); background: #f5f8f7; }
+.main-content { padding: 32px clamp(18px, 3vw, 42px); background: var(--sh-main-background); }
 .topbar { margin-bottom: 25px; align-items: flex-start; }
 .topbar h1 { color: #183331; font-size: clamp(25px, 2.3vw, 32px); font-weight: 800; letter-spacing: -1.1px; }
 .topbar p { color: #82918d; font-size: 13px; }
@@ -140,8 +146,8 @@ body:not([data-theme="dark"]) {
 .hero-mark { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(231,255,248,.88); font-size: 82px; font-weight: 900; letter-spacing: -8px; }
 .sidebar-scrim { display: none; }
 .mobile-nav-toggle { display: none; }
-body[data-theme="dark"] .dashboard-wrapper,
-body[data-theme="dark"] .main-content { background: #0b1715; }
+body[data-theme="dark"] .dashboard-wrapper { background: var(--sh-page-background); }
+body[data-theme="dark"] .main-content { background: var(--sh-main-background); }
 body[data-theme="dark"] .sidebar { background: #102320; border-color: #1e3a35; }
 body[data-theme="dark"] .sidebar-nav a { color: #b5cbc5; }
 body[data-theme="dark"] .sidebar-nav a.active, body[data-theme="dark"] .sidebar-nav a:hover { color: #75dfd0; background: #183a34; }
@@ -160,6 +166,15 @@ body[data-theme="dark"] .theme-toggle { background: #17332e; color: #d8e9e3; bor
 body[data-theme="dark"] .form-control, body[data-theme="dark"] .form-select { background: #17332e !important; color: #e1f0eb !important; border-color: #31564d !important; }
 body[data-theme="dark"] .sidebar-bottom .logout-btn { background: #17332e; color: #d8e9e3; border-color: #31564d; }
 body[data-theme="dark"] .portal-shortcut { background: #17332e; border-color: #31564d; }
+
+body[data-theme="dark"] {
+    --sh-page-background: #0b1715;
+    --sh-main-background:
+        radial-gradient(ellipse at 8% 0%, rgba(17, 128, 113, .16), transparent 36%),
+        radial-gradient(ellipse at 96% 20%, rgba(65, 92, 130, .12), transparent 32%),
+        linear-gradient(140deg, rgba(11, 23, 21, .89), rgba(16, 32, 30, .91) 58%, rgba(16, 27, 32, .92)),
+        url("../../images/campus/faculty-campus.jpg") center 42% / cover fixed;
+}
 
 /* Keep every authenticated module aligned with the dashboard shell. */
 .module-dashboard-layout .main-content {
