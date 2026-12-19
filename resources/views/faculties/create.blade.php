@@ -108,9 +108,11 @@
                                id="code"
                                class="form-control @error('code') is-invalid @enderror"
                                value="{{ old('code') }}"
-                               placeholder="e.g. FOC"
+                               placeholder="Enter a unique faculty code"
                                maxlength="20"
                                required>
+
+                        <div class="form-text">Each faculty must have a different code. If this faculty already exists, edit it from the Faculties list.</div>
 
                         @error('code')
                             <div class="invalid-feedback">{{ $message }}</div>

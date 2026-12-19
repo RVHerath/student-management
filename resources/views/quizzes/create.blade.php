@@ -85,13 +85,27 @@
                                     <label class="form-label">Answer options <span class="text-muted">(MCQ only; at least two)</span></label>
                                     <div class="row g-2">
                                         @for($optionIndex = 0; $optionIndex < 4; $optionIndex++)
-                                            <div class="col-md-3"><input class="form-control" name="questions[{{ $index }}][options][]" value="{{ $question['options'][$optionIndex] ?? '' }}" placeholder="Option {{ $optionIndex + 1 }}" maxlength="255"></div>
+                                            <div class="col-md-3"><input class="form-control" data-option name="questions[{{ $index }}][options][]" value="{{ $question['options'][$optionIndex] ?? '' }}" placeholder="Option {{ $optionIndex + 1 }}" maxlength="255"></div>
                                         @endfor
                                     </div>
                                 </div>
                                 <div class="col-md-6 correct-answer-field">
                                     <label class="form-label">Correct answer</label>
-                                    <input class="form-control" name="questions[{{ $index }}][correct_answer]" value="{{ $question['correct_answer'] ?? '' }}" placeholder="For True/False, enter true or false" maxlength="255">
+                                    <select class="form-select correct-answer-input" name="questions[{{ $index }}][correct_answer]">
+                                        <option value="">Select the correct answer</option>
+                                        @if(($question['type'] ?? 'mcq') === 'mcq')
+                                            @foreach($question['options'] ?? [] as $answerOption)
+                                                @php($answerOption = trim((string) $answerOption))
+                                                @if($answerOption !== '')
+                                                    <option value="{{ $answerOption }}" @selected(trim((string) ($question['correct_answer'] ?? '')) === $answerOption)>{{ $answerOption }}</option>
+                                                @endif
+                                            @endforeach
+                                        @elseif(($question['type'] ?? 'mcq') === 'true_false')
+                                            <option value="true" @selected(strtolower(trim((string) ($question['correct_answer'] ?? ''))) === 'true')>True</option>
+                                            <option value="false" @selected(strtolower(trim((string) ($question['correct_answer'] ?? ''))) === 'false')>False</option>
+                                        @endif
+                                    </select>
+                                    <div class="form-text">Choose the correct answer from the options above.</div>
                                 </div>
                             </div>
                         </fieldset>
@@ -119,7 +133,13 @@
                     <div class="col-md-3"><input class="form-control" data-option placeholder="Option 3" maxlength="255"></div>
                     <div class="col-md-3"><input class="form-control" data-option placeholder="Option 4" maxlength="255"></div>
                 </div></div>
-                <div class="col-md-6 correct-answer-field"><label class="form-label">Correct answer</label><input class="form-control" data-field="correct_answer" placeholder="For True/False, enter true or false" maxlength="255"></div>
+                <div class="col-md-6 correct-answer-field">
+                    <label class="form-label">Correct answer</label>
+                    <select class="form-select correct-answer-input" data-field="correct_answer">
+                        <option value="">Select the correct answer</option>
+                    </select>
+                    <div class="form-text">Choose the correct answer from the options above.</div>
+                </div>
             </div>
         </fieldset>
     </template>

@@ -45,6 +45,15 @@
         </div>
     </section>
 
+    @if(auth()->user()->hasPermission('quizzes.view'))
+        <section class="student-section module-panel mt-4">
+            <div class="section-header">
+                <div><h2>Quizzes from your teachers</h2><p>Attempt published quizzes for course offerings you are enrolled in.</p></div>
+                <a href="{{ route('quizzes.index') }}" class="btn btn-outline-primary">View my quizzes</a>
+            </div>
+        </section>
+    @endif
+
     <section class="student-section module-panel mt-4">
         <div class="section-header"><div><h2>My profile</h2><p>Your personal and academic information.</p></div></div>
         <div class="table-responsive">
