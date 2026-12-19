@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Role;
+use App\Models\DegreeProgram;
 use App\Models\Student;
 use App\Models\User;
 use App\Notifications\StudentAccountApproved;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class StudentController extends Controller
@@ -22,7 +24,11 @@ class StudentController extends Controller
     {
         $this->ensureAdministratorAccess();
 
-        return view('register-student');
+        $degreePrograms = DegreeProgram::where('status', 'active')
+            ->orderBy('name')
+            ->get();
+
+        return view('register-student', compact('degreePrograms'));
     }
 
     public function store(Request $request)
@@ -31,6 +37,11 @@ class StudentController extends Controller
 
         $validated = $request->validate([
             'reg_no' => ['required', 'string', 'max:255', 'unique:students,reg_no'],
+            'degree_program_id' => [
+                'required',
+                'integer',
+                Rule::exists('degree_programs', 'id')->where(fn ($query) => $query->where('status', 'active')),
+            ],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'Address' => ['required', 'string', 'max:255'],
@@ -56,6 +67,7 @@ class StudentController extends Controller
 
             $student = new Student([
                 'reg_no' => $validated['reg_no'],
+                'degree_program_id' => $validated['degree_program_id'],
                 'Address' => $validated['Address'],
                 'dob' => $validated['dob'],
                 'Age' => $validated['Age'] ?? null,
@@ -80,7 +92,7 @@ class StudentController extends Controller
     {
         $this->ensureAdministratorAccess();
 
-        $students = Student::with('user')
+        $students = Student::with(['user', 'degreeProgram'])
             ->whereHas('user', fn ($query) => $query->whereIn('status', ['pending', 'active']))
             ->latest()
             ->paginate(15);
@@ -133,7 +145,7 @@ class StudentController extends Controller
     {
         $this->ensureAdministratorAccess();
 
-        $student = Student::with('user')->findOrFail($id);
+        $student = Student::with(['user', 'degreeProgram'])->findOrFail($id);
 
         if (! $student->user) {
             abort(409, 'This student does not have a linked user account.');
@@ -143,7 +155,12 @@ class StudentController extends Controller
             abort(409, 'Withdrawn or graduated students cannot be edited.');
         }
 
-        return view('edit-student', compact('student'));
+        $degreePrograms = DegreeProgram::where('status', 'active')
+            ->when($student->degree_program_id, fn ($query) => $query->orWhere('id', $student->degree_program_id))
+            ->orderBy('name')
+            ->get();
+
+        return view('edit-student', compact('student', 'degreePrograms'));
     }
 
     public function update(Request $request, $id)
@@ -162,6 +179,14 @@ class StudentController extends Controller
 
         $validated = $request->validate([
             'reg_no' => ['required', 'string', 'max:255', 'unique:students,reg_no,'.$student->id],
+            'degree_program_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('degree_programs', 'id')->where(
+                    fn ($query) => $query->where('status', 'active')
+                        ->orWhere('id', $student->degree_program_id)
+                ),
+            ],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$student->user_id],
             'Address' => ['required', 'string', 'max:255'],
@@ -178,6 +203,9 @@ class StudentController extends Controller
             $user->save();
 
             $student->reg_no = $validated['reg_no'];
+            if (array_key_exists('degree_program_id', $validated)) {
+                $student->degree_program_id = $validated['degree_program_id'];
+            }
             $student->Address = $validated['Address'];
             $student->dob = $validated['dob'];
             $student->Age = $validated['Age'] ?? null;

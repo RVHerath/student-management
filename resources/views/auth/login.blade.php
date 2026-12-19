@@ -146,7 +146,7 @@
             </form>
 
             <p class="student-signup-prompt">
-                New student? <a href="{{ route('student.self-register') }}">Create your account</a>
+                New student? <a href="{{ route('student.registration-info') }}">Ask campus staff for an account</a>
             </p>
 
             <!-- FOOTER -->

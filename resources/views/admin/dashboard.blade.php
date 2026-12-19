@@ -19,11 +19,16 @@
                 <p>Welcome back, {{ auth()->user()->name }}!</p>
             </div>
 
-            <form action="{{ route('dashboard') }}" method="GET" class="dashboard-search" role="search">
+            <form action="{{ route('dashboard') }}" method="GET" class="dashboard-search" id="dashboardPageSearch" role="search">
                 <x-ui-icon name="search" />
-                <input type="search" name="search" value="{{ $search }}"
-                       placeholder="Search students, courses, or anything..."
-                       aria-label="Search students">
+                <input type="search" id="dashboardPageSearchInput"
+                       placeholder="Search pages (e.g. Student Account Approvals)"
+                       aria-label="Search pages"
+                       aria-controls="dashboardPageSearchResults"
+                       aria-expanded="false"
+                       autocomplete="off">
+                <button type="submit" class="dashboard-page-search-button">Search</button>
+                <div id="dashboardPageSearchResults" class="dashboard-page-search-results" hidden></div>
             </form>
 
             <div class="topbar-actions">
@@ -280,7 +285,7 @@
                 </div>
 
                 <!-- Database Search -->
-                <form action="{{ route('dashboard') }}"
+                <form action="{{ route('dashboard') }}#students"
                       method="GET"
                       class="student-search-form d-flex align-items-center gap-2 flex-wrap">
 
@@ -596,6 +601,6 @@
 <!-- StudentHub Analytics JavaScript -->
 <script src="{{ asset('assets/pages/admin/dashboard/js/analytics.js') }}"></script>
 
-<script src="{{ asset('assets/js/shared/navigation.js') }}"></script>
+<script src="{{ asset('assets/js/shared/page-search.js') }}"></script>
 </body>
 </html>

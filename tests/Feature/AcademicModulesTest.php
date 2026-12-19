@@ -96,6 +96,7 @@ class AcademicModulesTest extends TestCase
             ->assertSeeText('Lecturer')
             ->assertSeeText('HOD')
             ->assertSeeText('email setup link')
+            ->assertDontSee('value="admin"', false)
             ->assertDontSee('name="password"');
 
         $this->actingAs($this->admin)
@@ -130,6 +131,17 @@ class AcademicModulesTest extends TestCase
         Notification::assertSentTo($hod, ResetPassword::class);
 
         $this->actingAs($this->admin)
+            ->from(route('staff-accounts.create'))
+            ->post(route('staff-accounts.store'), [
+                'name' => 'Unauthorized Admin',
+                'email' => 'unauthorized.admin@example.test',
+                'role' => 'admin',
+            ])
+            ->assertRedirect(route('staff-accounts.create'))
+            ->assertSessionHasErrors('role');
+        $this->assertDatabaseMissing('users', ['email' => 'unauthorized.admin@example.test']);
+
+        $this->actingAs($this->admin)
             ->get(route('staff-accounts.index'))
             ->assertOk()
             ->assertSeeText('Resend setup email')
@@ -158,6 +170,52 @@ class AcademicModulesTest extends TestCase
         ])->assertRedirect(route('staff.dashboard'));
 
         $this->get(route('staff.dashboard'))->assertOk();
+    }
+
+    public function test_super_admin_can_create_and_manage_admin_accounts(): void
+    {
+        Notification::fake();
+
+        $superAdminRole = $this->createRole('Super Admin', 'super-admin');
+        $this->grantPermissions($superAdminRole, ['lecturers.manage']);
+        $superAdmin = User::factory()->create(['status' => 'active']);
+        $superAdmin->roles()->attach($superAdminRole->id);
+
+        $this->actingAs($superAdmin)
+            ->get(route('staff-accounts.create'))
+            ->assertOk()
+            ->assertSee('value="admin"', false);
+
+        $this->actingAs($superAdmin)
+            ->post(route('staff-accounts.store'), [
+                'name' => 'New Admin',
+                'email' => 'new.admin@example.test',
+                'role' => 'admin',
+            ])
+            ->assertRedirect(route('staff-accounts.index'))
+            ->assertSessionHas('success');
+
+        $adminAccount = User::where('email', 'new.admin@example.test')->firstOrFail();
+        $this->assertTrue($adminAccount->hasAnyRole(['admin']));
+        $this->assertSame('active', $adminAccount->status);
+        $this->assertTrue($adminAccount->must_change_password);
+        Notification::assertSentTo($adminAccount, ResetPassword::class);
+
+        $this->actingAs($superAdmin)
+            ->get(route('staff-accounts.index'))
+            ->assertOk()
+            ->assertSeeText('new.admin@example.test');
+
+        $this->actingAs($this->admin)
+            ->get(route('staff-accounts.index'))
+            ->assertOk()
+            ->assertDontSeeText('new.admin@example.test');
+
+        $this->actingAs($superAdmin)
+            ->put(route('staff-accounts.status', $adminAccount), ['status' => 'inactive'])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+        $this->assertSame('inactive', $adminAccount->fresh()->status);
     }
 
     public function test_staff_account_is_created_and_can_receive_a_setup_email_later_if_mailer_is_log_only(): void
@@ -295,79 +353,74 @@ class AcademicModulesTest extends TestCase
             ->assertOk();
     }
 
-    public function test_student_can_self_register_with_own_password_then_log_in_after_admin_approval(): void
+    public function test_campus_staff_registers_student_with_a_degree_program(): void
     {
-        Notification::fake();
+        $this->grantPermissions($this->admin->roles()->firstOrFail(), ['students.create']);
+        $this->createRole('Student', 'student');
+        $program = $this->createProgram('COMP', 'Computing');
 
-        $studentRole = $this->createRole('Student', 'student');
-        $this->grantPermissions($studentRole, ['dashboard.view']);
-
-        $this->get(route('student.self-register'))
+        $this->actingAs($this->admin)
+            ->get(route('student.register'))
             ->assertOk()
-            ->assertSeeText('Create your student account');
+            ->assertSeeText('Degree program')
+            ->assertSee('COMP · Computing Degree')
+            ->assertSeeText('Year 3, Semester 1');
 
-        $password = 'MySelfChosenStudentPass123!';
-        $this->post(route('student.self-register.store'), [
-            'reg_no' => 'STU0099',
-            'name' => 'Self Register Student',
-            'email' => 'self.student@example.test',
-            'Address' => 'Campus Road',
-            'dob' => '2005-04-15',
-            'Age' => 21,
-            'phone' => '0771234567',
-            'gender' => 'other',
-            'password' => $password,
-            'password_confirmation' => $password,
-        ])
-            ->assertRedirect(route('admin.login'))
-            ->assertSessionHas('status');
-
-        $studentUser = User::where('email', 'self.student@example.test')->firstOrFail();
-        $student = Student::where('reg_no', 'STU0099')->firstOrFail();
-        $this->assertDatabaseHas('users', [
-            'id' => $studentUser->id,
-            'status' => 'pending',
-            'must_change_password' => false,
-        ]);
-        $this->assertSame($studentUser->id, $student->user_id);
-
-        $this->from(route('admin.login'))
-            ->post(route('admin.authenticate'), [
-                'email' => $studentUser->email,
-                'password' => $password,
+        $this->actingAs($this->admin)
+            ->from(route('student.register'))
+            ->post(route('student.store'), [
+                'reg_no' => 'STU0010',
+                'degree_program_id' => $program->id,
+                'name' => 'Program Student',
+                'email' => 'program.student@example.test',
+                'Address' => 'Campus Road',
+                'dob' => '2005-04-15',
+                'Age' => 21,
+                'phone' => '0771234567',
+                'gender' => 'other',
             ])
-            ->assertRedirect(route('admin.login'))
-            ->assertSessionHasErrors('email');
-
-        $this->actingAs($this->admin)
-            ->post(route('student-accounts.activate', $student))
-            ->assertRedirect(route('student-accounts.pending'));
-
-        Notification::assertSentToTimes($studentUser, StudentAccountApproved::class, 1);
-        $this->actingAs($this->admin)
-            ->post(route('student-accounts.approval-email', $student))
-            ->assertRedirect(route('student-accounts.pending'))
+            ->assertRedirect(route('dashboard'))
             ->assertSessionHas('success');
-        Notification::assertSentToTimes($studentUser, StudentAccountApproved::class, 2);
+
+        $student = Student::where('reg_no', 'STU0010')->firstOrFail();
+        $this->assertSame($program->id, $student->degree_program_id);
+        $this->assertSame($program->id, $student->degreeProgram->id);
+        $this->assertSame('pending', $student->user->status);
+    }
+
+    public function test_campus_staff_cannot_register_student_without_an_active_degree_program(): void
+    {
+        $this->grantPermissions($this->admin->roles()->firstOrFail(), ['students.create']);
+        $this->createRole('Student', 'student');
+
         $this->actingAs($this->admin)
-            ->get(route('student-accounts.pending'))
+            ->from(route('student.register'))
+            ->post(route('student.store'), [
+                'reg_no' => 'STU0011',
+                'name' => 'Unassigned Student',
+                'email' => 'unassigned.student@example.test',
+                'Address' => 'Campus Road',
+                'dob' => '2005-04-15',
+                'Age' => 21,
+                'phone' => '0771234567',
+                'gender' => 'other',
+            ])
+            ->assertRedirect(route('student.register'))
+            ->assertSessionHasErrors('degree_program_id');
+
+        $this->assertDatabaseMissing('users', ['email' => 'unassigned.student@example.test']);
+    }
+
+    public function test_public_student_registration_directs_applicants_to_campus_staff(): void
+    {
+        $this->get(route('student.registration-info'))
             ->assertOk()
-            ->assertSeeText('Resend approval email');
+            ->assertSeeText('campus staff')
+            ->assertSeeText('official Student ID')
+            ->assertDontSee('name="reg_no"', false);
 
-        $this->assertDatabaseHas('users', [
-            'id' => $studentUser->id,
-            'status' => 'active',
-            'must_change_password' => false,
-        ]);
-
-        $this->post(route('admin.logout'));
-        $this->post(route('admin.authenticate'), [
-            'email' => $studentUser->email,
-            'password' => $password,
-        ])->assertRedirect(route('student.dashboard'));
-
-        $this->get(route('student.dashboard'))
-            ->assertOk();
+        $this->post('/student/register')
+            ->assertStatus(405);
     }
 
     public function test_approval_with_log_mailer_warns_that_no_email_was_delivered(): void
@@ -1007,6 +1060,7 @@ class AcademicModulesTest extends TestCase
             'dashboard.view',
             'students.view',
             'students.create',
+            'students.update',
         ]);
         $this->createProgram('DASH', 'Dashboard');
         $this->createStudent('STU9001', 'Recent Dashboard Student');
@@ -1015,6 +1069,10 @@ class AcademicModulesTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('class="sidebar-brand-link" href="'.route('dashboard').'"', false)
+            ->assertSee('id="dashboardPageSearch"', false)
+            ->assertSee('placeholder="Search pages (e.g. Student Account Approvals)"', false)
+            ->assertSee('assets/js/shared/page-search.js', false)
+            ->assertSee('href="'.route('student-accounts.pending').'"', false)
             ->assertSeeText('Student Enrollment Trend')
             ->assertSeeText('Recent Student Registrations')
             ->assertSeeText('Recent Dashboard Student')
@@ -1023,6 +1081,28 @@ class AcademicModulesTest extends TestCase
             ->assertSeeText('Degree Programs')
             ->assertSeeText('Quick Actions')
             ->assertSeeText('Student Account Overview');
+    }
+
+    public function test_dashboard_student_search_returns_to_filtered_results(): void
+    {
+        $this->grantPermissions($this->admin->roles()->firstOrFail(), [
+            'dashboard.view',
+            'students.view',
+        ]);
+        $this->createStudent('STU9010', 'Isuru Herath');
+        $this->createStudent('STU9011', 'Other Student');
+
+        $response = $this->actingAs($this->admin)
+            ->get(route('dashboard', ['search' => 'Isuru Herath']))
+            ->assertOk()
+            ->assertSee('action="'.route('dashboard').'#students"', false);
+
+        $this->assertSame(
+            1,
+            preg_match('/<section class="student-section" id="students">(.*?)<\/section>/s', $response->getContent(), $studentSection)
+        );
+        $this->assertStringContainsString('STU9010', $studentSection[1]);
+        $this->assertStringNotContainsString('STU9011', $studentSection[1]);
     }
 
     public function test_legacy_academic_pages_use_the_shared_dashboard_layout(): void
