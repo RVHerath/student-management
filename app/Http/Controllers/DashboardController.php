@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Enrollment;
+use App\Models\DegreeProgram;
+use App\Models\Department;
 use App\Models\Student;
 use App\Services\AcademicScope;
 use App\Services\GradeScale;
@@ -53,6 +55,12 @@ class DashboardController extends Controller
         $totalStudents = Student::count();
         $activeStudents = Student::where('status', 'active')->count();
         $withdrawnStudents = Student::where('status', 'withdrawn')->count();
+        $departmentCount = Department::count();
+        $degreeProgramCount = DegreeProgram::count();
+        $recentStudents = Student::with('user')
+            ->latest()
+            ->take(5)
+            ->get();
 
         // Gender Statistics (active student profiles only)
         $maleStudents = Student::where('status', 'active')
@@ -93,8 +101,12 @@ class DashboardController extends Controller
         $startMonth = now()->startOfMonth()->subMonths(5);
         $endMonth = now()->endOfMonth();
 
+        $monthExpression = DB::connection()->getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', created_at)"
+            : "DATE_FORMAT(created_at, '%Y-%m')";
+
         $monthlyRegistrationCounts = Student::selectRaw(
-            "DATE_FORMAT(created_at, '%Y-%m') as month, COUNT(*) as total"
+            "{$monthExpression} as month, COUNT(*) as total"
         )
             ->whereBetween('created_at', [$startMonth, $endMonth])
             ->groupBy('month')
@@ -124,6 +136,9 @@ class DashboardController extends Controller
                 'totalStudents',
                 'activeStudents',
                 'withdrawnStudents',
+                'departmentCount',
+                'degreeProgramCount',
+                'recentStudents',
                 'maleStudents',
                 'femaleStudents',
                 'studentStatusCounts',

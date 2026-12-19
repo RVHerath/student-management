@@ -586,3 +586,54 @@ body {
         margin-bottom: 24px;
     }
 }
+
+/* StudentHub premium light authentication refresh */
+.vs-wrap { grid-template-columns: .92fr 1.08fr; background: #fff; }
+.vs-form-side { padding: 48px clamp(28px, 5vw, 76px); }
+.vs-fw { max-width: 430px; }
+.vs-brand { gap: 12px; margin-bottom: 54px; font-size: 1.35rem; letter-spacing: -.7px; }
+.vs-brand-icon {
+    width: 43px; height: 43px; border-radius: 14px;
+    background: linear-gradient(145deg, #17a697, #08766d);
+    box-shadow: 0 8px 18px rgba(13,148,136,.2);
+}
+.vs-h1 { font-size: clamp(2.15rem, 3.4vw, 2.8rem); font-weight: 800; letter-spacing: -.06em; }
+.vs-sub { color: #788b86; }
+.vs-heading { margin-bottom: 34px; }
+.vs-field { margin-bottom: 20px; }
+.vs-field label { color: #405b55; font-size: .82rem; font-weight: 700; }
+.vs-field input {
+    min-height: 53px; padding: 14px 16px; border: 1px solid #e0eae6;
+    border-radius: 12px; background: #fbfdfc; color: #1b3933;
+}
+.vs-field input:focus { border-color: #62b9ad; box-shadow: 0 0 0 4px rgba(13,148,136,.10); }
+.vs-toggle { color: #0d8177; }
+.vs-row { margin: 6px 0 26px; }
+.vs-btn {
+    min-height: 54px; border-radius: 12px;
+    background: linear-gradient(135deg, #10988b, #08766d);
+    box-shadow: 0 9px 20px rgba(13,148,136,.17);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.vs-btn:hover { background: linear-gradient(135deg, #0d897e, #075f58); transform: translateY(-1px); box-shadow: 0 12px 24px rgba(13,148,136,.22); }
+.vs-foot { margin-top: 48px; border-color: #edf2f0; }
+.vs-footer-text { color: #607570; }
+.vs-brand-side { background: #0c3e38; }
+.vs-image-container { inset: 13px; overflow: hidden; border-radius: 24px; }
+.vs-login-image { object-position: center; }
+.vs-image-overlay {
+    background: linear-gradient(180deg, rgba(8,35,32,.03) 5%, rgba(8,35,32,.20) 38%, rgba(5,37,33,.88) 100%);
+}
+.vs-quote { right: clamp(28px, 5vw, 65px); bottom: clamp(34px, 6vw, 70px); left: clamp(28px, 5vw, 65px); }
+.vs-quote-label { color: #9ce6d9; font-size: .68rem; letter-spacing: 2.1px; }
+.vs-quote h2 { font-weight: 800; letter-spacing: -.055em; }
+.vs-quote p { color: rgba(239,250,247,.82); }
+.student-signup-prompt { color: #81918c; }
+.student-signup-prompt a { color: #087b71; }
+@media (max-width: 700px) {
+    .vs-brand-side { min-height: 235px; height: 235px; }
+    .vs-image-container { inset: 8px; border-radius: 17px; }
+    .vs-form-side { padding: 30px 23px 38px; }
+    .vs-brand { margin-bottom: 32px; }
+    .vs-foot { margin-top: 32px; }
+}

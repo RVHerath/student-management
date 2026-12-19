@@ -172,7 +172,7 @@
         <div class="vs-image-container">
 
             <img
-                src="{{ asset('assets/pages/auth/login/images/abcd.jpg') }}"
+                src="{{ asset('assets/images/studenthub-login-campus.jpg') }}"
                 alt="Student studying with a laptop"
                 class="vs-login-image"
             >
