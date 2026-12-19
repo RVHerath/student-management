@@ -15,16 +15,15 @@ class RolePermissionSeeder extends Seeder
         $permissionIds = DB::table('permissions')
             ->pluck('id', 'slug');
 
-        // Admin gets all permissions except role
-        // and permission administration.
+        $roleManagementPermissions = [
+            'roles.view',
+            'roles.manage',
+            'permissions.view',
+            'permissions.manage',
+        ];
         $adminPermissions = array_values(array_diff(
             $permissionIds->keys()->all(),
-            [
-                'roles.view',
-                'roles.manage',
-                'permissions.view',
-                'permissions.manage',
-            ]
+            $roleManagementPermissions
         ));
 
         $rolePermissions = [
@@ -115,9 +114,18 @@ class RolePermissionSeeder extends Seeder
         DB::transaction(function () use (
             $roleIds,
             $permissionIds,
-            $rolePermissions
+            $rolePermissions,
+            $roleManagementPermissions
         ) {
             $now = now();
+
+            DB::table('role_permissions')
+                ->where('role_id', $roleIds['admin'])
+                ->whereIn(
+                    'permission_id',
+                    $permissionIds->only($roleManagementPermissions)->values()
+                )
+                ->delete();
 
             foreach ($rolePermissions as $roleSlug => $permissions) {
 

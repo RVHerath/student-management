@@ -7,16 +7,17 @@
 @section('content')
     <section class="student-section module-panel">
         <div class="section-header">
-            <div><h2>Student login accounts</h2><p>Approving an account sends an email. Self-registered students use their chosen password; administrator-created accounts receive a secure link to set one.</p></div>
+            <div><h2>Student login accounts</h2><p>Review the student's ID and degree program before approving the account. Approval sends a secure password setup link.</p></div>
         </div>
         <div class="table-responsive">
             <table class="table student-table align-middle mb-0">
-                <thead><tr><th>Registration number</th><th>Student</th><th>Email</th><th>Account</th><th class="text-end">Action</th></tr></thead>
+                <thead><tr><th>Student ID</th><th>Student</th><th>Degree program</th><th>Email</th><th>Account</th><th class="text-end">Action</th></tr></thead>
                 <tbody>
                     @forelse($students as $student)
                         <tr>
                             <td><strong>{{ $student->reg_no }}</strong></td>
                             <td>{{ $student->user->name }}</td>
+                            <td>{{ $student->degreeProgram?->name ?? 'Not assigned' }}</td>
                             <td>{{ $student->user->email }}</td>
                             <td><span class="status-pill {{ $student->user->status === 'pending' ? 'is-inactive' : 'is-active' }}">{{ ucfirst($student->user->status) }}</span></td>
                             <td class="text-end">
@@ -34,14 +35,14 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5"><div class="module-empty"><strong>No student login accounts</strong><span>Student accounts will appear here when registered.</span></div></td></tr>
+                        <tr><td colspan="6"><div class="module-empty"><strong>No student login accounts</strong><span>Student accounts will appear here when registered.</span></div></td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
         <div class="module-pagination">{{ $students->links() }}</div>
     </section>
-    <p class="form-hint mt-3">Approval email delivery requires a working mail provider. Administrator-created accounts receive a time-limited password setup link; self-registered students keep the password they chose.</p>
+    <p class="form-hint mt-3">Approval email delivery requires a working mail provider. Students receive a time-limited password setup link after approval.</p>
 @endsection
 
 @push('scripts')

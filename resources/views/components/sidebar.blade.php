@@ -148,6 +148,13 @@
             </a>
         @endif
 
+        @if(auth()->user()->hasAnyRole(['super-admin']))
+            <a href="{{ route('roles.index') }}"
+               class="{{ request()->routeIs('roles.*') ? 'active' : '' }}">
+                <x-ui-icon name="lock" /> Roles & Permissions
+            </a>
+        @endif
+
         {{-- Student Portal --}}
         @if(auth()->user()->student)
             <a href="{{ route('student.dashboard') }}"
@@ -175,18 +182,30 @@
     {{-- Admin Profile --}}
     <div class="sidebar-bottom">
 
-        <div class="admin-profile">
+        @if(auth()->user()->hasPermission('profile.view'))
+            <a href="{{ route('profile.edit') }}" class="admin-profile-link" aria-label="View your profile">
+        @endif
+            <div class="admin-profile">
+                @if(auth()->user()->profile_photo_path)
+                    <img
+                        src="{{ asset('storage/'.auth()->user()->profile_photo_path) }}"
+                        alt=""
+                        class="admin-avatar admin-avatar-photo"
+                    >
+                @else
+                    <div class="admin-avatar">
+                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                    </div>
+                @endif
 
-            <div class="admin-avatar">
-                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                <div class="admin-info">
+                    <strong>{{ auth()->user()->name }}</strong>
+                    <small>{{ auth()->user()->email }}</small>
+                </div>
             </div>
-
-            <div class="admin-info">
-                <strong>{{ auth()->user()->name }}</strong>
-                <small>{{ auth()->user()->email }}</small>
-            </div>
-
-        </div>
+        @if(auth()->user()->hasPermission('profile.view'))
+            </a>
+        @endif
 
         <form action="{{ route('admin.logout') }}" method="POST">
             @csrf

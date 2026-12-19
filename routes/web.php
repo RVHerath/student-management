@@ -16,11 +16,12 @@ use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\FeeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PasswordChangeController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RoleManagementController;
 use App\Http\Controllers\StaffAccountController;
 use App\Http\Controllers\StudentController;
-use App\Http\Controllers\StudentSelfRegistrationController;
 use App\Http\Controllers\TimetableController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,13 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
     Route::put('/change-password', [PasswordChangeController::class, 'update'])
         ->name('password.change.update');
 
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->middleware('permission:profile.view')
+        ->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->middleware('permission:profile.update')
+        ->name('profile.update');
+
     // Dashboard routes.
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])
         ->middleware(['permission:dashboard.view', 'permission:students.view'])
@@ -48,6 +56,19 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
     Route::get('/staff/dashboard', [DashboardController::class, 'staffDashboard'])
         ->middleware('permission:dashboard.view')
         ->name('staff.dashboard');
+
+    Route::middleware('permission:roles.view')->group(function () {
+        Route::get('/roles', [RoleManagementController::class, 'index'])
+            ->name('roles.index');
+
+        Route::get('/roles/{role}/permissions', [RoleManagementController::class, 'editPermissions'])
+            ->middleware(['permission:roles.manage', 'permission:permissions.view'])
+            ->name('roles.permissions.edit');
+
+        Route::put('/roles/{role}/permissions', [RoleManagementController::class, 'updatePermissions'])
+            ->middleware(['permission:roles.manage', 'permission:permissions.manage'])
+            ->name('roles.permissions.update');
+    });
 
     Route::middleware('permission:courses.view')->group(function () {
         Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
@@ -315,11 +336,8 @@ Route::post('/payments/payhere/notify', [FeeController::class, 'notifyPayHere'])
     ->middleware('throttle:60,1');
 
 Route::middleware('guest')->group(function () {
-    Route::get('/student/register', [StudentSelfRegistrationController::class, 'create'])
-        ->name('student.self-register');
-    Route::post('/student/register', [StudentSelfRegistrationController::class, 'store'])
-        ->middleware('throttle:5,1')
-        ->name('student.self-register.store');
+    Route::view('/student/register', 'auth.student-registration-info')
+        ->name('student.registration-info');
 });
 
 // Login routes.

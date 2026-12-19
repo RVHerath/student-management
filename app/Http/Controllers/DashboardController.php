@@ -189,6 +189,7 @@ class DashboardController extends Controller
 
         abort_unless($student, 403, 'No student profile is linked to this account.');
         $student->load([
+            'degreeProgram',
             'enrollments.courseOffering.course',
             'enrollments.courseOffering.degreeProgram',
             'enrollments.courseOffering.lecturer',

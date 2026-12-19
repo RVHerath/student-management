@@ -53,6 +53,7 @@
                     <tr><th>Full name</th><td>{{ auth()->user()->name }}</td></tr>
                     <tr><th>Email</th><td>{{ auth()->user()->email }}</td></tr>
                     <tr><th>Student ID</th><td>{{ $student->reg_no }}</td></tr>
+                    <tr><th>Degree program</th><td>{{ $student->degreeProgram?->name ?? 'Not assigned' }}</td></tr>
                     <tr><th>Phone</th><td>{{ $student->phone ?? 'Not provided' }}</td></tr>
                     <tr><th>Date of birth</th><td>{{ $student->dob ?? 'Not provided' }}</td></tr>
                     <tr><th>Gender</th><td>{{ ucfirst($student->gender ?? 'Not provided') }}</td></tr>

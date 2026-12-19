@@ -29,6 +29,18 @@
                 @error('reg_no')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-6">
+                <label for="degree_program_id" class="form-label">Degree program</label>
+                <select id="degree_program_id" name="degree_program_id" class="form-select">
+                    <option value="">Not assigned</option>
+                    @foreach($degreePrograms as $program)
+                        <option value="{{ $program->id }}" @selected((string) old('degree_program_id', $student->degree_program_id) === (string) $program->id)>
+                            {{ $program->code }} · {{ $program->name }}{{ $program->status === 'inactive' ? ' (inactive)' : '' }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('degree_program_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+            </div>
+            <div class="col-md-6">
                 <label for="name" class="form-label">Full name</label>
                 <input id="name" name="name" class="form-control" value="{{ old('name', $student->user->name ?? $student->name) }}" maxlength="255" required>
                 @error('name')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror

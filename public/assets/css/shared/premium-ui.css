@@ -55,6 +55,10 @@ body:not([data-theme="dark"]) {
 .sidebar-bottom { min-height: 0; padding-top: 22px; }
 .admin-profile { padding: 15px 5px; border-top: 1px solid #edf2f0; }
 .admin-avatar { background: linear-gradient(145deg, #16a394, #08766d); }
+.admin-avatar-photo { display: block; flex: 0 0 38px; object-fit: cover; overflow: hidden; }
+.admin-profile-link { border-radius: 12px; color: inherit; display: block; text-decoration: none; transition: background .2s ease; }
+.admin-profile-link:hover { background: #edf7f4; }
+.admin-profile-link:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
 .admin-info { min-width: 0; }
 .admin-info strong, .admin-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 155px; }
 .sidebar-bottom .logout-btn {
@@ -165,6 +169,7 @@ body[data-theme="dark"] .student-name strong { color: #e1f0eb; }
 body[data-theme="dark"] .theme-toggle { background: #17332e; color: #d8e9e3; border-color: #2b4a43; }
 body[data-theme="dark"] .form-control, body[data-theme="dark"] .form-select { background: #17332e !important; color: #e1f0eb !important; border-color: #31564d !important; }
 body[data-theme="dark"] .sidebar-bottom .logout-btn { background: #17332e; color: #d8e9e3; border-color: #31564d; }
+body[data-theme="dark"] .admin-profile-link:hover { background: #17332e; }
 body[data-theme="dark"] .portal-shortcut { background: #17332e; border-color: #31564d; }
 
 body[data-theme="dark"] {
