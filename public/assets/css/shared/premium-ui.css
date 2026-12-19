@@ -178,6 +178,86 @@ body[data-theme="dark"] .portal-shortcut { background: #17332e; border-color: #3
 .module-dashboard-layout .topbar p {
     font-size: 12px;
 }
+.admin-dashboard-layout .dashboard-search {
+    gap: 8px;
+}
+.admin-dashboard-layout .dashboard-search input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+}
+.admin-dashboard-layout .dashboard-page-search-button {
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 0 15px;
+    border: 1px solid #0d8c80;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #10988b, #08766d);
+    box-shadow: 0 4px 11px rgba(13, 148, 136, .16);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: filter .18s ease, transform .18s ease;
+}
+.admin-dashboard-layout .dashboard-page-search-button:hover {
+    filter: brightness(.95);
+    transform: translateY(-1px);
+}
+.admin-dashboard-layout .dashboard-page-search-button:focus-visible {
+    outline: 3px solid rgba(13, 148, 136, .25);
+    outline-offset: 2px;
+}
+.admin-dashboard-layout .dashboard-page-search-results {
+    position: absolute;
+    z-index: 1080;
+    top: calc(100% + 7px);
+    right: 0;
+    left: 0;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid #e0ebe7;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 14px 32px rgba(22, 65, 58, .14);
+}
+.admin-dashboard-layout .dashboard-page-search-results a {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #425b55;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+}
+.admin-dashboard-layout .dashboard-page-search-results a:hover,
+.admin-dashboard-layout .dashboard-page-search-results a:focus-visible {
+    outline: 0;
+    background: #eaf7f3;
+    color: #08766d;
+}
+.admin-dashboard-layout .dashboard-page-search-results p {
+    margin: 0;
+    padding: 10px 12px;
+    color: #718481;
+    font-size: 12px;
+}
+body[data-theme="dark"] .admin-dashboard-layout .dashboard-page-search-results {
+    border-color: #31564d;
+    background: #112723;
+}
+body[data-theme="dark"] .admin-dashboard-layout .dashboard-page-search-results a {
+    color: #c4d8d1;
+}
+body[data-theme="dark"] .admin-dashboard-layout .dashboard-page-search-results a:hover,
+body[data-theme="dark"] .admin-dashboard-layout .dashboard-page-search-results a:focus-visible {
+    background: #1d443b;
+    color: #9de8db;
+}
+body[data-theme="dark"] .admin-dashboard-layout .dashboard-page-search-results p {
+    color: #a5bdb6;
+}
 .module-dashboard-layout .stats-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

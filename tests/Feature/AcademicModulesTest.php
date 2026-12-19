@@ -1007,6 +1007,7 @@ class AcademicModulesTest extends TestCase
             'dashboard.view',
             'students.view',
             'students.create',
+            'students.update',
         ]);
         $this->createProgram('DASH', 'Dashboard');
         $this->createStudent('STU9001', 'Recent Dashboard Student');
@@ -1015,6 +1016,10 @@ class AcademicModulesTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('class="sidebar-brand-link" href="'.route('dashboard').'"', false)
+            ->assertSee('id="dashboardPageSearch"', false)
+            ->assertSee('placeholder="Search pages (e.g. Student Account Approvals)"', false)
+            ->assertSee('assets/js/shared/page-search.js', false)
+            ->assertSee('href="'.route('student-accounts.pending').'"', false)
             ->assertSeeText('Student Enrollment Trend')
             ->assertSeeText('Recent Student Registrations')
             ->assertSeeText('Recent Dashboard Student')
@@ -1023,6 +1028,28 @@ class AcademicModulesTest extends TestCase
             ->assertSeeText('Degree Programs')
             ->assertSeeText('Quick Actions')
             ->assertSeeText('Student Account Overview');
+    }
+
+    public function test_dashboard_student_search_returns_to_filtered_results(): void
+    {
+        $this->grantPermissions($this->admin->roles()->firstOrFail(), [
+            'dashboard.view',
+            'students.view',
+        ]);
+        $this->createStudent('STU9010', 'Isuru Herath');
+        $this->createStudent('STU9011', 'Other Student');
+
+        $response = $this->actingAs($this->admin)
+            ->get(route('dashboard', ['search' => 'Isuru Herath']))
+            ->assertOk()
+            ->assertSee('action="'.route('dashboard').'#students"', false);
+
+        $this->assertSame(
+            1,
+            preg_match('/<section class="student-section" id="students">(.*?)<\/section>/s', $response->getContent(), $studentSection)
+        );
+        $this->assertStringContainsString('STU9010', $studentSection[1]);
+        $this->assertStringNotContainsString('STU9011', $studentSection[1]);
     }
 
     public function test_legacy_academic_pages_use_the_shared_dashboard_layout(): void
