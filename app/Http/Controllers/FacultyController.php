@@ -26,6 +26,8 @@ class FacultyController extends Controller
             'code' => ['required', 'string', 'max:20', 'unique:faculties,code'],
             'description' => ['nullable', 'string'],
             'status' => ['required', 'in:active,inactive'],
+        ], [
+            'code.unique' => 'This faculty code is already in use. Edit the existing faculty or choose a different code.',
         ]);
 
         Faculty::create($validated);
@@ -52,6 +54,8 @@ class FacultyController extends Controller
             ],
             'description' => ['nullable', 'string'],
             'status' => ['required', 'in:active,inactive'],
+        ], [
+            'code.unique' => 'This faculty code is already in use. Choose a different code.',
         ]);
 
         $faculty->update($validated);

@@ -27,7 +27,7 @@
         @endif
 
         {{-- All Students --}}
-        @if(auth()->user()->hasPermission('students.view'))
+        @if(auth()->user()->hasAnyRole(['super-admin', 'admin']) && auth()->user()->hasPermission('students.view'))
             <a href="{{ route('dashboard') }}#students">
                 <x-ui-icon name="users" /> All Students
             </a>

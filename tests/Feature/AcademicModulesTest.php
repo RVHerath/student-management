@@ -664,8 +664,8 @@ class AcademicModulesTest extends TestCase
             'semester' => 1,
             'status' => 'open',
         ]);
-        $studentRole = $this->createRole('Quiz Student', 'quiz-student');
-        $this->grantPermissions($studentRole, ['quizzes.view', 'notifications.view']);
+        $studentRole = $this->createRole('Student', 'student');
+        $this->grantPermissions($studentRole, ['dashboard.view', 'quizzes.view', 'notifications.view']);
         $studentUser = User::factory()->create(['status' => 'active']);
         $studentUser->roles()->attach($studentRole->id);
         $student = $this->createStudent('STU4001', 'Quiz Student', $studentUser);
@@ -673,6 +673,46 @@ class AcademicModulesTest extends TestCase
             'course_offering_id' => $offering->id,
             'status' => 'enrolled',
         ]);
+
+        $this->actingAs($studentUser)
+            ->get(route('student.dashboard'))
+            ->assertOk()
+            ->assertSeeText('Quizzes from your teachers')
+            ->assertSee('href="'.route('quizzes.index').'"', false);
+
+        $this->actingAs($studentUser)
+            ->get(route('quizzes.index'))
+            ->assertOk()
+            ->assertSeeText('Your lecturer must publish a quiz, and you must be enrolled in that course offering before it appears here.');
+
+        $this->actingAs($this->admin)
+            ->get(route('quizzes.create'))
+            ->assertOk()
+            ->assertSee('class="form-select correct-answer-input"', false)
+            ->assertSee('data-option', false);
+
+        $this->actingAs($this->admin)
+            ->post(route('quizzes.store'), [
+                'course_offering_id' => $offering->id,
+                'title' => 'Invalid MCQ',
+                'duration_minutes' => 30,
+                'max_attempts' => 1,
+                'opens_at' => now()->subMinute()->format('Y-m-d H:i:s'),
+                'closes_at' => now()->addHour()->format('Y-m-d H:i:s'),
+                'status' => 'draft',
+                'questions' => [[
+                    'type' => 'mcq',
+                    'prompt' => 'Which principle hides internal state?',
+                    'marks' => 2,
+                    'options' => ['Encapsulation', '', '', ''],
+                    'correct_answer' => 'Encapsulation',
+                ]],
+            ])
+            ->assertSessionHasErrors([
+                'questions.0.options' => 'For MCQ, add at least two non-empty options and choose one as the correct answer.',
+            ]);
+
+        $this->assertDatabaseCount('quizzes', 0);
 
         $this->actingAs($this->admin)
             ->post(route('quizzes.store'), [
@@ -685,14 +725,14 @@ class AcademicModulesTest extends TestCase
                 'closes_at' => now()->addHour()->format('Y-m-d H:i:s'),
                 'status' => 'published',
                 'questions' => [
-                    [
+                    1797683515776 => [
                         'type' => 'mcq',
                         'prompt' => 'Which principle hides internal state?',
                         'marks' => 2,
                         'options' => ['Encapsulation', 'Inheritance', '', ''],
                         'correct_answer' => 'encapsulation',
                     ],
-                    [
+                    1797683515777 => [
                         'type' => 'essay',
                         'prompt' => 'Explain why modularity matters.',
                         'marks' => 3,
@@ -702,10 +742,25 @@ class AcademicModulesTest extends TestCase
             ->assertRedirect(route('quizzes.index'));
 
         $quiz = Quiz::firstOrFail();
+        $this->assertSame([0, 1], $quiz->questions()->pluck('sort_order')->all());
         $this->assertDatabaseHas('announcements', [
             'target_user_id' => $studentUser->id,
             'title' => 'Quiz published: Design Fundamentals',
         ]);
+        $this->actingAs($studentUser)
+            ->get(route('quizzes.index'))
+            ->assertOk()
+            ->assertSeeText('Design Fundamentals')
+            ->assertDontSeeText('Create quiz');
+
+        $this->actingAs($studentUser)
+            ->get(route('quizzes.create'))
+            ->assertForbidden();
+
+        $this->actingAs($studentUser)
+            ->post(route('quizzes.store'), [])
+            ->assertForbidden();
+
         $this->actingAs($studentUser)
             ->get(route('quizzes.show', $quiz))
             ->assertOk()
@@ -1083,6 +1138,26 @@ class AcademicModulesTest extends TestCase
             ->assertSeeText('Student Account Overview');
     }
 
+    public function test_staff_sidebar_hides_admin_only_student_dashboard_link(): void
+    {
+        $lecturerRole = $this->createRole('Lecturer', 'lecturer');
+        $this->grantPermissions($lecturerRole, [
+            'dashboard.view',
+            'students.view',
+            'course_offerings.view',
+        ]);
+        $lecturer = User::factory()->create(['status' => 'active']);
+        $lecturer->roles()->attach($lecturerRole->getKey());
+
+        $this->actingAs($lecturer)
+            ->get(route('staff.dashboard'))
+            ->assertOk()
+            ->assertSee('href="'.route('course-offerings.index').'"', false)
+            ->assertDontSee('href="'.route('dashboard').'#students"', false)
+            ->assertDontSeeText('All Students')
+            ->assertDontSeeText('Student Account Approvals');
+    }
+
     public function test_dashboard_student_search_returns_to_filtered_results(): void
     {
         $this->grantPermissions($this->admin->roles()->firstOrFail(), [
@@ -1120,6 +1195,44 @@ class AcademicModulesTest extends TestCase
                 ->assertSee('module-dashboard-layout', false)
                 ->assertSee('assets/js/shared/navigation.js', false);
         }
+    }
+
+    public function test_faculty_code_must_be_unique_but_existing_code_can_be_kept_when_editing(): void
+    {
+        $this->grantPermissions($this->admin->roles()->firstOrFail(), [
+            'faculties.view',
+            'faculties.manage',
+        ]);
+        $faculty = Faculty::create([
+            'name' => 'Faculty of Computing',
+            'code' => 'FOC',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('faculties.store'), [
+                'name' => 'Another Faculty',
+                'code' => 'FOC',
+                'status' => 'active',
+            ])
+            ->assertSessionHasErrors([
+                'code' => 'This faculty code is already in use. Edit the existing faculty or choose a different code.',
+            ]);
+
+        $this->actingAs($this->admin)
+            ->put(route('faculties.update', $faculty), [
+                'name' => 'Computing Faculty',
+                'code' => 'FOC',
+                'status' => 'active',
+            ])
+            ->assertRedirect(route('faculties.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('faculties', [
+            'id' => $faculty->id,
+            'name' => 'Computing Faculty',
+            'code' => 'FOC',
+        ]);
     }
 
     private function createProgram(string $code = 'SCI', string $name = 'Science'): DegreeProgram

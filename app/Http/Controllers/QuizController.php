@@ -86,7 +86,7 @@ class QuizController extends Controller
                 'created_by' => auth()->id(),
             ]);
 
-            foreach ($questionData as $index => $question) {
+            foreach (array_values($questionData) as $index => $question) {
                 $quiz->questions()->create([
                     'type' => $question['type'],
                     'prompt' => $question['prompt'],
@@ -349,7 +349,7 @@ class QuizController extends Controller
                 );
                 if (count($options) < 2 || $matchingOption === null) {
                     throw ValidationException::withMessages([
-                        "questions.$index.options" => 'MCQ questions need at least two options and the correct answer must match one of them.',
+                        "questions.$index.options" => 'For MCQ, add at least two non-empty options and choose one as the correct answer.',
                     ]);
                 }
                 $questions[$index]['options'] = $options;
