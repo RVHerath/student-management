@@ -1,7 +1,7 @@
 
 @include('component.head')
 
-<div class="dashboard-wrapper">
+<div class="dashboard-wrapper module-dashboard-layout">
 
     <!-- Sidebar -->
     @include('components.sidebar')
@@ -67,6 +67,14 @@
 
             </div>
         @endif
+
+        <section class="campus-module-hero" style="background-image:url('{{ asset('assets/images/campus/faculty-campus.jpg') }}')">
+            <div>
+                <span class="campus-module-kicker">Academic excellence starts here</span>
+                <h2>Discover the faculties shaping tomorrow.</h2>
+                <p>Manage your university's academic communities from one connected workspace.</p>
+            </div>
+        </section>
 
         <!-- Faculty Statistics -->
         <section class="stats-container">

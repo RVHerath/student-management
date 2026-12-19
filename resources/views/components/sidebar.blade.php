@@ -1,20 +1,22 @@
 
 <aside class="sidebar">
 
-    <div class="sidebar-brand">
+    @php
+        $dashboardRoute = auth()->user()->hasAnyRole(['super-admin', 'admin'])
+            ? 'dashboard'
+            : (auth()->user()->hasAnyRole(['hod', 'lecturer']) ? 'staff.dashboard' : 'student.dashboard');
+    @endphp
+
+    <a class="sidebar-brand-link" href="{{ route($dashboardRoute) }}" aria-label="Go to dashboard">
+        <div class="sidebar-brand">
         <div class="brand-icon">S</div>
         <h2>Student<span>Hub</span></h2>
-    </div>
+        </div>
+    </a>
 
     <p class="sidebar-label">Workspace</p>
 
     <nav class="sidebar-nav">
-
-        @php
-            $dashboardRoute = auth()->user()->hasAnyRole(['super-admin', 'admin'])
-                ? 'dashboard'
-                : (auth()->user()->hasAnyRole(['hod', 'lecturer']) ? 'staff.dashboard' : 'student.dashboard');
-        @endphp
 
         {{-- Dashboard --}}
         @if(auth()->user()->hasPermission('dashboard.view'))

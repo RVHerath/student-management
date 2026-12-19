@@ -10,5 +10,7 @@
     @if(request()->routeIs('dashboard'))
         <link rel="stylesheet" href="{{ asset('assets/pages/admin/dashboard/css/dashboard.css') }}">
     @endif
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/premium-ui.css') }}">
 </head>
 <body>
+<div class="sidebar-scrim" data-sidebar-close></div>

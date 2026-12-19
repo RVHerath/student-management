@@ -5,7 +5,16 @@
 @section('page-description', 'Update the student record and linked login information.')
 
 @section('content')
-    <section class="student-section module-form-card">
+    <div class="profile-layout">
+        <aside class="profile-visual-card">
+            <img src="{{ asset('assets/images/campus/student-profile.jpg') }}" alt="Student studying in the university library">
+            <div class="profile-visual-copy">
+                <span class="campus-module-kicker">Student profile</span>
+                <h2>{{ $student->user->name ?? $student->name }}</h2>
+                <p>Keep your personal and academic details accurate and up to date.</p>
+            </div>
+        </aside>
+        <section class="profile-form-card module-form-card">
         <div class="section-header">
             <div><h2>{{ $student->user->name ?? $student->name }}</h2><p>Make the required changes and save the record.</p></div>
         </div>
@@ -64,5 +73,6 @@
                 <button type="submit" class="btn btn-primary">Save changes</button>
             </div>
         </form>
-    </section>
+        </section>
+    </div>
 @endsection

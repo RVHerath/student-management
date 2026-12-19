@@ -16,3 +16,10 @@
 ## Notes
 - Existing controllers, routes, models, migrations, permissions, and database logic were not intentionally changed.
 - The ZIP intentionally excludes `.env` and `.git` to avoid distributing credentials and repository internals. Copy your own `.env` from your local backup and run your normal Laravel setup commands.
+
+
+## Campus visual polish (December 2026)
+- Added local campus photography for faculty pages, student profile editing, and the student portal.
+- Added faculty and student-portal welcome banners plus a dedicated student profile layout.
+- Kept Laravel routes, controllers, validation, form actions, and database logic unchanged.
+- Photography is stored under `public/assets/images/campus/` and loads locally without an external image host.

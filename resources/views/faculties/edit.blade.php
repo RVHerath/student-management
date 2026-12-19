@@ -1,7 +1,7 @@
 
 @include('component.head')
 
-<div class="dashboard-wrapper">
+<div class="dashboard-wrapper module-dashboard-layout">
 
     <!-- Sidebar -->
     @include('components.sidebar')
@@ -36,6 +36,14 @@
             </div>
 
         </header>
+
+        <section class="campus-module-hero" style="background-image:url('{{ asset('assets/images/campus/faculty-campus.jpg') }}')">
+            <div>
+                <span class="campus-module-kicker">StudentHub · Faculty services</span>
+                <h2>Keep faculty information up to date.</h2>
+                <p>Maintain accurate faculty details and status across StudentHub.</p>
+            </div>
+        </section>
 
         @if($errors->any())
             <div class="alert alert-danger">

@@ -1001,6 +1001,47 @@ class AcademicModulesTest extends TestCase
         $this->assertSame(1, Enrollment::where('status', 'enrolled')->count());
     }
 
+    public function test_admin_dashboard_shows_live_overview_and_recent_students(): void
+    {
+        $this->grantPermissions($this->admin->roles()->firstOrFail(), [
+            'dashboard.view',
+            'students.view',
+            'students.create',
+        ]);
+        $this->createProgram('DASH', 'Dashboard');
+        $this->createStudent('STU9001', 'Recent Dashboard Student');
+
+        $this->actingAs($this->admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('class="sidebar-brand-link" href="'.route('dashboard').'"', false)
+            ->assertSeeText('Student Enrollment Trend')
+            ->assertSeeText('Recent Student Registrations')
+            ->assertSeeText('Recent Dashboard Student')
+            ->assertSeeText('STU9001')
+            ->assertSeeText('Departments')
+            ->assertSeeText('Degree Programs')
+            ->assertSeeText('Quick Actions')
+            ->assertSeeText('Student Account Overview');
+    }
+
+    public function test_legacy_academic_pages_use_the_shared_dashboard_layout(): void
+    {
+        $this->grantPermissions($this->admin->roles()->firstOrFail(), [
+            'faculties.view',
+            'departments.view',
+            'programs.view',
+        ]);
+
+        foreach (['faculties.index', 'departments.index', 'degree-programs.index'] as $routeName) {
+            $this->actingAs($this->admin)
+                ->get(route($routeName))
+                ->assertOk()
+                ->assertSee('module-dashboard-layout', false)
+                ->assertSee('assets/js/shared/navigation.js', false);
+        }
+    }
+
     private function createProgram(string $code = 'SCI', string $name = 'Science'): DegreeProgram
     {
         $faculty = Faculty::create([
