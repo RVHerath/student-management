@@ -307,6 +307,132 @@ body[data-theme="dark"] .module-dashboard-layout .student-table .status-pill.is-
     background: #263b45 !important;
     color: #c4d0d5 !important;
 }
+
+.admin-dashboard-layout .stats-container .stat-card {
+    border-left: 3px solid var(--stat-accent);
+    background: linear-gradient(120deg, #fff 30%, var(--stat-tint));
+}
+.admin-dashboard-layout .stats-container .stat-card:nth-child(1) {
+    --stat-accent: #0c9b8d;
+    --stat-tint: #e8f8f5;
+}
+.admin-dashboard-layout .stats-container .stat-card:nth-child(2) {
+    --stat-accent: #179b68;
+    --stat-tint: #eaf8ef;
+}
+.admin-dashboard-layout .stats-container .stat-card:nth-child(3) {
+    --stat-accent: #7664d8;
+    --stat-tint: #f0edff;
+}
+.admin-dashboard-layout .stats-container .stat-card:nth-child(4) {
+    --stat-accent: #e87536;
+    --stat-tint: #fff0e7;
+}
+.admin-dashboard-layout .stats-container .stat-card .stat-icon {
+    color: var(--stat-accent);
+    background: var(--stat-tint);
+}
+.admin-dashboard-layout .stats-container .stat-card h2 {
+    color: var(--stat-accent);
+}
+body[data-theme="dark"] .admin-dashboard-layout .stats-container .stat-card {
+    background: linear-gradient(120deg, #112723 30%, var(--stat-dark-tint));
+}
+body[data-theme="dark"] .admin-dashboard-layout .stats-container .stat-card:nth-child(1) {
+    --stat-accent: #5bd3c2;
+    --stat-dark-tint: #153b36;
+}
+body[data-theme="dark"] .admin-dashboard-layout .stats-container .stat-card:nth-child(2) {
+    --stat-accent: #69d6a0;
+    --stat-dark-tint: #173a2d;
+}
+body[data-theme="dark"] .admin-dashboard-layout .stats-container .stat-card:nth-child(3) {
+    --stat-accent: #b2a5ff;
+    --stat-dark-tint: #292541;
+}
+body[data-theme="dark"] .admin-dashboard-layout .stats-container .stat-card:nth-child(4) {
+    --stat-accent: #ffae79;
+    --stat-dark-tint: #412c25;
+}
+.admin-dashboard-layout .student-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.admin-dashboard-layout .pagination-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 !important;
+    padding: 8px 12px;
+    border: 1px solid #d8eee8;
+    border-radius: 999px;
+    background: #eff9f6;
+    color: #647a74;
+    font-size: 11px;
+}
+.admin-dashboard-layout .pagination-info::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #0c9b8d;
+    content: "";
+}
+.admin-dashboard-layout .pagination-info strong {
+    color: #08766d;
+    font-weight: 800;
+}
+.admin-dashboard-layout .student-pagination nav {
+    margin-left: auto;
+}
+.admin-dashboard-layout .student-pagination .pagination {
+    gap: 5px;
+}
+.admin-dashboard-layout .student-pagination .page-link {
+    min-width: 34px;
+    border: 1px solid #e1ece8;
+    border-radius: 9px;
+    background: #fff;
+    color: #526b65;
+    text-align: center;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.admin-dashboard-layout .student-pagination .page-link:hover {
+    border-color: #9bd5c9;
+    background: #eff9f6;
+    color: #08766d;
+}
+.admin-dashboard-layout .student-pagination .page-item.active .page-link {
+    border-color: #0c9b8d;
+    background: #0c9b8d;
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(12, 155, 141, .2);
+}
+body[data-theme="dark"] .admin-dashboard-layout .pagination-info {
+    border-color: #285047;
+    background: #15342e;
+    color: #b5cbc5;
+}
+body[data-theme="dark"] .admin-dashboard-layout .pagination-info strong {
+    color: #75dfd0;
+}
+body[data-theme="dark"] .admin-dashboard-layout .student-pagination .page-link {
+    border-color: #31564d;
+    background: #17332e;
+    color: #c4d8d1;
+}
+body[data-theme="dark"] .admin-dashboard-layout .student-pagination .page-link:hover {
+    border-color: #4a9f91;
+    background: #1d443b;
+    color: #9de8db;
+}
+body[data-theme="dark"] .admin-dashboard-layout .student-pagination .page-item.active .page-link {
+    border-color: #0c9b8d;
+    background: #0c9b8d;
+    color: #fff;
+}
 @media (max-width: 820px) {
     .module-dashboard-layout .stats-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
