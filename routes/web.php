@@ -177,10 +177,15 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
         Route::get('/fees', [FeeController::class, 'index'])->name('fees.index');
         Route::post('/fees/{feeInvoice}/checkout', [FeeController::class, 'checkout'])
             ->name('fees.checkout');
-        Route::get('/fees/payments/{payment}/return', [FeeController::class, 'returnFromGateway'])
-            ->name('fees.payments.return');
-        Route::get('/fees/payments/{payment}/cancel', [FeeController::class, 'cancelFromGateway'])
-            ->name('fees.payments.cancel');
+        Route::get('/fees/payments/{payment}', [FeeController::class, 'showPayment'])
+            ->name('fees.payments.show');
+        Route::get('/fees/payments/{payment}/receipt', [FeeController::class, 'downloadReceipt'])
+            ->name('fees.payments.receipt');
+        Route::post('/fees/payments/{payment}/receipt', [FeeController::class, 'uploadReceipt'])
+            ->name('fees.payments.receipt.store');
+        Route::post('/fees/payments/{payment}/review', [FeeController::class, 'reviewReceipt'])
+            ->middleware('permission:finance.manage')
+            ->name('fees.payments.review');
 
         Route::post('/fees', [FeeController::class, 'storeInvoice'])
             ->middleware('permission:finance.manage')
@@ -330,10 +335,6 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('admin.logout');
 });
-
-Route::post('/payments/payhere/notify', [FeeController::class, 'notifyPayHere'])
-    ->name('payments.payhere.notify')
-    ->middleware('throttle:60,1');
 
 Route::middleware('guest')->group(function () {
     Route::view('/student/register', 'auth.student-registration-info')

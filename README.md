@@ -8,7 +8,7 @@ StudentHub is a Laravel-based university management system with role-based porta
 - Composer 2.
 - MySQL 8.0+ (the dashboard's monthly registration query uses MySQL `DATE_FORMAT`).
 - A web server or Laravel's local development server.
-- A PayHere merchant account is required to accept real online payments; sandbox mode is the default.
+- Fee payments use bank transfers with uploaded receipts and finance-staff verification.
 
 ## Local setup
 
@@ -68,7 +68,7 @@ Use the SMTP host, port, credentials, and verified sender address provided by yo
 
 ## Fee payments
 
-Set `PAYHERE_MODE=sandbox` for testing, then provide `PAYHERE_MERCHANT_ID` and `PAYHERE_MERCHANT_SECRET` in the server's `.env`. For production, switch to `PAYHERE_MODE=live` and configure `PAYHERE_NOTIFY_URL` to the public HTTPS address of `/payments/payhere/notify`. PayHere must be able to reach that endpoint; the application verifies the callback signature and invoice amount before recording a payment. Never expose or commit merchant credentials.
+Set `BANK_TRANSFER_BANK_NAME`, `BANK_TRANSFER_ACCOUNT_NAME`, `BANK_TRANSFER_ACCOUNT_NUMBER`, `BANK_TRANSFER_BRANCH`, and optionally `BANK_TRANSFER_CURRENCY` in `.env` to show the university's bank account details. Students submit a PDF, JPG, or PNG receipt (up to 5 MB); the receipt is stored privately and the invoice remains unpaid until a user with `finance.manage` reviews and approves it. Rejections require a review note.
 
 Student contact details (email, phone, and address) must be present before starting checkout. Fee reports export as CSV (Excel-compatible); report pages can be printed and saved as PDF from the browser.
 
@@ -102,13 +102,13 @@ The PHPUnit environment uses an in-memory SQLite database. Ensure your PHP insta
 - Students can register through `/student/register` and choose their own password; accounts remain pending until an administrator approves them from “Student Account Approvals”. Approval sends a sign-in email, and administrators can resend it for active student accounts. Accounts created by administrators receive a time-limited password setup link when approved. Active students can also request a password reset link by email from the login page; configure SMTP as described above for delivery.
 - Administrators can create Lecturer and HOD accounts from “Staff Accounts”. Staff receive a time-limited password setup link by email and use `/login` to reach the staff portal. Administrators can resend setup links until setup is complete; staff can request later password resets themselves using “Forgot Password?” on the login page. HOD accounts can be assigned to a department; HOD reports and academic data are scoped to that department.
 - Examination results include percentage, letter grade, and grade points using the configurable scale in `config/academic.php`; student GPA is credit-weighted across published examination results.
-- Fee invoices and PayHere checkout use LKR by default. Payment state changes only after a signature-verified callback.
+- Fee invoices use LKR by default. Bank-transfer payments count toward the balance only after finance staff approve the uploaded receipt.
 - Reports include enrollment, attendance, published results, and (for finance-authorized users) fee balances. CSV exports are available; PDF output uses the browser's print-to-PDF function.
 - Lecturer academic views and reports are limited to assigned course offerings. HOD academic views and reports are scoped to the department assigned to the HOD account.
 - The global admin dashboard requires an active Super Admin or Admin role as well as its route permissions.
 - Student registration numbers have a database-level unique index. If an existing database has duplicate `reg_no` values, resolve them before running migrations.
 - Withdrawn and graduated student records are read-only; withdrawal retains the student and academic record while deactivating the linked user account.
-- Production readiness still requires real PayHere credentials and a publicly reachable HTTPS notification URL, plus deployment-specific security, backup, monitoring, and user-acceptance testing.
+- Production readiness still requires correct bank account details and deployment-specific security, backup, monitoring, and user-acceptance testing.
 - Existing legacy student columns (`name`, `email`, `Address`, and `Age`) have been retained to avoid breaking current data. A future migration should consolidate these fields after legacy data has been checked and migrated.
 
 ## Security
