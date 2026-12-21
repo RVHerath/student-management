@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Announcement extends Model
 {
@@ -13,9 +14,20 @@ class Announcement extends Model
         'target_user_id',
         'title',
         'body',
+        'attachment_path',
+        'attachment_name',
         'audience',
         'published_at',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Announcement $announcement) {
+            if ($announcement->attachment_path) {
+                Storage::disk('local')->delete($announcement->attachment_path);
+            }
+        });
+    }
 
     protected function casts(): array
     {

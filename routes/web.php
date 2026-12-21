@@ -194,6 +194,8 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
 
     Route::middleware('permission:notifications.view')->group(function () {
         Route::get('/notifications', [AnnouncementController::class, 'index'])->name('notifications.index');
+        Route::get('/notifications/{announcement}/attachment', [AnnouncementController::class, 'downloadAttachment'])
+            ->name('notifications.attachment');
         Route::post('/notifications/{announcement}/read', [AnnouncementController::class, 'markRead'])
             ->name('notifications.read');
         Route::post('/notifications', [AnnouncementController::class, 'store'])
