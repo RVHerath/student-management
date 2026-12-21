@@ -7,19 +7,28 @@ use App\Models\AnnouncementRead;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 class AnnouncementController extends Controller
 {
     public function index()
     {
         $user = auth()->user();
-        $announcements = $this->accessibleAnnouncements($user)
+        $notifications = $this->accessibleAnnouncements($user)
+            ->whereNull('attachment_path')
             ->with(['creator', 'reads' => fn ($query) => $query->where('user_id', $user->id)])
             ->latest('published_at')
-            ->paginate(15);
+            ->paginate(15, ['*'], 'notifications_page');
+
+        $lectureNotes = $this->accessibleAnnouncements($user)
+            ->whereNotNull('attachment_path')
+            ->with(['creator', 'reads' => fn ($query) => $query->where('user_id', $user->id)])
+            ->latest('published_at')
+            ->paginate(15, ['*'], 'lecture_notes_page');
 
         return view('announcements.index', [
-            'announcements' => $announcements,
+            'notifications' => $notifications,
+            'lectureNotes' => $lectureNotes,
             'canManage' => $user->hasPermission('notifications.manage'),
             'recipients' => $user->hasPermission('notifications.manage')
                 ? User::where('status', 'active')->orderBy('name')->get(['id', 'name', 'email'])
@@ -33,6 +42,7 @@ class AnnouncementController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:5000'],
             'audience' => ['required', Rule::in(['all', 'students', 'staff', 'individual'])],
+            'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
             'target_user_id' => [
                 'nullable',
                 'required_if:audience,individual',
@@ -41,10 +51,17 @@ class AnnouncementController extends Controller
             ],
         ]);
 
+        $attachment = $request->file('attachment');
+        $attachmentPath = $attachment
+            ? $attachment->store('notification-attachments', 'local')
+            : null;
+
         Announcement::create([
             ...$validated,
             'created_by' => auth()->id(),
             'target_user_id' => $validated['audience'] === 'individual' ? $validated['target_user_id'] : null,
+            'attachment_path' => $attachmentPath,
+            'attachment_name' => $attachment?->getClientOriginalName(),
             'published_at' => now(),
         ]);
 
@@ -62,6 +79,22 @@ class AnnouncementController extends Controller
         );
 
         return back()->with('success', 'Notification marked as read.');
+    }
+
+    public function downloadAttachment(Announcement $announcement)
+    {
+        $user = auth()->user();
+        abort_unless($this->accessibleAnnouncements($user)->whereKey($announcement->id)->exists(), 404);
+        abort_unless($announcement->attachment_path, 404);
+
+        if (! Storage::disk('local')->exists($announcement->attachment_path)) {
+            abort(404);
+        }
+
+        return Storage::disk('local')->download(
+            $announcement->attachment_path,
+            $announcement->attachment_name ?: 'notification.pdf'
+        );
     }
 
     private function accessibleAnnouncements(User $user)

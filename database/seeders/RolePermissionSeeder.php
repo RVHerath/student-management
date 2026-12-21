@@ -88,6 +88,7 @@ class RolePermissionSeeder extends Seeder
                 'results.enter',
                 'timetable.view',
                 'notifications.view',
+                'notifications.manage',
                 'reports.view',
                 'profile.view',
                 'profile.update',

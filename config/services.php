@@ -35,13 +35,12 @@ return [
         ],
     ],
 
-    'payhere' => [
-        'merchant_id' => env('PAYHERE_MERCHANT_ID'),
-        'merchant_secret' => env('PAYHERE_MERCHANT_SECRET'),
-        'currency' => env('PAYHERE_CURRENCY', 'LKR'),
-        'mode' => env('PAYHERE_MODE', 'sandbox'),
-        'notify_url' => env('PAYHERE_NOTIFY_URL'),
-        'country' => env('PAYHERE_COUNTRY', 'Sri Lanka'),
+    'bank_transfer' => [
+        'bank_name' => env('BANK_TRANSFER_BANK_NAME'),
+        'account_name' => env('BANK_TRANSFER_ACCOUNT_NAME'),
+        'account_number' => env('BANK_TRANSFER_ACCOUNT_NUMBER'),
+        'branch' => env('BANK_TRANSFER_BRANCH'),
+        'currency' => env('BANK_TRANSFER_CURRENCY', 'LKR'),
     ],
 
 ];

@@ -23,7 +23,9 @@ use App\Models\User;
 use App\Notifications\StudentAccountApproved;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AcademicModulesTest extends TestCase
@@ -963,72 +965,114 @@ class AcademicModulesTest extends TestCase
         $this->assertSame(1, TimetableEntry::count());
     }
 
-    public function test_payhere_callback_requires_a_valid_signature_before_marking_fees_paid(): void
+    public function test_student_submits_bank_receipt_and_finance_approves_payment(): void
     {
         config([
-            'services.payhere.merchant_id' => 'merchant-test',
-            'services.payhere.merchant_secret' => 'secret-test',
-            'services.payhere.currency' => 'LKR',
-            'services.payhere.mode' => 'sandbox',
+            'services.bank_transfer.bank_name' => 'Commercial Bank',
+            'services.bank_transfer.account_name' => 'StudentHub',
+            'services.bank_transfer.account_number' => '1234567890',
+            'services.bank_transfer.branch' => 'Colombo',
+            'services.bank_transfer.currency' => 'LKR',
         ]);
+        Storage::fake('local');
 
         $studentRole = $this->createRole('Fee Student', 'fee-student');
         $this->grantPermissions($studentRole, ['finance.view']);
         $studentUser = User::factory()->create(['status' => 'active']);
         $studentUser->roles()->attach($studentRole->id);
         $student = $this->createStudent('STU6001', 'Fee Student', $studentUser);
-        $student->forceFill([
-            'phone' => '0771234567',
-            'Address' => '1 Campus Road',
-            'email' => $studentUser->email,
-        ])->save();
-
-        $this->actingAs($this->admin)
-            ->post(route('fees.store'), [
-                'student_id' => $student->id,
-                'description' => 'Semester fee',
-                'term' => '2026/2027 S1',
-                'amount' => 2500,
-            ])
-            ->assertRedirect(route('fees.index'));
-        $invoice = FeeInvoice::firstOrFail();
+        $invoice = FeeInvoice::create([
+            'student_id' => $student->id,
+            'created_by' => $this->admin->id,
+            'description' => 'Semester fee',
+            'term' => '2026/2027 S1',
+            'amount' => 2500,
+            'currency' => 'LKR',
+        ]);
 
         $this->actingAs($studentUser)
             ->post(route('fees.checkout', $invoice))
             ->assertOk()
-            ->assertSee('https://sandbox.payhere.lk/pay/checkout')
-            ->assertSee('merchant-test');
+            ->assertViewIs('fees.bank-transfer')
+            ->assertSeeText('Commercial Bank')
+            ->assertSeeText('1234567890');
         $payment = FeePayment::firstOrFail();
 
-        $hashedSecret = strtoupper(md5('secret-test'));
-        $signature = strtoupper(md5(
-            'merchant-test'.$payment->order_id.'2500.00'.'LKR'.'2'.$hashedSecret
-        ));
-        $callback = [
-            'merchant_id' => 'merchant-test',
-            'order_id' => $payment->order_id,
-            'payment_id' => 'PH-TEST-1',
-            'payhere_amount' => '2500.00',
-            'payhere_currency' => 'LKR',
-            'status_code' => 2,
-            'md5sig' => $signature,
-            'method' => 'VISA',
-        ];
-
-        $this->post(route('payments.payhere.notify'), $callback)
-            ->assertOk()
-            ->assertSeeText('OK');
+        $this->actingAs($studentUser)
+            ->post(route('fees.payments.receipt.store', $payment), [
+                'receipt' => UploadedFile::fake()->create('transfer.pdf', 50, 'application/pdf'),
+                'bank_reference' => 'BANK-REF-100',
+            ])
+            ->assertRedirect(route('fees.payments.show', $payment));
+        $payment->refresh();
+        Storage::disk('local')->assertExists($payment->receipt_path);
         $this->assertDatabaseHas('fee_payments', [
             'id' => $payment->id,
-            'status' => 'paid',
-            'provider_payment_id' => 'PH-TEST-1',
+            'status' => 'pending',
+            'provider' => 'bank_transfer',
+            'bank_reference' => 'BANK-REF-100',
         ]);
 
-        $this->post(route('payments.payhere.notify'), array_merge($callback, [
-            'payment_id' => 'PH-TEST-2',
-            'md5sig' => str_repeat('0', 32),
-        ]))->assertBadRequest();
-        $this->assertDatabaseHas('fee_payments', ['id' => $payment->id, 'status' => 'paid']);
+        $this->actingAs($studentUser)
+            ->post(route('fees.payments.review', $payment), ['decision' => 'approve'])
+            ->assertForbidden();
+        $this->actingAs($this->admin)
+            ->get(route('fees.index'))
+            ->assertOk()
+            ->assertSeeText('Approve')
+            ->assertSee(route('fees.payments.receipt', $payment), false);
+        $this->get(route('fees.payments.receipt', $payment))->assertOk();
+        $this->post(route('fees.payments.review', $payment), ['decision' => 'approve'])
+            ->assertRedirect(route('fees.index'));
+
+        $this->assertDatabaseHas('fee_payments', [
+            'id' => $payment->id,
+            'provider' => 'bank_transfer',
+            'status' => 'paid',
+            'reviewed_by' => $this->admin->id,
+        ]);
+        $this->assertNotNull($payment->fresh()->paid_at);
+        $this->assertNotNull($payment->fresh()->reviewed_at);
+    }
+
+    public function test_finance_rejection_requires_a_note_and_does_not_mark_invoice_paid(): void
+    {
+        Storage::fake('local');
+        $studentRole = $this->createRole('Receipt Student', 'receipt-student');
+        $this->grantPermissions($studentRole, ['finance.view']);
+        $studentUser = User::factory()->create(['status' => 'active']);
+        $studentUser->roles()->attach($studentRole->id);
+        $student = $this->createStudent('STU6002', 'Receipt Student', $studentUser);
+        $invoice = FeeInvoice::create([
+            'student_id' => $student->id,
+            'created_by' => $this->admin->id,
+            'description' => 'Test semester fee',
+            'amount' => 2500,
+            'currency' => 'LKR',
+        ]);
+
+        $this->actingAs($studentUser)->post(route('fees.checkout', $invoice))->assertOk();
+        $payment = FeePayment::firstOrFail();
+        $this->post(route('fees.payments.receipt.store', $payment), [
+            'receipt' => UploadedFile::fake()->create('transfer.pdf', 50, 'application/pdf'),
+        ])->assertRedirect(route('fees.payments.show', $payment));
+
+        $this->actingAs($this->admin)
+            ->from(route('fees.index'))
+            ->post(route('fees.payments.review', $payment), ['decision' => 'reject'])
+            ->assertRedirect(route('fees.index'))
+            ->assertSessionHasErrors('review_note');
+        $this->post(route('fees.payments.review', $payment), [
+            'decision' => 'reject',
+            'review_note' => 'Receipt amount is not readable.',
+        ])->assertRedirect(route('fees.index'));
+
+        $this->assertDatabaseHas('fee_payments', [
+            'id' => $payment->id,
+            'status' => 'failed',
+            'review_note' => 'Receipt amount is not readable.',
+            'paid_at' => null,
+        ]);
     }
 
     public function test_students_only_see_announcements_addressed_to_them_and_can_mark_them_read(): void
