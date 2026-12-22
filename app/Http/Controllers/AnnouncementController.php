@@ -21,7 +21,10 @@ class AnnouncementController extends Controller
             ->paginate(15, ['*'], 'notifications_page');
 
         $lectureNotes = $this->accessibleAnnouncements($user)
-            ->whereNotNull('attachment_path')
+            ->where(function ($query) {
+                $query->whereNotNull('attachment_path')
+                    ->orWhereNotNull('drive_url');
+            })
             ->with(['creator', 'reads' => fn ($query) => $query->where('user_id', $user->id)])
             ->latest('published_at')
             ->paginate(15, ['*'], 'lecture_notes_page');
@@ -42,7 +45,8 @@ class AnnouncementController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:5000'],
             'audience' => ['required', Rule::in(['all', 'students', 'staff', 'individual'])],
-            'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+            'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,ppt,pptx', 'max:10240'],
+            'drive_url' => ['nullable', 'url', 'max:2048'],
             'target_user_id' => [
                 'nullable',
                 'required_if:audience,individual',
@@ -50,6 +54,12 @@ class AnnouncementController extends Controller
                 Rule::exists('users', 'id')->where('status', 'active'),
             ],
         ]);
+
+        if (! $request->hasFile('attachment') && ! $request->filled('drive_url')) {
+            return back()
+                ->withInput()
+                ->withErrors(['attachment' => 'Upload a lecture note file or provide a Google Drive link.']);
+        }
 
         $attachment = $request->file('attachment');
         $attachmentPath = $attachment
@@ -62,6 +72,7 @@ class AnnouncementController extends Controller
             'target_user_id' => $validated['audience'] === 'individual' ? $validated['target_user_id'] : null,
             'attachment_path' => $attachmentPath,
             'attachment_name' => $attachment?->getClientOriginalName(),
+            'drive_url' => $validated['drive_url'] ?? null,
             'published_at' => now(),
         ]);
 

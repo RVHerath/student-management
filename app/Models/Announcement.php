@@ -16,6 +16,7 @@ class Announcement extends Model
         'body',
         'attachment_path',
         'attachment_name',
+        'drive_url',
         'audience',
         'published_at',
     ];

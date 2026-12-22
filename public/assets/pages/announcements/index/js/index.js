@@ -6,6 +6,8 @@
         return;
     }
 
+    recipientField.classList.toggle('d-none', audience.value !== 'individual');
+
     audience.addEventListener('change', function () {
         recipientField.classList.toggle('d-none', this.value !== 'individual');
     });

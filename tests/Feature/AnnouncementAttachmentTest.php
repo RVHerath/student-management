@@ -101,6 +101,54 @@ class AnnouncementAttachmentTest extends TestCase
         Storage::disk('local')->assertExists($announcement->attachment_path);
     }
 
+    public function test_teacher_can_publish_a_google_drive_link(): void
+    {
+        $adminRole = Role::where('slug', 'admin')->firstOrFail();
+        $teacher = User::factory()->create([
+            'status' => 'active',
+            'must_change_password' => false,
+        ]);
+        $teacher->roles()->attach($adminRole);
+
+        $this->actingAs($teacher)->post(route('notifications.store'), [
+            'title' => 'Lecture 6 Slides',
+            'body' => 'Open the shared slides in Google Drive.',
+            'audience' => 'students',
+            'drive_url' => 'https://drive.google.com/file/d/example/view',
+        ])->assertRedirect(route('notifications.index'));
+
+        $announcement = \App\Models\Announcement::firstOrFail();
+        $this->assertSame('https://drive.google.com/file/d/example/view', $announcement->drive_url);
+        $this->assertNull($announcement->attachment_path);
+    }
+
+    public function test_teacher_can_upload_a_word_document(): void
+    {
+        Storage::fake('local');
+
+        $adminRole = Role::where('slug', 'admin')->firstOrFail();
+        $teacher = User::factory()->create([
+            'status' => 'active',
+            'must_change_password' => false,
+        ]);
+        $teacher->roles()->attach($adminRole);
+
+        $this->actingAs($teacher)->post(route('notifications.store'), [
+            'title' => 'Week 6 Handout',
+            'body' => 'Download and read the handout.',
+            'audience' => 'students',
+            'attachment' => UploadedFile::fake()->create(
+                'week-6-handout.docx',
+                100,
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+            ),
+        ])->assertRedirect(route('notifications.index'));
+
+        $announcement = \App\Models\Announcement::firstOrFail();
+        $this->assertSame('week-6-handout.docx', $announcement->attachment_name);
+        Storage::disk('local')->assertExists($announcement->attachment_path);
+    }
+
     public function test_attachment_is_rejected_when_the_file_type_is_not_supported(): void
     {
         Storage::fake('local');
