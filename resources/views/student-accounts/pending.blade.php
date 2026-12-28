@@ -7,29 +7,38 @@
 @section('content')
     <section class="student-section module-panel">
         <div class="section-header">
-            <div><h2>Student login accounts</h2><p>Review the student's ID and degree program before approving the account. Approval sends a secure password setup link.</p></div>
+            <div><h2>Student login accounts</h2><p>Assign a Student ID to pending self-registrations, then approve the account to send a secure password setup link.</p></div>
         </div>
+        @if($errors->has('reg_no'))
+            <div class="alert alert-danger mx-3" role="alert">{{ $errors->first('reg_no') }}</div>
+        @endif
         <div class="table-responsive">
             <table class="table student-table align-middle mb-0">
                 <thead><tr><th>Student ID</th><th>Student</th><th>Degree program</th><th>Email</th><th>Account</th><th class="text-end">Action</th></tr></thead>
                 <tbody>
                     @forelse($students as $student)
                         <tr>
-                            <td><strong>{{ $student->reg_no }}</strong></td>
+                            <td><strong>{{ $student->reg_no ?: 'Pending assignment' }}</strong></td>
                             <td>{{ $student->user->name }}</td>
                             <td>{{ $student->degreeProgram?->name ?? 'Not assigned' }}</td>
                             <td>{{ $student->user->email }}</td>
                             <td><span class="status-pill {{ $student->user->status === 'pending' ? 'is-inactive' : 'is-active' }}">{{ ucfirst($student->user->status) }}</span></td>
                             <td class="text-end">
                                 @if($student->user->status === 'pending')
-                                    <form action="{{ route('student-accounts.activate', $student) }}" method="POST" class="d-inline" data-confirm-message="Approve this student account and email the student?">
+                                    <form action="{{ route('student-accounts.activate', $student) }}" method="POST" class="d-inline" data-confirm-message="Assign the Student ID and approve this account?">
                                         @csrf
+                                        @if(blank($student->reg_no))
+                                            <label class="visually-hidden" for="student-id-{{ $student->id }}">Student ID</label>
+                                            <input class="form-control form-control-sm d-inline-block" style="max-width: 180px" id="student-id-{{ $student->id }}" name="reg_no" maxlength="255" placeholder="Assign Student ID" required>
+                                        @else
+                                            <input type="hidden" name="reg_no" value="{{ $student->reg_no }}">
+                                        @endif
                                         <button type="submit" class="btn btn-sm btn-primary">Approve account</button>
                                     </form>
                                 @else
                                     <form action="{{ route('student-accounts.approval-email', $student) }}" method="POST" class="mt-2">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-primary">Reset Password</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Resend approval email</button>
                                     </form>
                                 @endif
                             </td>

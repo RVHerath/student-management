@@ -5,6 +5,7 @@
 @section('page-description', 'Your academic work, assigned courses, and student enrollment overview.')
 
 @section('content')
+
     <section class="stats-container module-stats">
         <article class="stat-card"><div class="stat-icon blue"><x-ui-icon name="calendar" /></div><div><p>{{ auth()->user()->hasAnyRole(['hod']) ? 'Course offerings' : 'Assigned courses' }}</p><h2>{{ $offeringCount }}</h2><small>Visible academic offerings</small></div></article>
         <article class="stat-card"><div class="stat-icon green"><x-ui-icon name="users" /></div><div><p>Student enrollments</p><h2>{{ $enrollmentCount }}</h2><small>Across your academic scope</small></div></article>

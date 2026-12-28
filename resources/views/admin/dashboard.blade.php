@@ -8,62 +8,43 @@
     <!-- Main Content -->
     <main class="main-content">
 
-        <!-- Topbar -->
-        <header class="topbar">
+        <header class="dashboard-hero admin-hero">
             <button type="button" class="mobile-nav-toggle" aria-label="Open navigation" aria-expanded="false">
                 <span></span><span></span><span></span>
             </button>
-
-            <div>
-                <h1>Dashboard</h1>
-                <p>Welcome back, {{ auth()->user()->name }}!</p>
-            </div>
-
-            <form action="{{ route('dashboard') }}" method="GET" class="dashboard-search" id="dashboardPageSearch" role="search">
-                <x-ui-icon name="search" />
-                <input type="search" id="dashboardPageSearchInput"
-                       placeholder="Search pages (e.g. Student Account Approvals)"
-                       aria-label="Search pages"
-                       aria-controls="dashboardPageSearchResults"
-                       aria-expanded="false"
-                       autocomplete="off">
-                <button type="submit" class="dashboard-page-search-button">Search</button>
-                <div id="dashboardPageSearchResults" class="dashboard-page-search-results" hidden></div>
-            </form>
-
-            <div class="topbar-actions">
-                <button type="button"
-                        id="themeToggle"
-                        class="theme-toggle"
-                        aria-label="Toggle theme">
-                    <span id="themeIcon">☀</span>
-                    <span id="themeText">Light Mode</span>
-                </button>
-
+            <div class="dashboard-hero-copy">
+                <span class="hero-kicker">STUDENTHUB · ACADEMIC SERVICES</span>
+                <h1>Welcome back, {{ auth()->user()->name }}!</h1>
+                <p>Keep your campus moving. Review student activity and manage the academic year from one place.</p>
+                <div class="dashboard-hero-meta">
+                    <span>{{ now()->format('D, j M Y') }}</span>
+                    <span class="campus-online"><span aria-hidden="true"></span> Campus portal online</span>
+                </div>
                 @if(auth()->user()->hasPermission('students.create'))
-                    <a href="{{ route('student.register') }}"
-                       class="btn btn-primary">
-                        + Add Student
-                    </a>
+                    <a href="{{ route('student.register') }}" class="hero-link">Register a student <span aria-hidden="true">→</span></a>
                 @endif
             </div>
-
+            <div class="hero-tools">
+                <form action="{{ route('dashboard') }}" method="GET" class="dashboard-search" id="dashboardPageSearch" role="search">
+                    <x-ui-icon name="search" />
+                    <input type="search" id="dashboardPageSearchInput"
+                           placeholder="Search pages (e.g. Student Account Approvals)"
+                           aria-label="Search pages"
+                           aria-controls="dashboardPageSearchResults"
+                           aria-expanded="false"
+                           autocomplete="off">
+                    <button type="submit" class="dashboard-page-search-button">Search</button>
+                    <div id="dashboardPageSearchResults" class="dashboard-page-search-results" hidden></div>
+                </form>
+                <button type="button" id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+                    <span id="themeIcon">☀</span><span id="themeText">Light Mode</span>
+                </button>
+                @include('components.dashboard-header-actions')
+            </div>
+            <div class="hero-decoration" aria-hidden="true"><span class="hero-orbit"></span><span class="hero-orbit hero-orbit-two"></span><span class="hero-mark">SH</span></div>
         </header>
 
-        <!-- Visual welcome banner -->
-        <section class="dashboard-hero" aria-label="StudentHub welcome">
-            <div class="dashboard-hero-copy">
-                <span class="hero-kicker">YOUR UNIVERSITY, CONNECTED</span>
-                <h2>Everything your campus needs,<br>in one place.</h2>
-                <p>Stay on top of student records, academic activity and university services.</p>
-                <a href="#students" class="hero-link">Explore student records <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="hero-decoration" aria-hidden="true">
-                <span class="hero-orbit hero-orbit-one"></span>
-                <span class="hero-orbit hero-orbit-two"></span>
-                <span class="hero-mark">SH</span>
-            </div>
-        </section>
+
 
         <!-- Success Message -->
         @if(session('success'))
@@ -99,8 +80,14 @@
 
         @endif
 
-        <!-- University overview -->
-        <section class="stats-container">
+        <div class="dashboard-section-intro">
+            <div>
+                <h2>Campus overview</h2>
+                <p>Key student and academic program totals at a glance.</p>
+            </div>
+        </div>
+        <section class="stats-container dashboard-kpis" aria-label="Student overview">
+
             <div class="stat-card">
                 <div class="stat-icon blue"><x-ui-icon name="users" /></div>
                 <div>
@@ -108,6 +95,9 @@
                     <h2>{{ number_format($totalStudents) }}</h2>
                     <small>All registered students</small>
                 </div>
+                <a href="{{ route('dashboard', ['status' => 'all']) }}#students"
+                   class="stat-card-link"
+                   aria-label="View all student records"></a>
             </div>
 
             <div class="stat-card">
@@ -117,6 +107,21 @@
                     <h2>{{ number_format($activeStudents) }}</h2>
                     <small>Currently enrolled</small>
                 </div>
+                <a href="{{ route('dashboard', ['status' => 'active']) }}#students"
+                   class="stat-card-link"
+                   aria-label="View active students"></a>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple"><x-ui-icon name="clock" /></div>
+                <div>
+                    <p>Pending Accounts</p>
+                    <h2>{{ $pendingStudentAccounts }}</h2>
+                    <small>Awaiting approval</small>
+                </div>
+                @if(auth()->user()->hasPermission('students.update'))
+                    <a href="{{ route('student-accounts.pending') }}" class="stat-card-link" aria-label="Review pending student accounts"></a>
+                @endif
             </div>
 
             <div class="stat-card">
@@ -136,18 +141,50 @@
                     <small>Available programs</small>
                 </div>
             </div>
+            <div class="stat-card">
+                <div class="stat-icon orange"><x-ui-icon name="user" /></div>
+                <div>
+                    <p>Withdrawn Students</p>
+                    <h2>{{ number_format($withdrawnStudents) }}</h2>
+                    <small>Former student profiles</small>
+                </div>
+                <a href="{{ route('dashboard', ['status' => 'withdrawn']) }}#students"
+                   class="stat-card-link"
+                   aria-label="View withdrawn students"></a>
+            </div>
         </section>
 
-        <!-- Registration analytics and recent students -->
-        <section class="analytics-section">
+
+
+        <section class="analytics-section" aria-labelledby="analytics-title">
+            <div class="section-header">
+                <div>
+                    <h2 id="analytics-title">Student insights</h2>
+                    <p>Student registrations and academic activity.</p>
+                </div>
+                <form action="{{ route('dashboard') }}" method="GET" class="chart-range-filter">
+                    <input type="hidden" name="search" value="{{ $search }}">
+                    <input type="hidden" name="status" value="{{ $status }}">
+                    <input type="hidden" name="sort" value="{{ $sort }}">
+                    <input type="hidden" name="direction" value="{{ $direction }}">
+                    <label for="chartRange">Registration range</label>
+                    <select id="chartRange" name="chart_range" class="form-select">
+                        @foreach([3, 6, 12] as $range)
+                            <option value="{{ $range }}" @selected($chartRange === $range)>Last {{ $range }} months</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="btn btn-outline-primary">Apply</button>
+                </form>
+            </div>
+
             <div class="dashboard-panels-grid">
                 <div class="analytics-card monthly-chart-card">
                     <div class="dashboard-panel-heading">
                         <div>
                             <h3><x-ui-icon name="chart" /> Student Enrollment Trend</h3>
-                            <p>New student registrations over the last six months.</p>
+                            <p>New student registrations over the last {{ $chartRange }} months.</p>
                         </div>
-                        <span class="dashboard-period">Last 6 months</span>
+                        <span class="dashboard-period">Last {{ $chartRange }} months</span>
                     </div>
                     <div class="chart-container">
                         <canvas id="monthlyRegistrationChart"></canvas>
@@ -219,56 +256,120 @@
             </div>
         </section>
 
-        <!-- Quick actions and account overview -->
-        <section class="dashboard-tools-grid" aria-label="Dashboard tools">
-            <div class="analytics-card quick-actions-card">
-                <div class="dashboard-panel-heading">
+
+
+        <section class="dashboard-recent-activity" aria-labelledby="recent-activity-title">
+            <div class="section-header">
+                <div>
+                    <h2 id="recent-activity-title">Recent activity</h2>
+                    <p>Latest student registrations, approvals, and record changes.</p>
+                </div>
+            </div>
+            <ol class="activity-timeline">
+                @forelse($recentActivities as $activity)
+                    <li class="activity-timeline-item">
+                        <span class="activity-timeline-marker" aria-hidden="true"></span>
+                        <div>
+                            <strong>
+                                @switch($activity->event_type)
+                                    @case('registered')
+                                        New student registered
+                                        @break
+                                    @case('account_approved')
+                                        Student account approved
+                                        @break
+                                    @case('updated')
+                                        Student record updated
+                                        @break
+                                    @case('withdrawn')
+                                        Student withdrawn
+                                        @break
+                                    @default
+                                        Student activity
+                                @endswitch
+                            </strong>
+                            <p>{{ $activity->student?->user?->name ?? $activity->student?->name ?? 'Student profile' }}</p>
+                            <small>
+                                By {{ $activity->actor?->name ?? 'System' }}
+                                · {{ $activity->created_at->diffForHumans() }}
+                            </small>
+                        </div>
+                    </li>
+                @empty
+                    <li class="activity-timeline-empty">No student activity has been recorded yet.</li>
+                @endforelse
+            </ol>
+        </section>
+
+        @if(
+            auth()->user()->hasPermission('students.create')
+            || auth()->user()->hasPermission('students.update')
+            || auth()->user()->hasPermission('courses.view')
+            || auth()->user()->hasPermission('resources.view')
+            || auth()->user()->hasPermission('quizzes.view')
+            || auth()->user()->hasPermission('reports.view')
+            || auth()->user()->hasAnyRole(['super-admin'])
+        )
+            <section class="dashboard-shortcuts" aria-labelledby="campus-tools-title">
+                <div class="section-header">
                     <div>
-                        <h3><x-ui-icon name="bolt" /> Quick Actions</h3>
-                        <p>Shortcuts to common university tasks.</p>
+                        <h2 id="campus-tools-title">Campus tools</h2>
+                        <p>Jump back into the academic work you manage most.</p>
                     </div>
                 </div>
-                <div class="quick-actions-list">
+                <div class="dashboard-shortcut-grid">
                     @if(auth()->user()->hasPermission('students.create'))
-                        <a class="quick-action action-teal" href="{{ route('student.register') }}">
-                            <x-ui-icon name="user-plus" /><strong>Add Student</strong><small>Create a new student record</small>
+                        <a href="{{ route('student.register') }}" class="dashboard-shortcut">
+                            <span class="shortcut-icon"><x-ui-icon name="user-plus" /></span>
+                            <span><strong>Register student</strong><small>Add a student profile</small></span>
+                            <span class="shortcut-arrow" aria-hidden="true">→</span>
+                        </a>
+                    @endif
+                    @if(auth()->user()->hasPermission('students.update'))
+                        <a href="{{ route('student-accounts.pending') }}" class="dashboard-shortcut">
+                            <span class="shortcut-icon"><x-ui-icon name="check" /></span>
+                            <span><strong>Account approvals</strong><small>{{ $pendingStudentAccounts }} waiting</small></span>
+                            <span class="shortcut-arrow" aria-hidden="true">→</span>
                         </a>
                     @endif
                     @if(auth()->user()->hasPermission('courses.view'))
-                        <a class="quick-action action-blue" href="{{ route('courses.index') }}">
-                            <x-ui-icon name="book" /><strong>Manage Courses</strong><small>View and manage courses</small>
+                        <a href="{{ route('courses.index') }}" class="dashboard-shortcut">
+                            <span class="shortcut-icon"><x-ui-icon name="book" /></span>
+                            <span><strong>Course catalogue</strong><small>Browse academic courses</small></span>
+                            <span class="shortcut-arrow" aria-hidden="true">→</span>
                         </a>
                     @endif
-                    @if(auth()->user()->hasPermission('timetable.view'))
-                        <a class="quick-action action-purple" href="{{ route('timetable.index') }}">
-                            <x-ui-icon name="calendar" /><strong>View Timetable</strong><small>Check the class timetable</small>
+                    @if(auth()->user()->hasPermission('resources.view'))
+                        <a href="{{ route('learning-resources.index') }}" class="dashboard-shortcut">
+                            <span class="shortcut-icon"><x-ui-icon name="document" /></span>
+                            <span><strong>Learning resources</strong><small>Files and study links</small></span>
+                            <span class="shortcut-arrow" aria-hidden="true">→</span>
+                        </a>
+                    @endif
+                    @if(auth()->user()->hasPermission('quizzes.view'))
+                        <a href="{{ route('quizzes.index') }}" class="dashboard-shortcut">
+                            <span class="shortcut-icon"><x-ui-icon name="clipboard" /></span>
+                            <span><strong>Quiz center</strong><small>Questions and attempts</small></span>
+                            <span class="shortcut-arrow" aria-hidden="true">→</span>
                         </a>
                     @endif
                     @if(auth()->user()->hasPermission('reports.view'))
-                        <a class="quick-action action-green" href="{{ route('reports.index') }}">
-                            <x-ui-icon name="chart" /><strong>View Reports</strong><small>Explore academic reports</small>
+                        <a href="{{ route('reports.index') }}" class="dashboard-shortcut">
+                            <span class="shortcut-icon"><x-ui-icon name="chart" /></span>
+                            <span><strong>Reports</strong><small>Academic insights</small></span>
+                            <span class="shortcut-arrow" aria-hidden="true">→</span>
+                        </a>
+                    @endif
+                    @if(auth()->user()->hasAnyRole(['super-admin']))
+                        <a href="{{ route('roles.index') }}" class="dashboard-shortcut">
+                            <span class="shortcut-icon"><x-ui-icon name="sitemap" /></span>
+                            <span><strong>Roles &amp; permissions</strong><small>Control platform access</small></span>
+                            <span class="shortcut-arrow" aria-hidden="true">→</span>
                         </a>
                     @endif
                 </div>
-            </div>
-
-            <div class="analytics-card account-overview-card">
-                <div class="dashboard-panel-heading">
-                    <div>
-                        <h3><x-ui-icon name="clock" /> Student Account Overview</h3>
-                        <p>Account access across linked student profiles.</p>
-                    </div>
-                    @if(auth()->user()->hasPermission('students.update'))
-                        <a class="dashboard-view-all" href="{{ route('student-accounts.pending') }}">Review <span aria-hidden="true">→</span></a>
-                    @endif
-                </div>
-                <div class="account-overview-list">
-                    <div><span class="account-status-dot is-active"></span><span>Active accounts</span><strong>{{ number_format($activeStudentAccounts) }}</strong></div>
-                    <div><span class="account-status-dot is-pending"></span><span>Pending approval</span><strong>{{ number_format($pendingStudentAccounts) }}</strong></div>
-                    <div><span class="account-status-dot is-inactive"></span><span>Inactive accounts</span><strong>{{ number_format($inactiveStudentAccounts) }}</strong></div>
-                </div>
-            </div>
-        </section>
+            </section>
+        @endif
 
         <!-- Student Management -->
         @if(auth()->user()->hasPermission('students.view'))
@@ -278,8 +379,8 @@
                 <div class="section-header">
 
                     <div>
-                        <h2>Student Management</h2>
-                        <p>View and manage active students.</p>
+                        <h2>Student directory</h2>
+                        <p>Search, filter, sort, and manage student records.</p>
                     </div>
 
                 </div>
@@ -293,23 +394,47 @@
                            name="search"
                            class="form-control"
                            value="{{ $search }}"
-                           placeholder="Search by ID, name, email or phone...">
+                           placeholder="Search by ID, name, email or phone..."
+                           aria-label="Search students">
 
-                    <button type="submit" class="btn btn-primary">
-                        Search
-                    </button>
+                    <select name="status" class="form-select" aria-label="Filter by student status">
+                        @foreach(['active' => 'Active', 'withdrawn' => 'Withdrawn', 'graduated' => 'Graduated', 'all' => 'All statuses'] as $value => $label)
+                            <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
 
-                    @if($search)
-                        <a href="{{ route('dashboard') }}"
-                           class="btn btn-outline-secondary">
-                            Clear
-                        </a>
+                    <select name="sort" class="form-select" aria-label="Sort students by">
+                        @foreach(['created_at' => 'Registration date', 'name' => 'Name', 'reg_no' => 'Registration number', 'status' => 'Status'] as $value => $label)
+                            <option value="{{ $value }}" @selected($sort === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+
+                    <select name="direction" class="form-select" aria-label="Sort direction">
+                        <option value="desc" @selected($direction === 'desc')>Descending</option>
+                        <option value="asc" @selected($direction === 'asc')>Ascending</option>
+                    </select>
+
+                    <input type="hidden" name="chart_range" value="{{ $chartRange }}">
+
+                    <button type="submit" class="btn btn-primary">Apply filters</button>
+
+                    @if($search !== '' || $status !== 'active' || $sort !== 'created_at' || $direction !== 'desc')
+                        <a href="{{ route('dashboard') }}#students" class="btn btn-outline-secondary">Reset</a>
+                    @endif
+
+                    @if(auth()->user()->hasPermission('reports.export'))
+                        <button type="submit"
+                                formaction="{{ route('dashboard.students.export') }}"
+                                formmethod="GET"
+                                class="btn btn-outline-primary">
+                            Export CSV
+                        </button>
                     @endif
 
                 </form>
 
                 <!-- Student Table -->
-                <div class="table-responsive">
+                <div class="table-responsive dashboard-activity">
 
                     <table class="table student-table">
 
@@ -319,6 +444,7 @@
                                 <th>Student Name</th>
                                 <th>Email Address</th>
                                 <th>Phone Number</th>
+                                <th>Status</th>
                                 <th>Details</th>
                                 <th>Actions</th>
                             </tr>
@@ -362,6 +488,12 @@
                                     <!-- Phone -->
                                     <td>
                                         {{ $student->phone ?? 'N/A' }}
+                                    </td>
+
+                                    <td>
+                                        <span class="student-status-badge">
+                                            {{ ucfirst($student->status) }}
+                                        </span>
                                     </td>
 
                                     <!-- Details -->
@@ -423,8 +555,8 @@
                             @empty
 
                                 <tr>
-                                    <td colspan="6" class="empty-message">
-                                        No active students found.
+                                    <td colspan="7" class="empty-message">
+                                        No students match these filters.
                                     </td>
                                 </tr>
 
@@ -447,7 +579,7 @@
                         <strong>{{ $students->lastItem() ?? 0 }}</strong>
                         of
                         <strong>{{ $students->total() }}</strong>
-                        active students.
+                        matching students.
 
                     </div>
 
@@ -599,7 +731,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <!-- StudentHub Analytics JavaScript -->
-<script src="{{ asset('assets/pages/admin/dashboard/js/analytics.js') }}"></script>
+<script src="{{ asset('assets/pages/admin/dashboard/js/analytics.js') }}?v=3"></script>
 
 <script src="{{ asset('assets/js/shared/page-search.js') }}"></script>
 </body>

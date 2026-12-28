@@ -29,13 +29,27 @@ StudentHub is a Laravel-based university management system with role-based porta
 
 3. Create the MySQL database configured in `DB_DATABASE` (the default is `studenthub`), then update `.env` with your database name, username, and password. Do not commit `.env`.
 
-4. For a brand-new database only, set `STUDENTHUB_ADMIN_PASSWORD` in `.env` to a strong password of at least 12 characters. The initial admin email and name default to `admin@studenthub.com` and `Administrator`; they can be changed with `STUDENTHUB_ADMIN_EMAIL` and `STUDENTHUB_ADMIN_NAME`. If the admin email already exists, the seeder preserves that user's name, password, and status.
+4. For a brand-new database only, set `STUDENTHUB_ADMIN_PASSWORD` in `.env` to a unique password of at least 12 characters. The initial Super Admin email and name default to `superadmin@studenthub.com` and `Super Administrator`; they can be changed with `STUDENTHUB_ADMIN_EMAIL` and `STUDENTHUB_ADMIN_NAME`. If the email already exists, the seeder preserves that user's name, password, and status.
 
-5. Run migrations and seed the roles, permissions, and initial Super Admin role assignment:
+5. Run migrations and seed the roles, permissions, and initial Super Admin account:
 
    ```bash
    php artisan migrate --seed
    ```
+
+`STUDENTHUB_ADMIN_PASSWORD` only creates the initial Super Admin; changing it does not change an existing user's database password. To intentionally sync a new password for an existing Super Admin, set `STUDENTHUB_ADMIN_EMAIL` to that account's existing email and a unique password of at least 12 characters, then run `php artisan config:clear` and `php artisan db:seed --class=SyncSuperAdminPasswordSeeder`.
+
+`STUDENTHUB_ADMIN_ACCOUNT_PASSWORD` only creates the separate Admin account; changing it does not change an existing user's database password. To intentionally sync a new password for that existing Admin, set `STUDENTHUB_ADMIN_ACCOUNT_EMAIL` to the account's existing email and a unique password of at least 12 characters, then run `php artisan config:clear` and `php artisan db:seed --class=SyncAdminAccountPasswordSeeder`.
+
+Demo accounts are not created by the normal seeding command. To create them for local testing, explicitly configure unique passwords for all demo account variables in `.env`, then run `php artisan db:seed --class=DemoUserSeeder`.
+
+To create a separate Admin-role account, set `STUDENTHUB_ADMIN_ACCOUNT_NAME`, `STUDENTHUB_ADMIN_ACCOUNT_EMAIL`, and a unique `STUDENTHUB_ADMIN_ACCOUNT_PASSWORD` of at least 12 characters in `.env`, then run:
+
+```bash
+php artisan db:seed --class=InitialAdminAccountSeeder
+```
+
+This seeder only creates a new account; it will not change an existing account's password or role.
 
 6. Start the local server:
 
@@ -72,6 +86,8 @@ Set `BANK_TRANSFER_BANK_NAME`, `BANK_TRANSFER_ACCOUNT_NAME`, `BANK_TRANSFER_ACCO
 
 Student contact details (email, phone, and address) must be present before starting checkout. Fee reports export as CSV (Excel-compatible); report pages can be printed and saved as PDF from the browser.
 
+Learning Resources lets assigned lecturers publish PDF, Word, Excel, and image uploads or HTTPS links to course offerings. Files are stored on Laravel's private local disk and downloaded only by enrolled students or authorized staff. File uploads are limited to 20 MB.
+
 ## Frontend assets
 
 - Shared stylesheets and scripts are stored under `public/assets/css/shared` and `public/assets/js/shared`.
@@ -97,6 +113,8 @@ The PHPUnit environment uses an in-memory SQLite database. Ensure your PHP insta
 
 - One user account can be linked to a student profile and can hold multiple roles.
 - Super Admin, Admin, HOD, Lecturer, and Student roles have permission-aware portal navigation.
+- Only Super Admin can manage role permissions; Admin retains its other assigned permissions without role/permission administration access.
+- Lecturers can create multiple-choice, true/false, and essay quizzes for assigned offerings; published quizzes are scoped to enrolled students.
 - Course catalogues, degree-program links, term-based course offerings, lecturer assignments, student enrollment, attendance, quizzes, examinations/results, and timetables are implemented.
 - Student accounts see only their own enrollments, attendance, quiz attempts/results, examination results, fees, and targeted notifications. Quiz and exam notices are sent to enrolled students.
 - Students can register through `/student/register` and choose their own password; accounts remain pending until an administrator approves them from “Student Account Approvals”. Approval sends a sign-in email, and administrators can resend it for active student accounts. Accounts created by administrators receive a time-limited password setup link when approved. Active students can also request a password reset link by email from the login page; configure SMTP as described above for delivery.

@@ -148,6 +148,16 @@ body:not([data-theme="dark"]) {
 .hero-orbit { position: absolute; inset: 8px; border: 1px solid rgba(220,255,246,.24); border-radius: 50%; }
 .hero-orbit-two { inset: 35px; border-color: rgba(220,255,246,.18); }
 .hero-mark { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(231,255,248,.88); font-size: 82px; font-weight: 900; letter-spacing: -8px; }
+.dashboard-hero h1 { position: relative; z-index: 2; margin: 0 0 10px; color: #fff; font-size: clamp(23px, 2.6vw, 34px); font-weight: 800; line-height: 1.14; letter-spacing: -1px; }
+.hero-tools { position: absolute; z-index: 3; top: 22px; right: 22px; }
+.dashboard-hero .theme-toggle { border-color: rgba(255,255,255,.3); background: rgba(10,53,49,.42); color: white; backdrop-filter: blur(10px); }
+.student-hero { background-image: linear-gradient(100deg, rgba(8,54,49,.94) 0%, rgba(9,91,80,.82) 52%, rgba(10,116,102,.32) 100%), url("/assets/images/campus/student-life.jpg"); background-position: center 48%; }
+.staff-hero { background-image: linear-gradient(100deg, rgba(8,54,49,.94) 0%, rgba(9,91,80,.84) 52%, rgba(10,116,102,.34) 100%), url("/assets/images/campus/faculty-campus.jpg"); background-position: center 38%; }
+.stat-card { overflow: hidden; }
+.stat-card::after { position: absolute; top: -24px; right: -23px; width: 82px; height: 82px; border-radius: 50%; background: rgba(13,148,136,.045); content: ""; pointer-events: none; }
+.stat-card > div { position: relative; z-index: 1; }
+.student-section, .analytics-card, .module-panel { box-shadow: 0 10px 28px rgba(22,65,58,.045); }
+.dashboard-footer { font-size: 11px; }
 .sidebar-scrim { display: none; }
 .mobile-nav-toggle { display: none; }
 body[data-theme="dark"] .dashboard-wrapper { background: var(--sh-page-background); }
@@ -623,6 +633,7 @@ body[data-theme="dark"] .admin-dashboard-layout .student-pagination .page-item.a
     }
     .mobile-nav-toggle span { height: 2px; width: 100%; border-radius: 4px; background: #187b70; }
     .dashboard-hero { min-height: 210px; padding: 27px; }
+    .hero-tools { top: 14px; right: 14px; }
 }
 @media (max-width: 560px) {
     .stats-container { grid-template-columns: 1fr; gap: 11px; }
@@ -631,6 +642,7 @@ body[data-theme="dark"] .admin-dashboard-layout .student-pagination .page-item.a
     .topbar > div:first-of-type { flex: 1; min-width: 0; }
     .topbar-actions { width: 100%; justify-content: flex-start; padding-left: 52px; }
     .dashboard-hero { min-height: 205px; padding: 24px 20px; }
+    .admin-hero { padding-top: 66px; }
     .hero-decoration { right: -95px; opacity: .35; }
     .student-section { padding: 17px; }
     .section-header { align-items: flex-start; flex-direction: column; }

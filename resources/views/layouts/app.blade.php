@@ -10,6 +10,9 @@
     <link rel="stylesheet" href="{{ asset('assets/css/shared/premium-ui.css') }}">
     @include('components.sweetalert-styles')
     @stack('styles')
+    <link id="appearanceThemeStyles" rel="stylesheet" href="{{ asset('assets/css/shared/night-glass.css') }}?v=2">
+    <link id="motionThemeStyles" rel="stylesheet" href="{{ asset('assets/css/shared/emerald-motion.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/campus-dashboard.css') }}?v=20">
 </head>
 <body>
 <div class="dashboard-wrapper module-dashboard-layout">
@@ -17,7 +20,15 @@
     @include('components.sidebar')
 
     <main class="main-content">
-        <header class="topbar">
+        @php
+            $pageCover = 'faculty-campus.jpg';
+            if (request()->routeIs('student.*', 'enrollments.*', 'quizzes.*', 'attendance.*', 'examinations.*', 'learning-resources.*')) {
+                $pageCover = 'student-life.jpg';
+            } elseif (request()->routeIs('fees.*', 'reports.*', 'profile.*', 'announcements.*')) {
+                $pageCover = 'student-profile.jpg';
+            }
+        @endphp
+        <header class="topbar page-cover" style="--page-cover: url('{{ asset('assets/images/campus/'.$pageCover) }}')">
             <button type="button" class="mobile-nav-toggle" aria-label="Open navigation" aria-expanded="false">
                 <span></span><span></span><span></span>
             </button>
@@ -31,6 +42,7 @@
                     <span id="themeIcon">☀</span>
                     <span id="themeText">Light Mode</span>
                 </button>
+                @include('components.dashboard-header-actions')
                 @yield('page-action')
             </div>
         </header>
@@ -64,7 +76,7 @@
     </main>
 </div>
 <script src="{{ asset('assets/bootstrap-5.3.9-dist/js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('assets/js/shared/theme.js') }}"></script>
+<script src="{{ asset('assets/js/shared/theme.js') }}?v=3"></script>
 <script src="{{ asset('assets/js/shared/navigation.js') }}"></script>
 @include('components.sweetalert-messages')
 @include('components.sweetalert-scripts')

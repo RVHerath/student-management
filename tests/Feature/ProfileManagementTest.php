@@ -46,6 +46,9 @@ class ProfileManagementTest extends TestCase
             ->assertOk()
             ->assertSeeText('My profile')
             ->assertSeeText($this->user->email)
+            ->assertSee('class="sidebar-brand sidebar-home-link"', false)
+            ->assertSee('class="admin-profile admin-profile-link"', false)
+            ->assertSee('class="dashboard-user-avatar"', false)
             ->assertSee('href="'.route('profile.edit').'"', false);
 
         $this->actingAs($this->user)
@@ -61,6 +64,17 @@ class ProfileManagementTest extends TestCase
         $this->assertSame('profile.owner@example.test', $this->user->email);
         $this->assertStringStartsWith('profile-photos/', $this->user->profile_photo_path);
         Storage::disk('public')->assertExists($this->user->profile_photo_path);
+    }
+
+    public function test_degree_program_header_shows_profile_and_notification_actions(): void
+    {
+        $this->actingAs($this->user)
+            ->get(route('degree-programs.index'))
+            ->assertOk()
+            ->assertSee('class="dashboard-top-action"', false)
+            ->assertSee('aria-label="Notifications"', false)
+            ->assertSee('class="dashboard-user-avatar"', false)
+            ->assertSee('href="'.route('profile.edit').'"', false);
     }
 
     public function test_user_can_replace_and_remove_their_profile_picture(): void

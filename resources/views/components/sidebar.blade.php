@@ -1,14 +1,15 @@
 
+@php
+    $dashboardRoute = auth()->user()->hasAnyRole(['super-admin', 'admin'])
+        ? 'dashboard'
+        : (auth()->user()->hasAnyRole(['hod', 'lecturer']) ? 'staff.dashboard' : 'student.dashboard');
+    $canViewProfile = auth()->user()->hasPermission('profile.view');
+@endphp
+
 <aside class="sidebar">
 
-    @php
-        $dashboardRoute = auth()->user()->hasAnyRole(['super-admin', 'admin'])
-            ? 'dashboard'
-            : (auth()->user()->hasAnyRole(['hod', 'lecturer']) ? 'staff.dashboard' : 'student.dashboard');
-    @endphp
-
     <a class="sidebar-brand-link" href="{{ route($dashboardRoute) }}" aria-label="Go to dashboard">
-        <div class="sidebar-brand">
+        <div class="sidebar-brand sidebar-home-link">
         <div class="brand-icon">S</div>
         <h2>Student<span>Hub</span></h2>
         </div>
@@ -113,6 +114,13 @@
             </a>
         @endif
 
+        @if(auth()->user()->hasPermission('resources.view'))
+            <a href="{{ route('learning-resources.index') }}"
+               class="{{ request()->routeIs('learning-resources.*') ? 'active' : '' }}">
+                <x-ui-icon name="book" /> Learning Resources
+            </a>
+        @endif
+
         @if(auth()->user()->hasPermission('examinations.view'))
             <a href="{{ route('examinations.index') }}"
                class="{{ request()->routeIs('examinations.*') ? 'active' : '' }}">
@@ -156,7 +164,7 @@
         @endif
 
         {{-- Student Portal --}}
-        @if(auth()->user()->student)
+        @if(auth()->user()->student && $dashboardRoute !== 'student.dashboard')
             <a href="{{ route('student.dashboard') }}"
                class="{{ request()->routeIs('student.dashboard') ? 'active' : '' }}">
                 <x-ui-icon name="user" /> My Student Portal
@@ -182,28 +190,40 @@
     {{-- Admin Profile --}}
     <div class="sidebar-bottom">
 
-        @if(auth()->user()->hasPermission('profile.view'))
-            <a href="{{ route('profile.edit') }}" class="admin-profile-link" aria-label="View your profile">
-        @endif
+        @if($canViewProfile)
+            <a href="{{ route('profile.edit') }}"
+               class="admin-profile admin-profile-link"
+               aria-label="Open profile for {{ auth()->user()->name }}">
+        @else
             <div class="admin-profile">
-                @if(auth()->user()->profile_photo_path)
-                    <img
-                        src="{{ asset('storage/'.auth()->user()->profile_photo_path) }}"
-                        alt=""
-                        class="admin-avatar admin-avatar-photo"
-                    >
-                @else
-                    <div class="admin-avatar">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                    </div>
-                @endif
-
+        @endif
+            @if(auth()->user()->profile_photo_path)
+                <img
+                    src="{{ asset('storage/'.auth()->user()->profile_photo_path) }}"
+                    alt=""
+                    class="admin-avatar admin-avatar-photo"
+                >
+            @else
+                <div class="admin-avatar">
+                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                </div>
+            @endif
                 <div class="admin-info">
                     <strong>{{ auth()->user()->name }}</strong>
                     <small>{{ auth()->user()->email }}</small>
                 </div>
+        @if($canViewProfile)
+            </a>
+        @else
             </div>
-        @if(auth()->user()->hasPermission('profile.view'))
+        @endif
+
+        @if($canViewProfile)
+            <a href="{{ route('profile.edit') }}"
+               class="sidebar-quick-link {{ request()->routeIs('profile.*') ? 'active' : '' }}"
+               @if(request()->routeIs('profile.*')) aria-current="page" @endif>
+                <x-ui-icon name="user" />
+                My Profile
             </a>
         @endif
 

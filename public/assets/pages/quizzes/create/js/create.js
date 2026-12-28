@@ -18,6 +18,7 @@
             card.querySelector('[data-number]').textContent = index + 1;
             const type = card.querySelector('.question-type').value;
             const correctAnswer = card.querySelector('.correct-answer-input');
+            const correctAnswerField = card.querySelector('.correct-answer-field');
             const previousValue = correctAnswer.value;
             const answers = type === 'mcq'
                 ? [...card.querySelectorAll('[data-option]')]
@@ -35,13 +36,14 @@
             if (answers.includes(previousValue)) correctAnswer.value = previousValue;
 
             correctAnswer.required = type !== 'essay';
+            correctAnswer.disabled = type === 'essay';
             correctAnswer.setCustomValidity(
                 type === 'mcq' && answers.length < 2
                     ? 'Add at least two answer options.'
                     : ''
             );
             card.querySelector('.options-fields').hidden = type !== 'mcq';
-            card.querySelector('.correct-answer-field').hidden = type === 'essay';
+            correctAnswerField.hidden = type === 'essay';
         });
     };
 

@@ -68,12 +68,17 @@ class RolePermissionManagementTest extends TestCase
             ])
             ->assertForbidden();
 
-        $this->actingAs($this->superAdmin)
-            ->get(route('roles.index'))
-            ->assertOk()
+        $rolesResponse = $this->actingAs($this->superAdmin)
+            ->get(route('roles.index'));
+
+        $rolesResponse->assertOk()
             ->assertSeeText('Roles & Permissions')
             ->assertDontSee('<h2>Super Admin</h2>', false)
             ->assertDontSee('href="'.route('roles.permissions.edit', $superAdminRole).'"', false);
+        $this->assertSame(
+            1,
+            substr_count($rolesResponse->getContent(), 'href="'.route('roles.index').'"')
+        );
 
         $this->actingAs($this->superAdmin)
             ->get(route('roles.permissions.edit', $superAdminRole))

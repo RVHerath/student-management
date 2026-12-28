@@ -91,7 +91,7 @@
                                 </div>
                                 <div class="col-md-6 correct-answer-field">
                                     <label class="form-label">Correct answer</label>
-                                    <select class="form-select correct-answer-input" name="questions[{{ $index }}][correct_answer]">
+                                    <select class="form-select correct-answer-input" name="questions[{{ $index }}][correct_answer]" @disabled(($question['type'] ?? 'mcq') === 'essay')>
                                         <option value="">Select the correct answer</option>
                                         @if(($question['type'] ?? 'mcq') === 'mcq')
                                             @foreach($question['options'] ?? [] as $answerOption)

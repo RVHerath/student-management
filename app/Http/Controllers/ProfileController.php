@@ -20,6 +20,12 @@ class ProfileController extends Controller
     public function update(Request $request)
     {
         $user = $request->user();
+        abort_unless(
+            $user->hasPermission('profile.update'),
+            403,
+            'You do not have permission to update this profile.'
+        );
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],

@@ -29,6 +29,8 @@
 
                 </button>
 
+                @include('components.dashboard-header-actions')
+
                 @if(auth()->user()->hasPermission('programs.manage'))
                     <a href="{{ route('degree-programs.create') }}"
                        class="btn btn-primary">

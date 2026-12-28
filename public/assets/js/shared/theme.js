@@ -8,6 +8,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
     const themeText = document.getElementById('themeText');
+    const appearanceThemeStyles = document.getElementById('appearanceThemeStyles');
+    const motionThemeStyles = document.getElementById('motionThemeStyles');
+    const themeStorageKey = 'studenthub-theme-v2';
 
 
     // ========================================
@@ -18,6 +21,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Apply theme to body
         document.body.setAttribute('data-theme', theme);
+        if (appearanceThemeStyles) {
+            appearanceThemeStyles.disabled = theme === 'light';
+        }
+        if (motionThemeStyles) {
+            motionThemeStyles.disabled = theme === 'light';
+        }
 
         // Update toggle button appearance
         if (themeIcon && themeText) {
@@ -52,11 +61,17 @@ document.addEventListener('DOMContentLoaded', function () {
     // LOAD SAVED THEME
     // ========================================
 
-    const savedTheme = localStorage.getItem('studenthub-theme');
+    const savedTheme = localStorage.getItem(themeStorageKey);
 
-    const initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+    const initialTheme = savedTheme === 'light' ? 'light' : 'dark';
 
     applyTheme(initialTheme);
+
+    window.addEventListener('storage', function (event) {
+        if (event.key === themeStorageKey) {
+            applyTheme(event.newValue === 'light' ? 'light' : 'dark');
+        }
+    });
 
 
     // ========================================
@@ -76,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function () {
             currentTheme === 'dark' ? 'light' : 'dark';
 
         // Save selected theme
-        localStorage.setItem('studenthub-theme', newTheme);
+        localStorage.setItem(themeStorageKey, newTheme);
 
         // Apply selected theme
         applyTheme(newTheme);

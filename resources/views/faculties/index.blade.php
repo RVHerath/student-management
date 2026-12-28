@@ -29,6 +29,8 @@
 
                 </button>
 
+                @include('components.dashboard-header-actions')
+
                 @if(auth()->user()->hasPermission('faculties.manage'))
                     <a href="{{ route('faculties.create') }}"
                        class="btn btn-primary">

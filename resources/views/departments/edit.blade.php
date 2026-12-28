@@ -29,6 +29,8 @@
 
                 </button>
 
+                @include('components.dashboard-header-actions')
+
             </div>
 
         </header>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,6 +17,7 @@ class Announcement extends Model
         'body',
         'attachment_path',
         'attachment_name',
+        'drive_url',
         'audience',
         'published_at',
     ];
@@ -42,6 +44,24 @@ class Announcement extends Model
     public function reads(): HasMany
     {
         return $this->hasMany(AnnouncementRead::class);
+    }
+
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        $isAdministrator = $user->hasAnyRole(['super-admin', 'admin']);
+        $isStudent = $user->hasAnyRole(['student']);
+        $audiences = $isAdministrator
+            ? ['all', 'students', 'staff']
+            : ($isStudent ? ['all', 'students'] : ['all', 'staff']);
+
+        return $query
+            ->whereNotNull('published_at')
+            ->where(function (Builder $query) use ($user, $audiences) {
+                $query->where('target_user_id', $user->id)
+                    ->orWhere(function (Builder $broadcast) use ($audiences) {
+                        $broadcast->whereNull('target_user_id')->whereIn('audience', $audiences);
+                    });
+            });
     }
 
     public static function notifyOfferingStudents(CourseOffering $offering, string $title, string $body): void

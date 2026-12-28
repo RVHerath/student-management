@@ -6,11 +6,16 @@ use App\Models\Enrollment;
 use App\Models\DegreeProgram;
 use App\Models\Department;
 use App\Models\Student;
+use App\Models\StudentActivity;
 use App\Services\AcademicScope;
 use App\Services\GradeScale;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
 {
@@ -22,32 +27,14 @@ class DashboardController extends Controller
             'The global student dashboard is currently limited to administrators.'
         );
 
-        $searchInput = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-        ]);
+        $filters = $this->validatedDirectoryFilters($request);
+        $search = trim($filters['search'] ?? '');
+        $status = $filters['status'] ?? 'active';
+        $sort = $filters['sort'] ?? 'created_at';
+        $direction = $filters['direction'] ?? 'desc';
+        $chartRange = (int) ($filters['chart_range'] ?? 6);
 
-        $search = trim($searchInput['search'] ?? '');
-
-        // Student Management Table
-        $studentQuery = Student::with('user')
-            ->where('status', 'active');
-
-        if ($search !== '') {
-            $studentQuery->where(function ($query) use ($search) {
-                $query->where('reg_no', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhereHas('user', function ($userQuery) use ($search) {
-                        $userQuery->where('name', 'like', "%{$search}%")
-                            ->orWhere('email', 'like', "%{$search}%");
-                    })
-                    // Search legacy columns until old student rows are migrated.
-                    ->orWhere('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
-            });
-        }
-
-        $students = $studentQuery
-            ->orderByDesc('id')
+        $students = $this->studentDirectoryQuery($search, $status, $sort, $direction)
             ->paginate(10)
             ->withQueryString();
 
@@ -97,25 +84,26 @@ class DashboardController extends Controller
             ->groupBy('users.status')
             ->get();
 
-        // Monthly student registrations for the last six months, including empty months.
-        $startMonth = now()->startOfMonth()->subMonths(5);
-        $endMonth = now()->endOfMonth();
-
-        $monthExpression = DB::connection()->getDriverName() === 'sqlite'
-            ? "strftime('%Y-%m', created_at)"
-            : "DATE_FORMAT(created_at, '%Y-%m')";
+        $startMonth = now()->startOfMonth()->subMonths($chartRange - 1);
+        $endMonth = $startMonth->copy()->addMonths($chartRange);
+        $monthExpression = match (DB::connection()->getDriverName()) {
+            'sqlite' => "strftime('%Y-%m', created_at)",
+            'pgsql' => "TO_CHAR(created_at, 'YYYY-MM')",
+            default => "DATE_FORMAT(created_at, '%Y-%m')",
+        };
 
         $monthlyRegistrationCounts = Student::selectRaw(
             "{$monthExpression} as month, COUNT(*) as total"
         )
-            ->whereBetween('created_at', [$startMonth, $endMonth])
+            ->where('created_at', '>=', $startMonth)
+            ->where('created_at', '<', $endMonth)
             ->groupBy('month')
             ->orderBy('month')
             ->pluck('total', 'month');
 
         $monthlyRegistrations = collect();
 
-        for ($i = 0; $i < 6; $i++) {
+        for ($i = 0; $i < $chartRange; $i++) {
             $month = $startMonth->copy()->addMonths($i);
             $monthKey = $month->format('Y-m');
 
@@ -128,11 +116,20 @@ class DashboardController extends Controller
 
         $registrationMonths = $monthlyRegistrations->pluck('label')->values();
         $registrationTotals = $monthlyRegistrations->pluck('total')->values();
+        $recentActivities = StudentActivity::with(['student.user', 'actor'])
+            ->latest('created_at')
+            ->latest('id')
+            ->take(8)
+            ->get();
 
         return response()
             ->view('admin.dashboard', compact(
                 'students',
                 'search',
+                'status',
+                'sort',
+                'direction',
+                'chartRange',
                 'totalStudents',
                 'activeStudents',
                 'withdrawnStudents',
@@ -148,11 +145,115 @@ class DashboardController extends Controller
                 'accountStatusCounts',
                 'monthlyRegistrations',
                 'registrationMonths',
-                'registrationTotals'
+                'registrationTotals',
+                'recentActivities'
             ))
             ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');
+    }
+
+    public function exportStudents(Request $request): StreamedResponse
+    {
+        abort_unless(
+            Auth::user()?->hasAnyRole(['super-admin', 'admin']),
+            403,
+            'Student exports are currently limited to administrators.'
+        );
+
+        $filters = $this->validatedDirectoryFilters($request);
+        $query = $this->studentDirectoryQuery(
+            trim($filters['search'] ?? ''),
+            $filters['status'] ?? 'active',
+            $filters['sort'] ?? 'created_at',
+            $filters['direction'] ?? 'desc'
+        );
+
+        return response()->streamDownload(function () use ($query): void {
+            $output = fopen('php://output', 'w');
+            if ($output === false) {
+                throw new RuntimeException('The student export stream could not be opened.');
+            }
+
+            fputcsv($output, ['Registration number', 'Student name', 'Email', 'Phone', 'Status', 'Registered at']);
+
+            foreach ($query->cursor() as $student) {
+                fputcsv($output, array_map([$this, 'safeCsvValue'], [
+                    $student->reg_no,
+                    $student->directory_user_name ?? $student->name,
+                    $student->directory_user_email ?? $student->email,
+                    $student->phone,
+                    $student->status,
+                    $student->created_at?->format('Y-m-d H:i:s'),
+                ]));
+            }
+
+            fclose($output);
+        }, 'students-'.now()->format('Ymd-His').'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatedDirectoryFilters(Request $request): array
+    {
+        return $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::in(['all', 'active', 'withdrawn', 'graduated'])],
+            'sort' => ['nullable', Rule::in(['created_at', 'name', 'reg_no', 'status'])],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'chart_range' => ['nullable', Rule::in(['3', '6', '12'])],
+        ]);
+    }
+
+    private function studentDirectoryQuery(string $search, string $status, string $sort, string $direction): Builder
+    {
+        $sortColumns = [
+            'created_at' => 'students.created_at',
+            'name' => 'student_users.name',
+            'reg_no' => 'students.reg_no',
+            'status' => 'students.status',
+        ];
+
+        $query = Student::query()
+            ->with('user')
+            ->leftJoin('users as student_users', 'student_users.id', '=', 'students.user_id')
+            ->select([
+                'students.*',
+                'student_users.name as directory_user_name',
+                'student_users.email as directory_user_email',
+            ]);
+
+        if ($status !== 'all') {
+            $query->where('students.status', $status);
+        }
+
+        if ($search !== '') {
+            $query->where(function (Builder $query) use ($search) {
+                $query->where('students.reg_no', 'like', "%{$search}%")
+                    ->orWhere('students.phone', 'like', "%{$search}%")
+                    ->orWhere('student_users.name', 'like', "%{$search}%")
+                    ->orWhere('student_users.email', 'like', "%{$search}%")
+                    // Search legacy columns until old student rows are migrated.
+                    ->orWhere('students.name', 'like', "%{$search}%")
+                    ->orWhere('students.email', 'like', "%{$search}%");
+            });
+        }
+
+        return $query
+            ->orderBy($sortColumns[$sort], $direction)
+            ->orderBy('students.id', $direction);
+    }
+
+    private function safeCsvValue(mixed $value): mixed
+    {
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+
+        return preg_match('/^[=+\-@]/', $value) === 1 ? "'".$value : $value;
     }
 
     public function staffDashboard()

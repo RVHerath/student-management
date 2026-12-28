@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Role;
 use App\Models\DegreeProgram;
 use App\Models\Student;
+use App\Models\StudentActivity;
 use App\Models\User;
 use App\Notifications\StudentAccountApproved;
 use App\Services\PasswordSetupLinkSender;
@@ -82,6 +83,11 @@ class StudentController extends Controller
 
             $user->student()->save($student);
             $user->roles()->syncWithoutDetaching([$studentRole->id]);
+            StudentActivity::create([
+                'student_id' => $student->id,
+                'actor_id' => auth()->id(),
+                'event_type' => 'registered',
+            ]);
         });
 
         return redirect()->route('dashboard')
@@ -100,12 +106,23 @@ class StudentController extends Controller
         return view('student-accounts.pending', compact('students'));
     }
 
-    public function activateAccount(Student $student)
+    public function activateAccount(Request $request, Student $student)
     {
         $this->ensureAdministratorAccess();
         $student->loadMissing('user');
 
         abort_if(! $student->user, 409, 'This student does not have a linked user account.');
+        $validated = $request->validate([
+            'reg_no' => [
+                Rule::requiredIf(blank($student->reg_no)),
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('students', 'reg_no')->ignore($student->id),
+            ],
+        ]);
+        $regNo = $validated['reg_no'] ?? $student->reg_no;
+        abort_if(blank($regNo), 422, 'Assign a student ID before approving this account.');
         abort_unless(
             in_array($student->user->status, ['pending', 'active'], true),
             409,
@@ -113,7 +130,20 @@ class StudentController extends Controller
         );
 
         $wasPending = $student->user->status === 'pending';
-        $student->user->forceFill(['status' => 'active'])->save();
+        DB::transaction(function () use ($student, $wasPending, $regNo) {
+            if ($student->reg_no !== $regNo) {
+                $student->update(['reg_no' => $regNo]);
+            }
+            $student->user->forceFill(['status' => 'active'])->save();
+
+            if ($wasPending) {
+                StudentActivity::create([
+                    'student_id' => $student->id,
+                    'actor_id' => auth()->id(),
+                    'event_type' => 'account_approved',
+                ]);
+            }
+        });
 
         if ($wasPending && ! $this->sendApprovalEmail($student->user)) {
             return redirect()->route('student-accounts.pending')
@@ -216,6 +246,11 @@ class StudentController extends Controller
             $student->name = $validated['name'];
             $student->email = $validated['email'];
             $student->save();
+            StudentActivity::create([
+                'student_id' => $student->id,
+                'actor_id' => auth()->id(),
+                'event_type' => 'updated',
+            ]);
         });
 
         return redirect()->route('dashboard')
@@ -247,6 +282,11 @@ class StudentController extends Controller
 
             $student->user->status = 'inactive';
             $student->user->save();
+            StudentActivity::create([
+                'student_id' => $student->id,
+                'actor_id' => auth()->id(),
+                'event_type' => 'withdrawn',
+            ]);
         });
 
         return redirect()->route('dashboard')

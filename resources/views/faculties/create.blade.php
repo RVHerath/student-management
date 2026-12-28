@@ -28,6 +28,8 @@
 
                 </button>
 
+                @include('components.dashboard-header-actions')
+
                 <a href="{{ route('faculties.index') }}"
                    class="btn btn-outline-secondary">
                     Back to Faculties

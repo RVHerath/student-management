@@ -413,12 +413,12 @@ class AcademicModulesTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'unassigned.student@example.test']);
     }
 
-    public function test_public_student_registration_directs_applicants_to_campus_staff(): void
+    public function test_public_student_registration_points_applicants_to_the_registration_form(): void
     {
         $this->get(route('student.registration-info'))
             ->assertOk()
-            ->assertSeeText('campus staff')
-            ->assertSeeText('official Student ID')
+            ->assertSeeText('registration request')
+            ->assertSee(route('student.self-register.create'))
             ->assertDontSee('name="reg_no"', false);
 
         $this->post('/student/register')
@@ -584,7 +584,8 @@ class AcademicModulesTest extends TestCase
             ->get(route('student.dashboard'))
             ->assertOk()
             ->assertSee('Algorithms')
-            ->assertDontSee('Networks');
+            ->assertDontSee('Networks')
+            ->assertDontSeeText('My Student Portal');
 
         $this->actingAs($studentUser)
             ->get(route('enrollments.index'))

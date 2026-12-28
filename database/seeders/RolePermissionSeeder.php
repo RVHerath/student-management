@@ -82,6 +82,8 @@ class RolePermissionSeeder extends Seeder
                 'attendance.mark',
                 'quizzes.view',
                 'quizzes.manage',
+                'resources.view',
+                'resources.manage',
                 'examinations.view',
                 'examinations.manage',
                 'results.view',
@@ -102,6 +104,7 @@ class RolePermissionSeeder extends Seeder
                 'enrollments.view',
                 'attendance.view',
                 'quizzes.view',
+                'resources.view',
                 'examinations.view',
                 'results.view',
                 'timetable.view',
@@ -151,6 +154,22 @@ class RolePermissionSeeder extends Seeder
                         'updated_at' => $now,
                     ]);
                 }
+            }
+
+            $restrictedAdminPermissions = collect([
+                'roles.view',
+                'roles.manage',
+                'permissions.view',
+                'permissions.manage',
+            ])->filter(fn ($slug) => $permissionIds->has($slug))
+                ->map(fn ($slug) => $permissionIds[$slug])
+                ->all();
+
+            if ($restrictedAdminPermissions !== []) {
+                DB::table('role_permissions')
+                    ->where('role_id', $roleIds['admin'])
+                    ->whereIn('permission_id', $restrictedAdminPermissions)
+                    ->delete();
             }
         });
     }
