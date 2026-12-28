@@ -1,0 +1,13 @@
+unit: dashboards
+side_effects:
+  - {source_loc: "app/Http/Controllers/DashboardController.php:15", effect: "load admin student statistics and cache headers", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/DashboardController.php:143", effect: "load scoped staff offerings and counts", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/DashboardController.php:170", effect: "load student academic summary", must_preserve: true}
+branches:
+  - {source_loc: "app/Http/Controllers/DashboardController.php:15", condition: "role is super-admin/admin", behavior: "open global admin dashboard", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/DashboardController.php:143", condition: "role is HOD/lecturer", behavior: "scope to department or assigned offerings", must_preserve: true}
+error_paths:
+  - {source_loc: "app/Http/Controllers/DashboardController.php:170", trigger: "user lacks student profile", outcome: "403", contract: "student dashboard route", must_preserve: true}
+concurrency:
+  model: sync
+  tx_boundary: {source_loc: "app/Http/Controllers/DashboardController.php:15", scope: "read-only dashboard queries", isolation: "not specified", must_preserve: false}

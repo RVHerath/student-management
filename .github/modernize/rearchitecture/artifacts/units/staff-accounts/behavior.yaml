@@ -1,0 +1,11 @@
+unit: staff-accounts
+side_effects:
+  - {source_loc: "app/Http/Controllers/StaffAccountController.php:45", effect: "create staff account and password setup link", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/StaffAccountController.php:118", effect: "change staff account active/inactive status", must_preserve: true}
+branches:
+  - {source_loc: "app/Http/Controllers/StaffAccountController.php:45", condition: "admin-created account", behavior: "require must-change-password and send setup email", must_preserve: true}
+error_paths:
+  - {source_loc: "app/Http/Controllers/StaffAccountController.php:45", trigger: "invalid role/status/department", outcome: "field validation redirect", contract: "staff account form", must_preserve: true}
+concurrency:
+  model: sync
+  tx_boundary: {source_loc: "app/Http/Controllers/StaffAccountController.php:45", scope: "account and role assignment should be atomic", isolation: "not specified", must_preserve: true}

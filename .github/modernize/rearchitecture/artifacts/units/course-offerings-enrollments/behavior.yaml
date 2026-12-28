@@ -1,0 +1,12 @@
+unit: course-offerings-enrollments
+side_effects:
+  - {source_loc: "app/Http/Controllers/CourseOfferingController.php:51", effect: "create/update offering and assigned lecturer", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/EnrollmentController.php:51", effect: "create/update student enrollment", must_preserve: true}
+branches:
+  - {source_loc: "app/Http/Controllers/CourseOfferingController.php:68", condition: "lecturer role invalid or inactive", behavior: "reject lecturer assignment", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/EnrollmentController.php:51", condition: "duplicate student/offering", behavior: "reject duplicate", must_preserve: true}
+error_paths:
+  - {source_loc: "app/Http/Controllers/CourseOfferingController.php:51", trigger: "course/program mismatch or duplicate term", outcome: "validation redirect", contract: "offering form", must_preserve: true}
+concurrency:
+  model: sync
+  tx_boundary: {source_loc: "app/Http/Controllers/EnrollmentController.php:51", scope: "single enrollment write plus unique database constraint", isolation: "not specified", must_preserve: true}

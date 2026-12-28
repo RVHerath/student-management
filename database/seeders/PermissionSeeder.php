@@ -196,6 +196,18 @@ class PermissionSeeder extends Seeder
                 'description' => 'Allows creating quizzes and grading responses.',
             ],
 
+            // Learning Resources
+            [
+                'name' => 'View Learning Resources',
+                'slug' => 'resources.view',
+                'description' => 'Allows viewing learning resources available to the user.',
+            ],
+            [
+                'name' => 'Manage Learning Resources',
+                'slug' => 'resources.manage',
+                'description' => 'Allows creating learning resources for assigned course offerings.',
+            ],
+
             // Examinations
             [
                 'name' => 'View Examinations',

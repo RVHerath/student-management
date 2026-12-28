@@ -11,7 +11,7 @@
 :root {
     color-scheme: light;
 
-    --page-bg: #f3f5f6;
+    --page-bg: #f1f5f4;
     --sidebar-bg: #ffffff;
     --panel-bg: #ffffff;
     --panel-hover: #edf4f3;
@@ -32,7 +32,7 @@
 
     --table-header-bg: #f3f6f7;
 
-    --shadow: 0 2px 10px rgba(24, 45, 54, 0.045);
+    --shadow: 0 2px 5px rgba(24, 45, 54, 0.035), 0 12px 28px rgba(24, 45, 54, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.82);
     --modal-shadow: 0 16px 42px rgba(24, 45, 54, 0.16);
 }
 
@@ -59,7 +59,7 @@ body[data-theme="dark"] {
     --accent-light: #5eead4;
 
     --table-header-bg: #15302d;
-    --shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    --shadow: 0 3px 8px rgba(0, 0, 0, 0.2), 0 14px 30px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.035);
     --modal-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
 }
 
@@ -228,6 +228,57 @@ body {
     min-width: 0;
     padding: 30px;
     background: var(--page-bg);
+}
+
+.stat-card,
+.analytics-card,
+.student-section,
+.module-panel,
+.module-form-card,
+.quiz-question-card,
+.main-content .card {
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.stat-card:hover,
+.analytics-card:hover,
+.student-section:hover,
+.module-panel:hover,
+.module-form-card:hover,
+.quiz-question-card:hover,
+.main-content .card:hover {
+    box-shadow: var(--modal-shadow);
+    transform: translateY(-2px);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(13, 148, 136, 0.55);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+    .stat-card:hover,
+    .analytics-card:hover,
+    .student-section:hover,
+    .module-panel:hover,
+    .module-form-card:hover,
+    .quiz-question-card:hover,
+    .main-content .card:hover {
+        transform: none;
+    }
 }
 
 /* ========================================

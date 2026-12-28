@@ -14,10 +14,13 @@ use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\ExaminationController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\FeeController;
+use App\Http\Controllers\LearningResourceController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PasswordChangeController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RoleManagementController;
 use App\Http\Controllers\StaffAccountController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentSelfRegistrationController;
@@ -36,10 +39,30 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
     Route::put('/change-password', [PasswordChangeController::class, 'update'])
         ->name('password.change.update');
 
+    // Profile routes.
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->middleware('permission:profile.view')
+        ->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->middleware('permission:profile.update')
+        ->name('profile.update');
+
+    // Super Admin-only role and permission management routes.
+    Route::get('/roles', [RoleManagementController::class, 'index'])
+        ->name('roles.index');
+    Route::get('/roles/{role}/permissions', [RoleManagementController::class, 'editPermissions'])
+        ->name('roles.permissions.edit');
+    Route::put('/roles/{role}/permissions', [RoleManagementController::class, 'updatePermissions'])
+        ->name('roles.permissions.update');
+
     // Dashboard routes.
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])
         ->middleware(['permission:dashboard.view', 'permission:students.view'])
         ->name('dashboard');
+
+    Route::get('/dashboard/students/export', [DashboardController::class, 'exportStudents'])
+        ->middleware('permission:reports.export')
+        ->name('dashboard.students.export');
 
     Route::get('/student/dashboard', [DashboardController::class, 'studentDashboard'])
         ->middleware('permission:dashboard.view')
@@ -123,6 +146,22 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
         });
     });
 
+    Route::middleware('permission:resources.view')->group(function () {
+        Route::get('/learning-resources', [LearningResourceController::class, 'index'])
+            ->name('learning-resources.index');
+        Route::get('/learning-resources/{learningResource}/file', [LearningResourceController::class, 'file'])
+            ->name('learning-resources.file');
+
+        Route::middleware('permission:resources.manage')->group(function () {
+            Route::get('/learning-resources/create', [LearningResourceController::class, 'create'])
+                ->name('learning-resources.create');
+            Route::post('/learning-resources', [LearningResourceController::class, 'store'])
+                ->name('learning-resources.store');
+            Route::post('/learning-resources/{learningResource}/publish', [LearningResourceController::class, 'publish'])
+                ->name('learning-resources.publish');
+        });
+    });
+
     Route::middleware('permission:examinations.view')->group(function () {
         Route::get('/examinations', [ExaminationController::class, 'index'])
             ->name('examinations.index');
@@ -170,6 +209,8 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
         Route::get('/notifications', [AnnouncementController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/{announcement}/read', [AnnouncementController::class, 'markRead'])
             ->name('notifications.read');
+        Route::get('/notifications/{announcement}/attachment', [AnnouncementController::class, 'attachment'])
+            ->name('notifications.attachment');
         Route::post('/notifications', [AnnouncementController::class, 'store'])
             ->middleware('permission:notifications.manage')
             ->name('notifications.store');

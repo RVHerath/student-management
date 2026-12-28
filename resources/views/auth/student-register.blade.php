@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f3f5f6">
+    <meta name="theme-color" content="#071a2c">
     <title>Student Registration | StudentHub</title>
     <link rel="stylesheet" href="{{ asset('assets/bootstrap-5.3.9-dist/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/shared/auth.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/auth.css') }}?v=6">
     @include('components.sweetalert-styles')
 </head>
 <body>

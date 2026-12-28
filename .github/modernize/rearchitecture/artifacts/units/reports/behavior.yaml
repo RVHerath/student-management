@@ -1,0 +1,10 @@
+unit: reports
+side_effects:
+  - {source_loc: "app/Http/Controllers/ReportController.php:51", effect: "stream export of active enrollment report", must_preserve: true}
+branches:
+  - {source_loc: "app/Http/Controllers/ReportController.php:17", condition: "inactive enrollment", behavior: "exclude from report/export", must_preserve: true}
+error_paths:
+  - {source_loc: "app/Http/Controllers/ReportController.php:51", trigger: "export denied or invalid filters", outcome: "403 or validation redirect", contract: "report route", must_preserve: true}
+concurrency:
+  model: sync
+  tx_boundary: {source_loc: "app/Http/Controllers/ReportController.php:51", scope: "read-only streaming export", isolation: "not specified", must_preserve: false}

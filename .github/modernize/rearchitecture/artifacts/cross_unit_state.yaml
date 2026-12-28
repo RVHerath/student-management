@@ -1,0 +1,51 @@
+flows:
+  - name: authenticated-user
+    medium: framework-context
+    key: "auth()->user() / request->user()"
+    writer: {unit: auth-session, source_loc: "app/Http/Controllers/AuthController.php:50"}
+    reader: {unit: dashboards, source_loc: "app/Http/Controllers/DashboardController.php:15"}
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Login, session regeneration, and role-specific redirect must leave request user available to middleware and views."
+    notes: "Laravel session auth and role relationships are the primary authorization state."
+  - name: password-change-state
+    medium: database
+    key: "users.must_change_password"
+    writer: {unit: auth-session, source_loc: "app/Http/Controllers/PasswordChangeController.php:14"}
+    reader: {unit: auth-session, source_loc: "app/Http/Middleware/EnsurePasswordIsChanged.php:9"}
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "A new staff/student account cannot access protected routes until password is changed."
+    notes: "Existing middleware gate must remain."
+  - name: course-offering-scope
+    medium: database
+    key: "course_offerings.lecturer_user_id"
+    writer: {unit: course-offerings-enrollments, source_loc: "app/Http/Controllers/CourseOfferingController.php:51"}
+    reader: {unit: quizzes, source_loc: "app/Http/Controllers/QuizController.php:240"}
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Lecturer can only create/view resources and quizzes for offerings assigned to their user id."
+    notes: "The same scope must be applied to future learning resources."
+  - name: student-enrollment-scope
+    medium: database
+    key: "enrollments(student_id, course_offering_id, status)"
+    writer: {unit: course-offerings-enrollments, source_loc: "app/Http/Controllers/EnrollmentController.php:51"}
+    reader: {unit: quizzes, source_loc: "app/Http/Controllers/QuizController.php:114"}
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Student access requires an enrolled row, not merely a student account."
+    notes: "Future resources must use the same check."
+  - name: role-permission-state
+    medium: database
+    key: "roles.slug/status; role_permissions; user_roles"
+    writer: {unit: role-permissions, source_loc: "app/Http/Controllers/RoleManagementController.php:40"}
+    reader: {unit: auth-session, source_loc: "app/Models/User.php:56"}
+    pairing: unmatched-reader
+    must_preserve: true
+    must_confirm: runtime
+    verification_hint: "After Super Admin updates permissions, active admin/teacher/student sessions receive or lose capabilities only as configured; Super Admin target cannot be changed."
+    notes: "Permission mutation routes are currently unwired and must be integrated by implementation."

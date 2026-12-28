@@ -1,0 +1,200 @@
+units:
+  - name: auth-session
+    trigger: route
+    trigger_detail: "GET /login; POST /login; POST /logout; guest password reset routes"
+    source_anchors:
+      - {path: app/Http/Controllers/AuthController.php, line: 11}
+      - {path: app/Http/Controllers/Auth/PasswordResetController.php, line: 13}
+      - {path: app/Http/Controllers/PasswordChangeController.php, line: 7}
+    exported_signature:
+      - {method: "RedirectResponse AuthController.authenticate(Request)", source_loc: "app/Http/Controllers/AuthController.php:22", stability: frozen}
+      - {method: "RedirectResponse AuthController.logout(Request)", source_loc: "app/Http/Controllers/AuthController.php:73", stability: frozen}
+    dynamic_entrypoints:
+      - {target: "Illuminate\\Foundation\\Configuration\\Middleware aliases", mechanism: convention, source_loc: "bootstrap/app.php:12"}
+    depends_on:
+      - {unit: dashboards, via: "role-specific dashboard route"}
+    shared_refs:
+      - {module: user-model, used_fields: [roles, hasAnyRole, hasPermission, status, must_change_password]}
+  - name: profile
+    trigger: route
+    trigger_detail: "profile.edit/profile.update in worktree; routes are not currently declared in routes/web.php"
+    source_anchors:
+      - {path: app/Http/Controllers/ProfileController.php, line: 9}
+    exported_signature:
+      - {method: "View ProfileController.edit(Request)", source_loc: "app/Http/Controllers/ProfileController.php:11", stability: must_preserve}
+      - {method: "RedirectResponse ProfileController.update(Request)", source_loc: "app/Http/Controllers/ProfileController.php:20", stability: must_preserve}
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - {module: user-model, used_fields: [name, email, password]}
+  - name: student-accounts
+    trigger: route
+    trigger_detail: "/student/register; /student-accounts/pending; /student-accounts/{student}/activate; student create/edit/update/withdraw"
+    source_anchors:
+      - {path: app/Http/Controllers/StudentController.php, line: 17}
+      - {path: app/Http/Controllers/StudentSelfRegistrationController.php, line: 11}
+    exported_signature:
+      - {method: "RedirectResponse StudentController.activateAccount(Student)", source_loc: "app/Http/Controllers/StudentController.php:91", stability: must_preserve}
+    dynamic_entrypoints: []
+    depends_on:
+      - {unit: auth-session, via: "password setup/reset and login"}
+    shared_refs:
+      - {module: student-model, used_fields: [user_id, reg_no, name, email, status, enrollments]}
+      - {module: user-model, used_fields: [student, status, must_change_password]}
+  - name: staff-accounts
+    trigger: route
+    trigger_detail: "/staff-accounts; /staff-accounts/create; status and setup-email actions"
+    source_anchors:
+      - {path: app/Http/Controllers/StaffAccountController.php, line: 15}
+    exported_signature:
+      - {method: "RedirectResponse StaffAccountController.store(Request)", source_loc: "app/Http/Controllers/StaffAccountController.php:45", stability: frozen}
+    dynamic_entrypoints:
+      - {target: "PasswordSetupLinkSender", mechanism: di, source_loc: "app/Http/Controllers/StaffAccountController.php:17"}
+    depends_on:
+      - {unit: auth-session, via: "password setup delivery"}
+    shared_refs:
+      - {module: user-model, used_fields: [roles, status, department_id]}
+  - name: role-permissions
+    trigger: handler
+    trigger_detail: "worktree controller; intended /roles and /roles/{role}/permissions routes are absent from routes/web.php"
+    source_anchors:
+      - {path: app/Http/Controllers/RoleManagementController.php, line: 12}
+    exported_signature:
+      - {method: "void RoleManagementController.authorizeAccess(Request)", source_loc: "app/Http/Controllers/RoleManagementController.php:59", stability: frozen}
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - {module: role-model, used_fields: [permissions, users, slug, status]}
+      - {module: user-model, used_fields: [hasAnyRole]}
+  - name: academic-catalog
+    trigger: route
+    trigger_detail: "/courses; /faculties; /departments; /degree-programs"
+    source_anchors:
+      - {path: app/Http/Controllers/CourseController.php, line: 11}
+      - {path: app/Http/Controllers/FacultyController.php, line: 8}
+      - {path: app/Http/Controllers/DepartmentController.php, line: 10}
+      - {path: app/Http/Controllers/DegreeProgramController.php, line: 10}
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - {module: academic-scope, used_fields: [offerings]}
+  - name: course-offerings-enrollments
+    trigger: route
+    trigger_detail: "/course-offerings; /enrollments"
+    source_anchors:
+      - {path: app/Http/Controllers/CourseOfferingController.php, line: 14}
+      - {path: app/Http/Controllers/EnrollmentController.php, line: 11}
+    exported_signature:
+      - {method: "Builder AcademicScope.offerings(User)", source_loc: "app/Services/AcademicScope.php:10", stability: frozen}
+    dynamic_entrypoints: []
+    depends_on:
+      - {unit: academic-catalog, via: "course/degree-program relationships"}
+    shared_refs:
+      - {module: course-offering-model, used_fields: [course, degreeProgram, lecturer, enrollments, lecturer_user_id]}
+      - {module: enrollment-model, used_fields: [student, courseOffering, status]}
+  - name: attendance
+    trigger: route
+    trigger_detail: "/attendance; /attendance/sessions/{attendanceSession}"
+    source_anchors:
+      - {path: app/Http/Controllers/AttendanceController.php, line: 13}
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - {unit: course-offerings-enrollments, via: "offering and enrollment scope"}
+    shared_refs:
+      - {module: course-offering-model, used_fields: [lecturer_user_id, enrollments]}
+  - name: quizzes
+    trigger: route
+    trigger_detail: "/quizzes; quiz attempts and grading routes"
+    source_anchors:
+      - {path: app/Http/Controllers/QuizController.php, line: 15}
+    exported_signature:
+      - {method: "RedirectResponse QuizController.submitAttempt(Request, QuizAttempt)", source_loc: "app/Http/Controllers/QuizController.php:213", stability: frozen}
+    dynamic_entrypoints:
+      - {target: "Route model binding for Quiz/QuizAttempt", mechanism: convention, source_loc: "routes/web.php:83"}
+    depends_on:
+      - {unit: course-offerings-enrollments, via: "course offering and enrollment authorization"}
+    shared_refs:
+      - {module: quiz-model, used_fields: [courseOffering, creator, questions, attempts, status]}
+      - {module: student-model, used_fields: [id, enrollments]}
+  - name: examinations
+    trigger: route
+    trigger_detail: "/examinations; result entry and publication"
+    source_anchors:
+      - {path: app/Http/Controllers/ExaminationController.php, line: 15}
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - {unit: course-offerings-enrollments, via: "offering enrollment scope"}
+    shared_refs:
+      - {module: course-offering-model, used_fields: [lecturer_user_id, enrollments]}
+  - name: timetable
+    trigger: route
+    trigger_detail: "/timetable"
+    source_anchors:
+      - {path: app/Http/Controllers/TimetableController.php, line: 10}
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - {unit: course-offerings-enrollments, via: "offering scope"}
+    shared_refs:
+      - {module: course-offering-model, used_fields: [course, degreeProgram]}
+  - name: fees
+    trigger: route
+    trigger_detail: "/fees; PayHere callback"
+    source_anchors:
+      - {path: app/Http/Controllers/FeeController.php, line: 14}
+    exported_signature:
+      - {method: "RedirectResponse FeeController.notifyPayHere(Request)", source_loc: "app/Http/Controllers/FeeController.php:147", stability: frozen}
+    dynamic_entrypoints: []
+    depends_on:
+      - {unit: student-accounts, via: "student fee invoices"}
+    shared_refs:
+      - {module: student-model, used_fields: [id, user]}
+  - name: announcements
+    trigger: route
+    trigger_detail: "/notifications; read and attachment behavior"
+    source_anchors:
+      - {path: app/Http/Controllers/AnnouncementController.php, line: 11}
+    exported_signature:
+      - {method: "BinaryFileResponse/Redirect AnnouncementController.store(Request)", source_loc: "app/Http/Controllers/AnnouncementController.php:30", stability: must_preserve}
+    dynamic_entrypoints: []
+    depends_on:
+      - {unit: course-offerings-enrollments, via: "offering audience"}
+    shared_refs:
+      - {module: announcement-model, used_fields: [audience, course_offering_id, creator, reads]}
+  - name: reports
+    trigger: route
+    trigger_detail: "/reports; /reports/export"
+    source_anchors:
+      - {path: app/Http/Controllers/ReportController.php, line: 15}
+    exported_signature:
+      - {method: "StreamedResponse ReportController.export(Request)", source_loc: "app/Http/Controllers/ReportController.php:51", stability: frozen}
+    dynamic_entrypoints: []
+    depends_on:
+      - {unit: course-offerings-enrollments, via: "active enrollment data"}
+    shared_refs:
+      - {module: enrollment-model, used_fields: [status, student, courseOffering]}
+  - name: dashboards
+    trigger: route
+    trigger_detail: "/dashboard; /student/dashboard; /staff/dashboard"
+    source_anchors:
+      - {path: app/Http/Controllers/DashboardController.php, line: 13}
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - {unit: auth-session, via: "role dashboard redirect"}
+      - {unit: course-offerings-enrollments, via: "staff/student summaries"}
+    shared_refs:
+      - {module: academic-scope, used_fields: [offerings]}
+      - {module: student-model, used_fields: [status, enrollments]}
+  - name: public-pages
+    trigger: route
+    trigger_detail: "/about; /contact"
+    source_anchors:
+      - {path: app/Http/Controllers/PageController.php, line: 5}
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs: []

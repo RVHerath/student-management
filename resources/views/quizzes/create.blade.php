@@ -89,9 +89,17 @@
                                         @endfor
                                     </div>
                                 </div>
-                                <div class="col-md-6 correct-answer-field">
+                                <div class="col-md-6 correct-answer-field" data-answer-text>
                                     <label class="form-label">Correct answer</label>
-                                    <input class="form-control" name="questions[{{ $index }}][correct_answer]" value="{{ $question['correct_answer'] ?? '' }}" placeholder="For True/False, enter true or false" maxlength="255">
+                                    <input class="form-control" name="questions[{{ $index }}][correct_answer]" value="{{ $question['correct_answer'] ?? '' }}" placeholder="Enter the correct option" maxlength="255" @disabled(($question['type'] ?? 'mcq') !== 'mcq')>
+                                </div>
+                                <div class="col-md-6 correct-answer-field" data-answer-truefalse>
+                                    <label class="form-label">Correct answer</label>
+                                    <select class="form-select" name="questions[{{ $index }}][correct_answer]" @disabled(($question['type'] ?? 'mcq') !== 'true_false')>
+                                        <option value="">Choose the correct answer</option>
+                                        <option value="true" @selected(($question['correct_answer'] ?? '') === 'true')>True</option>
+                                        <option value="false" @selected(($question['correct_answer'] ?? '') === 'false')>False</option>
+                                    </select>
                                 </div>
                             </div>
                         </fieldset>
@@ -119,7 +127,8 @@
                     <div class="col-md-3"><input class="form-control" data-option placeholder="Option 3" maxlength="255"></div>
                     <div class="col-md-3"><input class="form-control" data-option placeholder="Option 4" maxlength="255"></div>
                 </div></div>
-                <div class="col-md-6 correct-answer-field"><label class="form-label">Correct answer</label><input class="form-control" data-field="correct_answer" placeholder="For True/False, enter true or false" maxlength="255"></div>
+                <div class="col-md-6 correct-answer-field" data-answer-text><label class="form-label">Correct answer</label><input class="form-control" data-field="correct_answer" placeholder="Enter the correct option" maxlength="255"></div>
+                <div class="col-md-6 correct-answer-field" data-answer-truefalse><label class="form-label">Correct answer</label><select class="form-select" data-field="correct_answer" disabled><option value="">Choose the correct answer</option><option value="true">True</option><option value="false">False</option></select></div>
             </div>
         </fieldset>
     </template>

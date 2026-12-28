@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Role;
 use App\Models\Student;
+use App\Models\StudentActivity;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -58,6 +59,11 @@ class StudentSelfRegistrationController extends Controller
 
             $user->student()->save($student);
             $user->roles()->syncWithoutDetaching([$studentRole->id]);
+            StudentActivity::create([
+                'student_id' => $student->id,
+                'actor_id' => $user->id,
+                'event_type' => 'registered',
+            ]);
         });
 
         return redirect()->route('admin.login')->with(

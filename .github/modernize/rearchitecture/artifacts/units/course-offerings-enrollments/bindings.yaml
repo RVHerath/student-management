@@ -1,0 +1,4 @@
+unit: course-offerings-enrollments
+bindings:
+  - {type: route-declaration, name: "course_offerings/enrollments routes", source_loc: "routes/web.php:50", target: "offering and enrollment controllers", must_appear_in_target: true, notes: "Preserve view/manage permission split."}
+runtime_config: []

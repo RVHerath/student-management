@@ -1,0 +1,4 @@
+unit: student-accounts
+bindings:
+  - {type: route-declaration, name: "student.self-register/student-accounts.pending/activate", source_loc: "routes/web.php:317", target: "StudentSelfRegistrationController and StudentController", must_appear_in_target: true, notes: "Preserve names, paths, throttle and permissions."}
+runtime_config: []

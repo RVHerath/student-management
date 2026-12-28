@@ -33,6 +33,8 @@
 
                 </button>
 
+                @include('components.dashboard-header-actions')
+
                 @if(auth()->user()->hasPermission('departments.manage'))
                     <a href="{{ route('departments.create') }}"
                        class="btn btn-primary">

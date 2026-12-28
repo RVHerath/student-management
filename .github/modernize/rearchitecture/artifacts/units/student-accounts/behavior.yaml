@@ -1,0 +1,13 @@
+unit: student-accounts
+side_effects:
+  - {source_loc: "app/Http/Controllers/StudentController.php:91", effect: "activate student account and send approval notification", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/StudentSelfRegistrationController.php:18", effect: "create pending student account and profile", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/StudentController.php:197", effect: "withdraw student while preserving historical records", must_preserve: true}
+branches:
+  - {source_loc: "app/Http/Controllers/StudentController.php:91", condition: "self-registered student", behavior: "keep chosen password and activate account", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/StudentController.php:91", condition: "administrator-created student", behavior: "send password setup link", must_preserve: true}
+error_paths:
+  - {source_loc: "app/Http/Controllers/StudentSelfRegistrationController.php:18", trigger: "duplicate registration or invalid fields", outcome: "validation redirect", contract: "guest registration form", must_preserve: true}
+concurrency:
+  model: sync
+  tx_boundary: {source_loc: "app/Http/Controllers/StudentController.php:91", scope: "student activation and notification side effects require source review", isolation: "not specified", must_preserve: true}

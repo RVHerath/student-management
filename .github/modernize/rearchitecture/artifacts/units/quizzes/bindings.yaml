@@ -1,0 +1,4 @@
+unit: quizzes
+bindings:
+  - {type: route-declaration, name: "quizzes.* and quiz-attempts.*", source_loc: "routes/web.php:83", target: "QuizController", must_appear_in_target: true, notes: "Preserve existing paths and permission middleware."}
+runtime_config: []

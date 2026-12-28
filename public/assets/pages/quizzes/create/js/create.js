@@ -12,7 +12,16 @@
             card.querySelector('[data-number]').textContent = index + 1;
             const type = card.querySelector('.question-type').value;
             card.querySelector('.options-fields').hidden = type !== 'mcq';
-            card.querySelector('.correct-answer-field').hidden = type === 'essay';
+            const textAnswer = card.querySelector('[data-answer-text]');
+            const trueFalseAnswer = card.querySelector('[data-answer-truefalse]');
+            textAnswer.hidden = type !== 'mcq';
+            trueFalseAnswer.hidden = type !== 'true_false';
+            const textInput = textAnswer.querySelector('input');
+            const trueFalseSelect = trueFalseAnswer.querySelector('select');
+            textInput.required = type === 'mcq';
+            textInput.disabled = type !== 'mcq';
+            trueFalseSelect.required = type === 'true_false';
+            trueFalseSelect.disabled = type !== 'true_false';
         });
     };
 

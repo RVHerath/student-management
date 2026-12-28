@@ -1,0 +1,14 @@
+unit: quizzes
+side_effects:
+  - {source_loc: "app/Http/Controllers/QuizController.php:54", effect: "transactionally create quiz and questions", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/QuizController.php:213", effect: "transactionally create responses and grade/submit attempt", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/QuizController.php:149", effect: "publish quiz and notify enrolled students", must_preserve: true}
+branches:
+  - {source_loc: "app/Http/Controllers/QuizController.php:114", condition: "student has no enrollment", behavior: "403", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/QuizController.php:167", condition: "attempt limit/time/quiz status", behavior: "reject attempt", must_preserve: true}
+  - {source_loc: "app/Http/Controllers/QuizController.php:220", condition: "MCQ or true-false answer", behavior: "automatic grading", must_preserve: true}
+error_paths:
+  - {source_loc: "app/Http/Controllers/QuizController.php:54", trigger: "offering outside lecturer scope or invalid answers", outcome: "403 or validation redirect", contract: "quiz create form", must_preserve: true}
+concurrency:
+  model: sync
+  tx_boundary: {source_loc: "app/Http/Controllers/QuizController.php:54", scope: "quiz and questions; attempt and responses; grading updates are each transaction scopes", isolation: "lockForUpdate attempt count", must_preserve: true}

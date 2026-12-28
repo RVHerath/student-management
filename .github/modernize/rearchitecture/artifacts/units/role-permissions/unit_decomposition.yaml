@@ -1,0 +1,4 @@
+unit: role-permissions
+commit: false
+candidate_splits:
+  - {id: "app/Http/Controllers/RoleManagementController.php:59-70", drivers: [concern_split], rationale: "Access authorization and target-role protection are separate policy checks.", source_slice: {file: "app/Http/Controllers/RoleManagementController.php", lines: [59, 70]}}

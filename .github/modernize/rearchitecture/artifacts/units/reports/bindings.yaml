@@ -1,0 +1,4 @@
+unit: reports
+bindings:
+  - {type: route-declaration, name: "reports view/export routes", source_loc: "routes/web.php:183", target: "ReportController", must_appear_in_target: true, notes: "Preserve separate view/export permissions."}
+runtime_config: []

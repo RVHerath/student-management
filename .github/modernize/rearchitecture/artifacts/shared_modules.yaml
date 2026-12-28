@@ -1,0 +1,123 @@
+modules:
+  - name: routes-web
+    kind: config
+    source_loc: "routes/web.php:32"
+    used_by_units: [auth-session, profile, student-accounts, staff-accounts, role-permissions, academic-catalog, course-offerings-enrollments, attendance, quizzes, examinations, timetable, fees, announcements, reports, dashboards, public-pages]
+    fields:
+      - {name: "middleware.auth_active_password_prevent_back", type: "string[]"}
+      - {name: "permission-alias", type: "string"}
+      - {name: "named routes", type: "string map"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Preserve the route registry and middleware stack; add routes rather than replacing existing ones."
+  - name: user-model
+    kind: god-class
+    source_loc: "app/Models/User.php:8"
+    used_by_units: [auth-session, profile, student-accounts, staff-accounts, role-permissions]
+    fields:
+      - {name: "roles", type: "BelongsToMany<Role>"}
+      - {name: "hasAnyRole", type: "method"}
+      - {name: "hasPermission", type: "method"}
+      - {name: "student", type: "HasOne<Student>"}
+      - {name: "department_id", type: "int|null"}
+      - {name: "status", type: "string"}
+      - {name: "must_change_password", type: "bool"}
+      - {name: "name", type: "string"}
+      - {name: "email", type: "string"}
+    god_class: true
+    split_candidate: true
+    migration_strategy: wrap
+    notes: "Keep authentication, role, permission, and profile concerns on the existing model unless design later splits authorization services."
+  - name: student-model
+    kind: dto
+    source_loc: "app/Models/Student.php:7"
+    used_by_units: [student-accounts, course-offerings-enrollments, quizzes, dashboards]
+    fields:
+      - {name: "id", type: "int"}
+      - {name: "user_id", type: "int"}
+      - {name: "reg_no", type: "string"}
+      - {name: "name", type: "string"}
+      - {name: "email", type: "string"}
+      - {name: "status", type: "string"}
+      - {name: "enrollments", type: "HasMany<Enrollment>"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Preserve legacy name/email/address fields and additive profile columns."
+  - name: course-offering-model
+    kind: store
+    source_loc: "app/Models/CourseOffering.php:9"
+    used_by_units: [course-offerings-enrollments, attendance, quizzes, examinations, timetable]
+    fields:
+      - {name: "course", type: "BelongsTo<Course>"}
+      - {name: "degreeProgram", type: "BelongsTo<DegreeProgram>"}
+      - {name: "lecturer", type: "BelongsTo<User>"}
+      - {name: "lecturer_user_id", type: "int|null"}
+      - {name: "enrollments", type: "HasMany<Enrollment>"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "The course offering is the primary student/teacher scope boundary."
+  - name: enrollment-model
+    kind: store
+    source_loc: "app/Models/Enrollment.php:8"
+    used_by_units: [course-offerings-enrollments, reports]
+    fields:
+      - {name: "student", type: "BelongsTo<Student>"}
+      - {name: "courseOffering", type: "BelongsTo<CourseOffering>"}
+      - {name: "status", type: "string"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Only enrolled status is authoritative for authorized student scope."
+  - name: role-model
+    kind: store
+    source_loc: "app/Models/Role.php:7"
+    used_by_units: [role-permissions]
+    fields:
+      - {name: "permissions", type: "BelongsToMany<Permission>"}
+      - {name: "users", type: "BelongsToMany<User>"}
+      - {name: "slug", type: "string"}
+      - {name: "status", type: "string"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Super Admin-only mutation is enforced in controller and route wiring."
+  - name: quiz-model
+    kind: store
+    source_loc: "app/Models/Quiz.php:8"
+    used_by_units: [quizzes]
+    fields:
+      - {name: "courseOffering", type: "BelongsTo<CourseOffering>"}
+      - {name: "creator", type: "BelongsTo<User>"}
+      - {name: "questions", type: "HasMany<QuizQuestion>"}
+      - {name: "attempts", type: "HasMany<QuizAttempt>"}
+      - {name: "status", type: "string"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Preserve existing quiz, question, attempt, response, and grading tables."
+  - name: academic-scope
+    kind: utility
+    source_loc: "app/Services/AcademicScope.php:8"
+    used_by_units: [academic-catalog, course-offerings-enrollments, dashboards]
+    fields:
+      - {name: "offerings", type: "method(User): Builder<CourseOffering>"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Reuse for resources and quizzes; lecturer role must resolve to lecturer_user_id."
+  - name: announcement-model
+    kind: store
+    source_loc: "app/Models/Announcement.php:7"
+    used_by_units: [announcements]
+    fields:
+      - {name: "audience", type: "string"}
+      - {name: "course_offering_id", type: "int|null"}
+      - {name: "creator", type: "BelongsTo<User>"}
+      - {name: "reads", type: "HasMany<AnnouncementRead>"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Existing announcements are the least disruptive resource surface; any separate resource table must preserve/add scope and private storage."

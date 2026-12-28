@@ -1,0 +1,4 @@
+unit: attendance
+commit: false
+candidate_splits:
+  - {id: "app/Http/Controllers/AttendanceController.php:98-175", drivers: [concern_split], rationale: "Session lifecycle and student record mutation are separable concerns.", source_slice: {file: "app/Http/Controllers/AttendanceController.php", lines: [98, 175]}}

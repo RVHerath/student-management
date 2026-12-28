@@ -5,6 +5,7 @@
 @section('page-description', 'Your academic profile, course enrollments, and student services.')
 
 @section('content')
+
     <section class="stats-container module-stats">
         <article class="stat-card"><div class="stat-icon blue"><x-ui-icon name="user" /></div><div><p>Student ID</p><h2>{{ $student->reg_no }}</h2><small>Your registration number</small></div></article>
         <article class="stat-card"><div class="stat-icon green"><x-ui-icon name="check" /></div><div><p>Academic status</p><h2>{{ ucfirst($student->status) }}</h2><small>Your current student status</small></div></article>

@@ -1,20 +1,23 @@
 
+@php
+    $dashboardRoute = auth()->user()->hasAnyRole(['super-admin', 'admin'])
+        ? 'dashboard'
+        : (auth()->user()->hasAnyRole(['hod', 'lecturer']) ? 'staff.dashboard' : 'student.dashboard');
+    $canViewProfile = auth()->user()->hasPermission('profile.view');
+@endphp
+
 <aside class="sidebar">
 
-    <div class="sidebar-brand">
+    <a href="{{ route($dashboardRoute) }}"
+       class="sidebar-brand sidebar-home-link"
+       aria-label="Go to dashboard">
         <div class="brand-icon">S</div>
         <h2>Student<span>Hub</span></h2>
-    </div>
+    </a>
 
     <p class="sidebar-label">Workspace</p>
 
     <nav class="sidebar-nav">
-
-        @php
-            $dashboardRoute = auth()->user()->hasAnyRole(['super-admin', 'admin'])
-                ? 'dashboard'
-                : (auth()->user()->hasAnyRole(['hod', 'lecturer']) ? 'staff.dashboard' : 'student.dashboard');
-        @endphp
 
         {{-- Dashboard --}}
         @if(auth()->user()->hasPermission('dashboard.view'))
@@ -111,6 +114,13 @@
             </a>
         @endif
 
+        @if(auth()->user()->hasPermission('resources.view'))
+            <a href="{{ route('learning-resources.index') }}"
+               class="{{ request()->routeIs('learning-resources.*') ? 'active' : '' }}">
+                <x-ui-icon name="book" /> Learning Resources
+            </a>
+        @endif
+
         @if(auth()->user()->hasPermission('examinations.view'))
             <a href="{{ route('examinations.index') }}"
                class="{{ request()->routeIs('examinations.*') ? 'active' : '' }}">
@@ -173,7 +183,13 @@
     {{-- Admin Profile --}}
     <div class="sidebar-bottom">
 
-        <div class="admin-profile">
+        @if($canViewProfile)
+            <a href="{{ route('profile.edit') }}"
+               class="admin-profile admin-profile-link"
+               aria-label="Open profile for {{ auth()->user()->name }}">
+        @else
+            <div class="admin-profile">
+        @endif
 
             <div class="admin-avatar">
                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
@@ -184,7 +200,30 @@
                 <small>{{ auth()->user()->email }}</small>
             </div>
 
-        </div>
+        @if($canViewProfile)
+            </a>
+        @else
+            </div>
+        @endif
+
+        @if(auth()->user()->hasAnyRole(['super-admin']))
+            <a href="{{ route('roles.index') }}"
+               class="sidebar-quick-link {{ request()->routeIs('roles.*') ? 'active' : '' }}"
+               @if(request()->routeIs('roles.*')) aria-current="page" @endif
+               aria-label="Manage roles and permissions">
+                <x-ui-icon name="sitemap" />
+                Roles &amp; Permissions
+            </a>
+        @endif
+
+        @if($canViewProfile)
+            <a href="{{ route('profile.edit') }}"
+               class="sidebar-quick-link {{ request()->routeIs('profile.*') ? 'active' : '' }}"
+               @if(request()->routeIs('profile.*')) aria-current="page" @endif>
+                <x-ui-icon name="user" />
+                My Profile
+            </a>
+        @endif
 
         <form action="{{ route('admin.logout') }}" method="POST">
             @csrf

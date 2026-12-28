@@ -1,0 +1,66 @@
+user_intent:
+  raw_request: "Make the existing Laravel 12 + Blade + Vite application professional, secure, and usable; add learning resources and true/false/MCQ quizzes while preserving existing behavior and data."
+  inferred_acceptance:
+    - "Laravel 12 server routes, Blade views, authentication, middleware, URLs, and existing features remain"
+    - "Super Admin alone controls role and permission management"
+    - "Teachers publish resources and quizzes only for their assigned course scope"
+    - "Students access only enrolled published resources and quizzes"
+    - "New records use additive reversible migrations"
+    - "Bootstrap 5.3 responsive accessibility changes preserve the existing brand"
+  cleanup_required: false
+strategy: phased
+runtime_reachable:
+  - routes/web.php
+  - bootstrap/app.php
+  - app/Http/Middleware/
+  - app/Http/Controllers/
+  - app/Models/
+  - app/Services/AcademicScope.php
+  - resources/views/
+  - public/assets/bootstrap-5.3.9-dist/
+  - database/migrations/
+must_rewrite:
+  - path: routes/web.php
+    reason: "Add/repair profile, role-permission, and learning-resource routes while preserving existing route names and middleware."
+  - path: bootstrap/app.php
+    reason: "Preserve authentication and security middleware; add only the necessary authorization/role wiring."
+  - path: app/Http/Controllers/RoleManagementController.php
+    reason: "Wire and verify the existing Super Admin-only role/permission worktree controller."
+  - path: app/Http/Controllers/ProfileController.php
+    reason: "Wire and verify the existing profile worktree controller."
+  - path: app/Http/Controllers/AnnouncementController.php
+    reason: "Complete secure learning-resource-compatible attachment and download behavior; preserve existing notification behavior."
+  - path: app/Http/Controllers/QuizController.php
+    reason: "Preserve quiz behavior while enforcing course scope and restricting question types to MCQ and true/false where required."
+  - path: app/Models/Quiz.php
+    reason: "Keep existing quiz persistence and relationships compatible with any additive resource/quiz changes."
+  - path: app/Services/AcademicScope.php
+    reason: "Existing lecturer/HOD/admin enrollment and course scope must be reused for resource and quiz authorization."
+  - path: resources/views/layouts/app.blade.php
+    reason: "Preserve the Blade layout and Bootstrap 5.3 shell while completing accessible responsive redesign."
+  - path: resources/views/components/sidebar.blade.php
+    reason: "Preserve role-aware navigation while exposing newly authorized core flows."
+  - path: database/migrations/
+    reason: "Add reversible learning-resource and quiz-support tables/columns only; do not reset or replace existing tables."
+copy_as_is:
+  - app/Models/User.php
+  - app/Models/Role.php
+  - app/Models/Permission.php
+  - app/Models/CourseOffering.php
+  - app/Models/Enrollment.php
+  - app/Models/Student.php
+  - app/Models/QuizQuestion.php
+  - app/Models/QuizAttempt.php
+  - app/Models/QuizResponse.php
+  - public/assets/bootstrap-5.3.9-dist/
+legacy_allowed_to_remain:
+  - app/Http/Controllers/AdminController.php
+  - app/Http/Controllers/Controller.php
+  - resources/views/component/
+defer_cleanup:
+  - "Do not remove legacy AdminController or old component partials unless later runtime evidence proves they are unreachable."
+  - "Do not replace Tailwind/Vite setup solely for visual redesign; preserve server-rendered routes and add Bootstrap consistently."
+full_rewrite_reason: null
+implementation_rule: >
+  Implementation scope is must_rewrite plus necessary new files; preserve copy_as_is and legacy_allowed_to_remain.
+  Do not infer rewrite scope from every source_anchor or every framework file.

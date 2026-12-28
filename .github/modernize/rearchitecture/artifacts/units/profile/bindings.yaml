@@ -1,0 +1,4 @@
+unit: profile
+bindings:
+  - {type: route-declaration, name: "profile.edit/profile.update", source_loc: "app/Http/Controllers/ProfileController.php:11", target: "ProfileController", must_appear_in_target: false, notes: "Worktree controller exists; route declarations are missing and must be added."}
+runtime_config: []

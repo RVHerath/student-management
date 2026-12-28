@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color" content="#f3f5f6">
+    <meta name="theme-color" content="#071a2c">
 
     <title>Sign In | StudentHub</title>
 
     <link rel="stylesheet" href="{{ asset('assets/bootstrap-5.3.9-dist/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/shared/auth.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/auth.css') }}?v=6">
     @include('components.sweetalert-styles')
 </head>
 <body>
@@ -63,7 +63,7 @@
             <!-- LOGIN FORM -->
             <form action="{{ route('admin.authenticate') }}"
                   method="POST"
-                  autocomplete="on">
+                  autocomplete="off">
 
                 @csrf
 
@@ -76,7 +76,7 @@
                         id="vs-email"
                         name="email"
                         type="email"
-                        autocomplete="username"
+                        autocomplete="off"
                         placeholder="name@university.edu"
                         required
                         autofocus
@@ -95,7 +95,7 @@
                             id="vs-pw"
                             name="password"
                             type="password"
-                            autocomplete="current-password"
+                            autocomplete="off"
                             placeholder="Password"
                             required
                         >

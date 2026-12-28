@@ -1,0 +1,4 @@
+unit: timetable
+bindings:
+  - {type: route-declaration, name: "timetable view/manage routes", source_loc: "routes/web.php:143", target: "TimetableController", must_appear_in_target: true, notes: "Preserve permission split."}
+runtime_config: []

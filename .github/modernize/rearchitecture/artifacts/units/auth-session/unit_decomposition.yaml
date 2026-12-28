@@ -1,0 +1,4 @@
+unit: auth-session
+commit: false
+candidate_splits:
+  - {id: "app/Http/Controllers/AuthController.php:22-71", drivers: [concern_split], rationale: "Credential verification and role-routing are separate authorization concerns.", source_slice: {file: "app/Http/Controllers/AuthController.php", lines: [22, 71]}}

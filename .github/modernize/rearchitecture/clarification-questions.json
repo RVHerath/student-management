@@ -1,0 +1,618 @@
+{
+  "schema": "clarification-questions/v1",
+  "generated_at": "2026-12-28T04:56:47Z",
+  "user_input": "hodai me meke super admin kiyala eyata puluwan meke siyalla role permission contrall karanna ita passe thawa admin kenek hadala eyata role permission nehe anith dewal puluwan ita passe thawa ona teacherta puluwan wenna ona pdf word execel file links photos upload karala student balanna puluwan wenna ona thawa quiess dunnama eww studenta balan puluwan wenna ona,quiss walata easy true fales mcq wage dewal hadan puluwan wenna ona me project eka profetional widiyata hadalath ona secury peththath hoda wenna ona meke ona nethi dewal ain karala meke project eke update wena dewal database eke save wenna ona mekenna behe aye ita passe meka color lassanata hada neo light widiyata unath jkamak ne lassana photos add karala carts wala 3d look ekak dila ewwatath photo add karala back groud ekatath lassana photo add karala lassana proffetional lokk ekka hadala hariyata sturer ekath hadala lassana output ekk ona oya full acess aran karanna mek",
+  "title": "StudentHub learning features and professional redesign",
+  "assessment_snapshot": {
+    "intro": "The workspace contains an existing Laravel student-management application, and the request adds role-based administration, learning resources, quizzes, security work, persistence, and a visual refresh:",
+    "bullets": [
+      "Laravel Framework 12 with Blade-rendered pages, Laravel web routes, and existing role/permission models and seeders.",
+      "The frontend uses Vite and Tailwind CSS 4, with local Bootstrap assets also present; no dedicated UI component library is declared in package.json.",
+      "The existing app has a MySQL-backed database and already includes student, staff, role, permission, and academic feature areas.",
+      "Requested outcomes include Super Admin control of roles/permissions, a restricted Admin role, teacher-uploaded resources (documents, links, photos), student-visible quizzes, true/false and MCQ authoring, secure handling, persistent data, and a polished light/neumorphic visual style."
+    ]
+  },
+  "proposed_outcome": "Evolve the existing application in place without losing current student or academic data. Preserve Laravel authentication and existing routes unless explicitly approved otherwise; make Super Admin the only role that can manage roles and permissions, while Admin can manage other permitted operations. Let teachers securely publish authorized PDF/Word/Excel files, links, and photos for the relevant students, and author student-visible true/false and MCQ quizzes. Persist application records in the existing database, validate and authorize all uploads and access, and refresh the UI into a responsive, accessible light/neo-light design with polished cards and suitable imagery using the approved frontend approach.",
+  "scope": [
+    "frontend",
+    "backend",
+    "generic"
+  ],
+  "status": "answered",
+  "questions": [
+    {
+      "id": "F1",
+      "kit": "frontend",
+      "field": "target.framework",
+      "title": "Frontend framework",
+      "question": "Should the UI work stay on the detected Laravel Blade + Vite/Tailwind CSS 4 stack, or should the frontend move to a separate framework?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "Preserve Laravel Blade + Vite + Tailwind CSS 4",
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "Preserve Laravel Blade + Vite + Tailwind CSS 4",
+      "answer": {
+        "value": "Preserve Laravel Blade + Vite + Tailwind CSS 4",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve Laravel Blade + Vite + Tailwind CSS 4",
+          "label": "Preserve current stack (Recommended)"
+        },
+        {
+          "value": "React frontend with Laravel backend",
+          "label": "React frontend with Laravel backend"
+        },
+        {
+          "value": "Vue frontend with Laravel backend",
+          "label": "Vue frontend with Laravel backend"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F2",
+      "kit": "frontend",
+      "field": "target.component_library",
+      "title": "UI component approach",
+      "question": "Which component library or component approach should be used for the redesigned pages?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "Custom accessible Blade components using Tailwind CSS 4",
+      "default": null,
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "Bootstrap 5.3 components",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Custom accessible Blade components using Tailwind CSS 4",
+          "label": "Custom Blade components + Tailwind CSS 4 (Recommended)"
+        },
+        {
+          "value": "Bootstrap 5.3 components",
+          "label": "Bootstrap 5.3 components"
+        },
+        {
+          "value": "Introduce a different component library",
+          "label": "Introduce a different component library"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F3",
+      "kit": "frontend",
+      "field": "visual.screenshots",
+      "title": "Current UI references",
+      "question": "Provide screenshots or a browser URL for the current pages that should be redesigned. If you have no references, say that implementation may proceed by inspecting the running app and existing views.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": null,
+      "default": null,
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "Proceed by inspecting the existing running application, Laravel Blade views, layouts, CSS files, assets, and current routes.  Use the existing application as the primary reference. Preserve all existing functionality while improving the visual design, usability, and consistency.  Do not remove or replace existing features.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text"
+    },
+    {
+      "id": "F4",
+      "kit": "frontend",
+      "field": "visual.design_system",
+      "title": "Visual design direction",
+      "question": "Confirm the design system: should the redesign use a clean light/neo-light look, subtle 3D card depth, and relevant imagery, with accessible colors and tokens derived from the existing project? Provide a brand guide or color values if you have them.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "Light neo-light design with subtle card depth; derive accessible palette/tokens from existing brand assets",
+      "default": "match existing pixel-by-pixel using extracted CSS custom properties",
+      "prefilled": true,
+      "prefilled_value": "Light neo-light design with subtle card depth; derive accessible palette/tokens from existing brand assets",
+      "answer": {
+        "value": "Light neo-light design with subtle card depth; derive accessible palette/tokens from existing brand assets",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Light neo-light design with subtle card depth; derive accessible palette/tokens from existing brand assets",
+          "label": "Light neo-light using existing branding (Recommended)"
+        },
+        {
+          "value": "Keep the existing visual system and only improve consistency",
+          "label": "Keep existing visual system"
+        },
+        {
+          "value": "I will provide a Figma, brand guide, or design-token source",
+          "label": "I will provide design references"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F5",
+      "kit": "frontend",
+      "field": "compliance.accessibility",
+      "title": "Accessibility target",
+      "question": "What accessibility standard should the refreshed UI target?",
+      "importance": "recommended",
+      "impact": 4,
+      "recommended": "WCAG 2.1 AA",
+      "default": "WCAG 2.1 AA",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "WCAG 2.2 AA",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "WCAG 2.1 AA",
+          "label": "WCAG 2.1 AA (Recommended default)"
+        },
+        {
+          "value": "WCAG 2.2 AA",
+          "label": "WCAG 2.2 AA"
+        },
+        {
+          "value": "No formal target",
+          "label": "No formal target"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F6",
+      "kit": "frontend",
+      "field": "compatibility.browsers",
+      "title": "Supported browsers",
+      "question": "Which browsers and versions should the UI support?",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": "Modern evergreen browsers, latest two major versions",
+      "default": "modern evergreen (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "modern evergreen (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Modern evergreen browsers, latest two major versions",
+          "label": "Chrome, Firefox, Safari, and Edge — latest 2 (Recommended default)"
+        },
+        {
+          "value": "Modern evergreen browsers only",
+          "label": "Modern evergreen browsers"
+        },
+        {
+          "value": "Include older or organization-managed browsers",
+          "label": "Include older/managed browsers"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F7",
+      "kit": "frontend",
+      "field": "responsive.breakpoints",
+      "title": "Responsive layout",
+      "question": "What responsive approach should pages use across phones, tablets, and desktops?",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": "Mobile-first using existing breakpoints",
+      "default": "mobile-first using existing breakpoints detected from codebase",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "mobile-first using existing breakpoints detected from codebase",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Mobile-first using existing breakpoints",
+          "label": "Mobile-first; retain existing breakpoints (Recommended default)"
+        },
+        {
+          "value": "Desktop-first",
+          "label": "Desktop-first"
+        },
+        {
+          "value": "Desktop-only",
+          "label": "Desktop-only"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F8",
+      "kit": "frontend",
+      "field": "i18n.locales",
+      "title": "UI languages",
+      "question": "Which languages should be supported in the UI after the redesign?",
+      "importance": "optional",
+      "impact": 2,
+      "recommended": "Preserve current UI locales",
+      "default": "preserve current locales; keep existing i18n library if present",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "preserve current locales; keep existing i18n library if present",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve current UI locales",
+          "label": "Preserve current locales (Recommended default)"
+        },
+        {
+          "value": "English and Sinhala",
+          "label": "English and Sinhala"
+        },
+        {
+          "value": "English only",
+          "label": "English only"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F9",
+      "kit": "frontend",
+      "field": "state_mgmt.preference",
+      "title": "Frontend state management",
+      "question": "Do you have a preference for client-side state management?",
+      "importance": "optional",
+      "impact": 2,
+      "recommended": "Preserve existing pattern and use minimal client-side state",
+      "default": "preserve existing pattern if identifiable; otherwise recommend minimal (component state + server-state library)",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "preserve existing pattern if identifiable; otherwise recommend minimal (component state + server-state library)",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve existing pattern and use minimal client-side state",
+          "label": "Preserve existing pattern (Recommended default)"
+        },
+        {
+          "value": "Add a state-management library",
+          "label": "Add a state-management library"
+        },
+        {
+          "value": "Use server-driven pages only where possible",
+          "label": "Prefer server-driven pages"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F10",
+      "kit": "frontend",
+      "field": "routing.preference",
+      "title": "Page routing",
+      "question": "Should the application preserve Laravel's current server-rendered routes, or introduce client-side SPA routing?",
+      "importance": "optional",
+      "impact": 2,
+      "recommended": "Preserve existing Laravel web routes",
+      "default": "use the de-facto router for the chosen target framework",
+      "prefilled": true,
+      "prefilled_value": "Preserve existing Laravel web routes",
+      "answer": {
+        "value": "Preserve Laravel server-side routes. Do not introduce SPA routing. Maintain existing URLs, middleware, authentication redirects, and navigation behavior.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve existing Laravel web routes",
+          "label": "Preserve Laravel routes (Recommended default)"
+        },
+        {
+          "value": "Introduce a client-side SPA router",
+          "label": "Introduce an SPA router"
+        },
+        {
+          "value": "Use the router required by a different frontend framework",
+          "label": "Use the chosen framework's router"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B1",
+      "kit": "backend",
+      "field": "target.framework",
+      "title": "Backend framework",
+      "question": "Should backend work stay on the detected Laravel Framework 12 stack?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "Preserve Laravel Framework 12",
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "Preserve Laravel Framework 12",
+      "answer": {
+        "value": "Preserve Laravel Framework 12",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve Laravel Framework 12",
+          "label": "Preserve Laravel 12 (Recommended)"
+        },
+        {
+          "value": "Upgrade Laravel in place after compatibility assessment",
+          "label": "Assess and upgrade Laravel in place"
+        },
+        {
+          "value": "Move backend to another framework",
+          "label": "Move to another framework"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B2",
+      "kit": "backend",
+      "field": "api.contract_preservation",
+      "title": "Existing route/API compatibility",
+      "question": "How should existing URLs, forms, and any external API contracts be handled while adding these features?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "must preserve",
+      "default": "must preserve",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "must preserve",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "must preserve",
+          "label": "Preserve existing routes and contracts (Recommended default)"
+        },
+        {
+          "value": "can break with versioning",
+          "label": "Breaking changes only with a new version"
+        },
+        {
+          "value": "can break",
+          "label": "Existing routes/contracts may be redesigned"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B3",
+      "kit": "backend",
+      "field": "data.migration_strategy",
+      "title": "Database and existing data",
+      "question": "How should schema changes and existing student/academic records be handled?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "in-place: additive migrations; preserve existing data",
+      "default": "TBD / assess in research phase",
+      "prefilled": true,
+      "prefilled_value": "in-place: additive migrations; preserve existing data",
+      "answer": {
+        "value": "Use in-place additive database migrations. Preserve all existing records, relationships, student information, academic records, uploaded files, and historical data.  Do not drop tables, reset the database, or delete existing records. Ensure all migrations are reversible where possible.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "in-place: additive migrations; preserve existing data",
+          "label": "In-place additive migrations; preserve records (Recommended)"
+        },
+        {
+          "value": "dual-write",
+          "label": "Build a second schema and dual-write"
+        },
+        {
+          "value": "new schema",
+          "label": "Create a new schema and migrate data"
+        },
+        {
+          "value": "TBD / assess in research phase",
+          "label": "Assess before deciding"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B4",
+      "kit": "backend",
+      "field": "auth.framework",
+      "title": "Authentication and authorization",
+      "question": "Should the application retain Laravel authentication and its current role/permission system, strengthening authorization checks for each new feature?",
+      "importance": "recommended",
+      "impact": 5,
+      "recommended": "Preserve Laravel auth and strengthen current role/permission checks",
+      "default": "preserve existing auth mechanism; detect from codebase",
+      "prefilled": true,
+      "prefilled_value": "Preserve Laravel auth and strengthen current role/permission checks",
+      "answer": {
+        "value": "Preserve and strengthen the existing Laravel authentication, roles, permissions, middleware, and authorization system.  Maintain all existing user roles and permissions. Ensure every new feature has appropriate authorization checks. Do not bypass existing security controls.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve Laravel auth and strengthen current role/permission checks",
+          "label": "Preserve and strengthen current system (Recommended)"
+        },
+        {
+          "value": "Add an external identity provider",
+          "label": "Add an external identity provider"
+        },
+        {
+          "value": "Replace the current authentication system",
+          "label": "Replace authentication"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B5",
+      "kit": "backend",
+      "field": "nfr.sla",
+      "title": "Performance and availability targets",
+      "question": "Are there specific response-time, user-load, or availability targets?",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": "Match current production baseline; no regression",
+      "default": "match current production baseline; no regression",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "Match or improve current application performance without regressions.  Optimize database queries, image loading, frontend assets, caching, and page rendering. Maintain existing functionality and ensure the application works reliably under normal expected usage.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Match current production baseline; no regression",
+          "label": "Match current behavior; no regression (Recommended default)"
+        },
+        {
+          "value": "I will provide concrete targets",
+          "label": "I will provide concrete targets"
+        },
+        {
+          "value": "No defined targets",
+          "label": "No defined targets"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "G1",
+      "kit": "generic",
+      "field": "success.definition",
+      "title": "Definition of done",
+      "question": "Confirm what success means: Super Admin alone controls roles/permissions; Admin can use permitted operations but cannot manage roles/permissions; teachers publish securely authorized resources and true/false/MCQ quizzes for their students; student data/resources/quizzes are correctly scoped; changes persist; the UI is professional, responsive, accessible, and existing data/features remain intact.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": null,
+      "default": "feature parity with the current system; all existing user-facing behaviors preserved",
+      "prefilled": true,
+      "prefilled_value": "Super Admin alone controls roles/permissions; Admin can use permitted operations but cannot manage roles/permissions; teachers publish securely authorized resources and true/false/MCQ quizzes for their students; student data/resources/quizzes are correctly scoped; changes persist; the UI is professional, responsive, accessible, and existing data/features remain intact.",
+      "answer": {
+        "value": "Super Admin alone controls roles/permissions; Admin can use permitted operations but cannot manage roles/permissions; teachers publish securely authorized resources and true/false/MCQ quizzes for their students; student data/resources/quizzes are correctly scoped; changes persist; the UI is professional, responsive, accessible, and existing data/features remain intact.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text"
+    },
+    {
+      "id": "G2",
+      "kit": "generic",
+      "field": "out_of_scope",
+      "title": "Out-of-scope boundaries",
+      "question": "List anything that must not be changed, removed, or redesigned. If there are no exclusions, the implementation will infer boundaries from the existing project structure.",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": null,
+      "default": "no explicit exclusions; agent will infer from project structure",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "The following areas must not be changed, removed, or redesigned without explicit approval:\n\n1. **Existing functionality:** Do not remove, disable, or simplify any existing features, modules, workflows, or business logic.\n2. **Database:** Do not delete, reset, truncate, or overwrite existing database tables or records.\n3. **Authentication:** Do not replace the existing Laravel authentication system.\n4. **Roles and permissions:** Do not remove or rename existing roles, permissions, or authorization rules.\n5. **Routes:** Do not unnecessarily change existing URLs, route names, middleware, or route behavior.\n6. **Student and academic records:** Preserve all student profiles, registration numbers, faculties, departments, degree programs, courses, enrollments, attendance, examination records, and historical data.\n7. **Existing integrations:** Do not break email services, file uploads, notifications, or other working integrations.\n8. **Brand identity:** Maintain the existing brand identity and core color palette while modernizing the visual presentation.\n9. **Technology stack:** Do not replace Laravel 12, Blade, Vite, or the existing frontend architecture.\n10. **Security:** Do not weaken validation, CSRF protection, authentication, authorization, or other security measures.\n11. **Environment configuration:** Do not overwrite or expose existing environment variables, credentials, or sensitive configuration.\n12. **Existing working features:** Do not modify backend behavior just to achieve visual improvements.\n\n**Allowed changes:**\n- Complete UI/UX redesign.\n- Improved layouts, typography, colors, spacing, and responsive behavior.\n- Modern dashboard designs and reusable UI components.\n- Better navigation and accessibility.\n- Frontend performance improvements.\n\nAny change that could affect existing functionality, data integrity, security, or business logic must be discussed and approved before implementation.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text"
+    },
+    {
+      "id": "G3",
+      "kit": "generic",
+      "field": "existing_tests.posture",
+      "title": "Existing test policy",
+      "question": "What should happen if an existing test fails after the changes?",
+      "importance": "recommended",
+      "impact": 4,
+      "recommended": "must pass",
+      "default": "must pass",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "must pass",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "must pass",
+          "label": "All existing tests must pass (Recommended default)"
+        },
+        {
+          "value": "can rewrite",
+          "label": "Tests may be rewritten with equivalent coverage"
+        },
+        {
+          "value": "ignore",
+          "label": "Ignore existing tests and create new coverage"
+        },
+        {
+          "value": "partial: identify required suites",
+          "label": "Only specified suites must pass"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "G5",
+      "kit": "generic",
+      "field": "constraints.additional",
+      "title": "Additional constraints",
+      "question": "Add any requirements, exclusions, dependencies, compliance rules, or operational constraints not covered above.",
+      "importance": "optional",
+      "impact": 2,
+      "recommended": null,
+      "default": "None beyond the decisions listed in this specification.",
+      "prefilled": true,
+      "prefilled_value": "None beyond the decisions listed in this specification.",
+      "answer": {
+        "value": "None beyond the decisions listed in this specification.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text"
+    }
+  ]
+}

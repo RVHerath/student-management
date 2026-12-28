@@ -6,14 +6,17 @@ use App\Models\Announcement;
 use App\Models\AnnouncementRead;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use RuntimeException;
+use Throwable;
 
 class AnnouncementController extends Controller
 {
     public function index()
     {
         $user = auth()->user();
-        $announcements = $this->accessibleAnnouncements($user)
+        $announcements = Announcement::query()->visibleTo($user)
             ->with(['creator', 'reads' => fn ($query) => $query->where('user_id', $user->id)])
             ->latest('published_at')
             ->paginate(15);
@@ -39,22 +42,77 @@ class AnnouncementController extends Controller
                 'integer',
                 Rule::exists('users', 'id')->where('status', 'active'),
             ],
+            'attachment' => [
+                'nullable',
+                'file',
+                'mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png,webp',
+                'max:20480',
+            ],
         ]);
 
-        Announcement::create([
-            ...$validated,
-            'created_by' => auth()->id(),
-            'target_user_id' => $validated['audience'] === 'individual' ? $validated['target_user_id'] : null,
-            'published_at' => now(),
-        ]);
+        $uploadedFile = $request->file('attachment');
+        $path = null;
+        $filename = null;
+        if ($uploadedFile) {
+            $path = Storage::disk('local')->putFile('announcements', $uploadedFile);
+            if (! is_string($path) || $path === '') {
+                throw new RuntimeException('The announcement attachment could not be stored.');
+            }
+
+            $filename = preg_replace(
+                '/[\x00-\x1F\x7F]/',
+                '',
+                basename(str_replace('\\', '/', $uploadedFile->getClientOriginalName()))
+            );
+            $filename = mb_substr($filename ?: 'announcement-attachment', 0, 255);
+        }
+
+        try {
+            Announcement::create([
+                'title' => $validated['title'],
+                'body' => $validated['body'],
+                'audience' => $validated['audience'],
+                'created_by' => auth()->id(),
+                'target_user_id' => $validated['audience'] === 'individual' ? $validated['target_user_id'] : null,
+                'attachment_path' => $path,
+                'attachment_name' => $filename,
+                'published_at' => now(),
+            ]);
+        } catch (Throwable $exception) {
+            if ($path !== null) {
+                Storage::disk('local')->delete($path);
+            }
+
+            throw $exception;
+        }
 
         return redirect()->route('notifications.index')->with('success', 'Announcement published.');
+    }
+
+    public function attachment(Announcement $announcement)
+    {
+        $user = auth()->user();
+        $accessible = Announcement::query()->visibleTo($user)
+            ->whereKey($announcement->id)
+            ->first();
+
+        abort_unless(
+            $accessible
+                && is_string($accessible->attachment_path)
+                && Storage::disk('local')->exists($accessible->attachment_path),
+            404
+        );
+
+        return Storage::disk('local')->download(
+            $accessible->attachment_path,
+            $accessible->attachment_name ?? 'announcement-attachment'
+        );
     }
 
     public function markRead(Announcement $announcement)
     {
         $user = auth()->user();
-        abort_unless($this->accessibleAnnouncements($user)->whereKey($announcement->id)->exists(), 404);
+        abort_unless(Announcement::query()->visibleTo($user)->whereKey($announcement->id)->exists(), 404);
 
         AnnouncementRead::updateOrCreate(
             ['announcement_id' => $announcement->id, 'user_id' => $user->id],
@@ -64,21 +122,4 @@ class AnnouncementController extends Controller
         return back()->with('success', 'Notification marked as read.');
     }
 
-    private function accessibleAnnouncements(User $user)
-    {
-        $isAdministrator = $user->hasAnyRole(['super-admin', 'admin']);
-        $isStudent = $user->hasAnyRole(['student']);
-        $audiences = $isAdministrator
-            ? ['all', 'students', 'staff']
-            : ($isStudent ? ['all', 'students'] : ['all', 'staff']);
-
-        return Announcement::query()
-            ->whereNotNull('published_at')
-            ->where(function ($query) use ($user, $audiences) {
-                $query->where('target_user_id', $user->id)
-                    ->orWhere(function ($broadcast) use ($audiences) {
-                        $broadcast->whereNull('target_user_id')->whereIn('audience', $audiences);
-                    });
-            });
-    }
 }

@@ -20,6 +20,7 @@ class User extends Authenticatable
         'email',
         'password',
         'department_id',
+        'profile_photo_path',
     ];
 
     protected $hidden = [

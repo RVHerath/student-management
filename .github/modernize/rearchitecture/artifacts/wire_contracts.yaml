@@ -1,0 +1,83 @@
+contracts:
+  - name: login
+    unit: auth-session
+    type: rest
+    stability: frozen
+    source_loc: "routes/web.php:326"
+    contract:
+      method: "GET /login"
+      path: "/login"
+      request: "none"
+      response: "login Blade view or role dashboard redirect"
+      error: "guest redirect /login"
+      auth: "guest"
+    target_contract:
+      method: "GET /login"
+      notes: "Preserve route name admin.login and role-aware post-login redirect."
+    semantic_divergence: []
+  - name: authenticate
+    unit: auth-session
+    type: rest
+    stability: frozen
+    source_loc: "routes/web.php:329"
+    contract:
+      method: "POST /login"
+      path: "/login"
+      request: "email, password, optional remember"
+      response: "password change or role dashboard redirect"
+      error: "validation errors; 5 attempts/900 seconds throttle"
+      auth: "guest"
+    target_contract:
+      method: "POST /login"
+      notes: "Preserve route name admin.authenticate and active-account status constraint."
+    semantic_divergence: []
+  - name: protected-route-envelope
+    unit: global
+    type: rest
+    stability: frozen
+    source_loc: "routes/web.php:32"
+    contract:
+      method: "all protected routes"
+      path: "existing named routes"
+      request: "CSRF for mutating Blade forms"
+      response: "Blade view or redirect"
+      error: "401 guest, 403 authorization, validation redirects"
+      auth: "auth + active + password.changed + prevent.back"
+    target_contract:
+      method: "Preserve route middleware stack"
+      notes: "Do not remove existing middleware aliases or route URLs."
+    semantic_divergence: []
+  - name: quiz-api
+    unit: quizzes
+    type: rest
+    stability: frozen
+    source_loc: "routes/web.php:83"
+    contract:
+      method: "GET /quizzes; POST /quizzes/{quiz}/attempts; POST /quiz-attempts/{quizAttempt}/submit"
+      path: "named quiz routes"
+      request: "quiz fields and question response map"
+      response: "Blade views and redirects"
+      error: "403 scope denial; 404 unpublished quiz; validation redirect"
+      auth: "permission:quizzes.view/manage plus student enrollment"
+    target_contract:
+      method: "Preserve existing named routes"
+      notes: "Add MCQ/true-false validation without changing existing attempt and result contracts."
+    semantic_divergence:
+      - {field: "correct_answer", issue: "true/false values must be normalized to true/false; MCQ answer must exactly match an option.", source_loc: "app/Http/Controllers/QuizController.php:220"}
+  - name: learning-resource-download
+    unit: announcements
+    type: file
+    stability: must_preserve
+    source_loc: "database/migrations/2026_12_21_000000_add_attachment_to_announcements.php:13"
+    contract:
+      method: "notification attachment download"
+      path: "existing private route to be named notifications.attachment"
+      request: "authenticated resource id"
+      response: "authorized file stream/download"
+      error: "403 out of scope; 404 missing/unpublished"
+      auth: "authenticated + resource audience/enrollment checks"
+    target_contract:
+      method: "GET private signed/application route"
+      notes: "Store private files outside public disk; serve only through an authorized controller route."
+    semantic_divergence:
+      - {field: "stored name vs original name", issue: "Store generated path/key separately from the original download name.", source_loc: "database/migrations/2026_12_21_000000_add_attachment_to_announcements.php:13"}

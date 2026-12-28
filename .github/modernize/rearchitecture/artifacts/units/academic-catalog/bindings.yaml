@@ -1,0 +1,4 @@
+unit: academic-catalog
+bindings:
+  - {type: route-declaration, name: "courses/faculties/departments/degree-programs routes", source_loc: "routes/web.php:42", target: "catalog controllers", must_appear_in_target: true, notes: "Preserve view/manage permission split."}
+runtime_config: []

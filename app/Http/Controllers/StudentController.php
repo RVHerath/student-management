@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Role;
 use App\Models\Student;
+use App\Models\StudentActivity;
 use App\Models\User;
 use App\Notifications\StudentAccountApproved;
 use App\Services\PasswordSetupLinkSender;
@@ -70,6 +71,11 @@ class StudentController extends Controller
 
             $user->student()->save($student);
             $user->roles()->syncWithoutDetaching([$studentRole->id]);
+            StudentActivity::create([
+                'student_id' => $student->id,
+                'actor_id' => auth()->id(),
+                'event_type' => 'registered',
+            ]);
         });
 
         return redirect()->route('dashboard')
@@ -101,7 +107,17 @@ class StudentController extends Controller
         );
 
         $wasPending = $student->user->status === 'pending';
-        $student->user->forceFill(['status' => 'active'])->save();
+        DB::transaction(function () use ($student, $wasPending) {
+            $student->user->forceFill(['status' => 'active'])->save();
+
+            if ($wasPending) {
+                StudentActivity::create([
+                    'student_id' => $student->id,
+                    'actor_id' => auth()->id(),
+                    'event_type' => 'account_approved',
+                ]);
+            }
+        });
 
         if ($wasPending && ! $this->sendApprovalEmail($student->user)) {
             return redirect()->route('student-accounts.pending')
@@ -188,6 +204,11 @@ class StudentController extends Controller
             $student->name = $validated['name'];
             $student->email = $validated['email'];
             $student->save();
+            StudentActivity::create([
+                'student_id' => $student->id,
+                'actor_id' => auth()->id(),
+                'event_type' => 'updated',
+            ]);
         });
 
         return redirect()->route('dashboard')
@@ -219,6 +240,11 @@ class StudentController extends Controller
 
             $student->user->status = 'inactive';
             $student->user->save();
+            StudentActivity::create([
+                'student_id' => $student->id,
+                'actor_id' => auth()->id(),
+                'event_type' => 'withdrawn',
+            ]);
         });
 
         return redirect()->route('dashboard')

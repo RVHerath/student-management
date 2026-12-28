@@ -1,0 +1,4 @@
+unit: dashboards
+commit: false
+candidate_splits:
+  - {id: "app/Http/Controllers/DashboardController.php:15-212", drivers: [concern_split], rationale: "Admin, staff, and student dashboards are distinct role portals.", source_slice: {file: "app/Http/Controllers/DashboardController.php", lines: [15, 212]}}

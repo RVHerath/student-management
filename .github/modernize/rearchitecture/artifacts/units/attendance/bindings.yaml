@@ -1,0 +1,4 @@
+unit: attendance
+bindings:
+  - {type: route-declaration, name: "attendance view/mark routes", source_loc: "routes/web.php:68", target: "AttendanceController", must_appear_in_target: true, notes: "Preserve view and mark permissions."}
+runtime_config: []

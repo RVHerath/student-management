@@ -1,0 +1,10 @@
+unit: profile
+side_effects:
+  - {source_loc: "app/Http/Controllers/ProfileController.php:20", effect: "update name/email/profile photo and optionally delete old photo", must_preserve: true}
+branches:
+  - {source_loc: "app/Http/Controllers/ProfileController.php:20", condition: "remove_photo request", behavior: "delete existing photo and clear profile_photo_path", must_preserve: true}
+error_paths:
+  - {source_loc: "app/Http/Controllers/ProfileController.php:20", trigger: "invalid image or duplicate email", outcome: "validation redirect with field errors", contract: "Laravel validation redirect", must_preserve: true}
+concurrency:
+  model: sync
+  tx_boundary: {source_loc: "app/Http/Controllers/ProfileController.php:20", scope: "profile update plus file cleanup is not explicitly transaction-bound", isolation: "not specified", must_preserve: false}

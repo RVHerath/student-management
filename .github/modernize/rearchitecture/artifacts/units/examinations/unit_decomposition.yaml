@@ -1,0 +1,4 @@
+unit: examinations
+commit: false
+candidate_splits:
+  - {id: "app/Http/Controllers/ExaminationController.php:125-217", drivers: [concern_split], rationale: "Exam configuration and result publication are distinct workflows.", source_slice: {file: "app/Http/Controllers/ExaminationController.php", lines: [125, 217]}}

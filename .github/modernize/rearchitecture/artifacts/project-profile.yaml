@@ -1,0 +1,49 @@
+project:
+  scope_path: "."
+  loc: 71704
+  languages: [PHP, JavaScript, CSS]
+  git: true
+  structure:
+    app: "Laravel application code"
+    bootstrap: "Laravel bootstrap and cache"
+    config: "Application configuration"
+    database: "Migrations and database assets"
+    public: "Web entry point and public assets"
+    resources: "Blade views and frontend assets"
+    routes: "Server-side route definitions"
+    storage: "Application storage"
+    tests: "Automated tests"
+    vendor: "Installed PHP dependencies"
+  notes: "Existing Laravel 12 application using Blade and Vite; feature expansion and responsive Bootstrap UI requested. Recon excludes vendor and node_modules; working-tree changes must be preserved."
+
+assessment:
+  change_type: upgrade
+  rationale: |
+    The user requests substantial feature and UX/security improvements within the existing Laravel 12 + Blade + Vite application, preserving its routes, authentication, integrations, data, and existing behavior rather than replacing its technology stack.
+  transformations:
+    - fromStack: "Laravel + Blade + Vite"
+      fromStackVersion: "Laravel 12"
+      toStack: "Laravel + Blade + Vite + Bootstrap"
+      toStackVersion: "Laravel 12, Blade, Vite, Bootstrap 5.3"
+  grouping_needed: false
+  deep_planning: true
+
+progress_sync:
+  run_id: 11abbdcb-2d36-4457-a054-8615a3f276a8
+  grouping_mode: none
+  execution_mode: pending
+  plan_start_time: "2026-12-28T05:15:08Z"
+  plan_completed_time: pending
+  execution_start_time: "2026-12-28T05:29:08Z"
+  execution_completed_time: pending
+  validation_start_time: pending
+  validation_completed_time: pending
+  total_phases: 5
+  completed_phases: 1
+  total_modules: 10
+  completed_modules: 0
+  total_tasks: 6
+  completed_tasks: 1
+  total_commits: 0
+  build_verified: false
+  test_verified: false
