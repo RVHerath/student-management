@@ -23,18 +23,8 @@ class AnnouncementController extends Controller
             ->latest('published_at')
             ->paginate(15, ['*'], 'notifications_page');
 
-        $lectureNotes = Announcement::query()->visibleTo($user)
-            ->where(function ($query) {
-                $query->whereNotNull('attachment_path')
-                    ->orWhereNotNull('drive_url');
-            })
-            ->with(['creator', 'reads' => fn ($query) => $query->where('user_id', $user->id)])
-            ->latest('published_at')
-            ->paginate(15, ['*'], 'lecture_notes_page');
-
         return view('announcements.index', [
             'notifications' => $notifications,
-            'lectureNotes' => $lectureNotes,
             'canManage' => $user->hasPermission('notifications.manage'),
             'recipients' => $user->hasPermission('notifications.manage')
                 ? User::where('status', 'active')->orderBy('name')->get(['id', 'name', 'email'])

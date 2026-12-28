@@ -44,20 +44,7 @@
             <div class="hero-decoration" aria-hidden="true"><span class="hero-orbit"></span><span class="hero-orbit hero-orbit-two"></span><span class="hero-mark">SH</span></div>
         </header>
 
-        <!-- Visual welcome banner -->
-        <section class="dashboard-hero" aria-label="StudentHub welcome">
-            <div class="dashboard-hero-copy">
-                <span class="hero-kicker">YOUR UNIVERSITY, CONNECTED</span>
-                <h2>Everything your campus needs,<br>in one place.</h2>
-                <p>Stay on top of student records, academic activity and university services.</p>
-                <a href="#students" class="hero-link">Explore student records <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="hero-decoration" aria-hidden="true">
-                <span class="hero-orbit hero-orbit-one"></span>
-                <span class="hero-orbit hero-orbit-two"></span>
-                <span class="hero-mark">SH</span>
-            </div>
-        </section>
+
 
         <!-- Success Message -->
         @if(session('success'))
@@ -93,7 +80,12 @@
 
         @endif
 
-        <!-- University overview -->
+        <div class="dashboard-section-intro">
+            <div>
+                <h2>Campus overview</h2>
+                <p>Key student and academic program totals at a glance.</p>
+            </div>
+        </div>
         <section class="stats-container dashboard-kpis" aria-label="Student overview">
 
             <div class="stat-card">
@@ -149,9 +141,6 @@
                     <small>Available programs</small>
                 </div>
             </div>
-        </section>
-
-        <section class="stats-container dashboard-kpis" aria-label="Additional student statistics">
             <div class="stat-card">
                 <div class="stat-icon orange"><x-ui-icon name="user" /></div>
                 <div>
@@ -165,10 +154,12 @@
             </div>
         </section>
 
-        <section class="analytics-section">
+
+
+        <section class="analytics-section" aria-labelledby="analytics-title">
             <div class="section-header">
                 <div>
-                    <h2>Analytics Overview</h2>
+                    <h2 id="analytics-title">Student insights</h2>
                     <p>Student registrations and academic activity.</p>
                 </div>
                 <form action="{{ route('dashboard') }}" method="GET" class="chart-range-filter">
@@ -265,56 +256,7 @@
             </div>
         </section>
 
-        <!-- Quick actions and account overview -->
-        <section class="dashboard-tools-grid" aria-label="Dashboard tools">
-            <div class="analytics-card quick-actions-card">
-                <div class="dashboard-panel-heading">
-                    <div>
-                        <h3><x-ui-icon name="bolt" /> Quick Actions</h3>
-                        <p>Shortcuts to common university tasks.</p>
-                    </div>
-                </div>
-                <div class="quick-actions-list">
-                    @if(auth()->user()->hasPermission('students.create'))
-                        <a class="quick-action action-teal" href="{{ route('student.register') }}">
-                            <x-ui-icon name="user-plus" /><strong>Add Student</strong><small>Create a new student record</small>
-                        </a>
-                    @endif
-                    @if(auth()->user()->hasPermission('courses.view'))
-                        <a class="quick-action action-blue" href="{{ route('courses.index') }}">
-                            <x-ui-icon name="book" /><strong>Manage Courses</strong><small>View and manage courses</small>
-                        </a>
-                    @endif
-                    @if(auth()->user()->hasPermission('timetable.view'))
-                        <a class="quick-action action-purple" href="{{ route('timetable.index') }}">
-                            <x-ui-icon name="calendar" /><strong>View Timetable</strong><small>Check the class timetable</small>
-                        </a>
-                    @endif
-                    @if(auth()->user()->hasPermission('reports.view'))
-                        <a class="quick-action action-green" href="{{ route('reports.index') }}">
-                            <x-ui-icon name="chart" /><strong>View Reports</strong><small>Explore academic reports</small>
-                        </a>
-                    @endif
-                </div>
-            </div>
 
-            <div class="analytics-card account-overview-card">
-                <div class="dashboard-panel-heading">
-                    <div>
-                        <h3><x-ui-icon name="clock" /> Student Account Overview</h3>
-                        <p>Account access across linked student profiles.</p>
-                    </div>
-                    @if(auth()->user()->hasPermission('students.update'))
-                        <a class="dashboard-view-all" href="{{ route('student-accounts.pending') }}">Review <span aria-hidden="true">→</span></a>
-                    @endif
-                </div>
-                <div class="account-overview-list">
-                    <div><span class="account-status-dot is-active"></span><span>Active accounts</span><strong>{{ number_format($activeStudentAccounts) }}</strong></div>
-                    <div><span class="account-status-dot is-pending"></span><span>Pending approval</span><strong>{{ number_format($pendingStudentAccounts) }}</strong></div>
-                    <div><span class="account-status-dot is-inactive"></span><span>Inactive accounts</span><strong>{{ number_format($inactiveStudentAccounts) }}</strong></div>
-                </div>
-            </div>
-        </section>
 
         <section class="dashboard-recent-activity" aria-labelledby="recent-activity-title">
             <div class="section-header">
