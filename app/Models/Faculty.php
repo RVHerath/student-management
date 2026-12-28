@@ -12,10 +12,19 @@ class Faculty extends Model
         'code',
         'description',
         'status',
+        'dean_name',
+        'email',
+        'phone',
+        'logo',
     ];
 
     public function departments(): HasMany
     {
         return $this->hasMany(Department::class);
+    }
+
+    public function audits(): HasMany
+    {
+        return $this->hasMany(FacultyAudit::class);
     }
 }

@@ -70,7 +70,8 @@
             </div>
 
             <form action="{{ route('faculties.store') }}"
-                  method="POST">
+                  method="POST"
+                  enctype="multipart/form-data">
 
                 @csrf
 
@@ -139,6 +140,41 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
 
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="dean_name" class="form-label">Dean / Head</label>
+                        <input type="text" name="dean_name" id="dean_name"
+                               class="form-control @error('dean_name') is-invalid @enderror"
+                               value="{{ old('dean_name') }}" maxlength="255"
+                               placeholder="Faculty Dean or Head">
+                        @error('dean_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Faculty Email</label>
+                        <input type="email" name="email" id="email"
+                               class="form-control @error('email') is-invalid @enderror"
+                               value="{{ old('email') }}" maxlength="255"
+                               placeholder="faculty@example.com">
+                        @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="phone" class="form-label">Phone</label>
+                        <input type="text" name="phone" id="phone"
+                               class="form-control @error('phone') is-invalid @enderror"
+                               value="{{ old('phone') }}" maxlength="30"
+                               placeholder="+94 ...">
+                        @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="logo" class="form-label">Faculty Logo</label>
+                        <input type="file" name="logo" id="logo"
+                               class="form-control @error('logo') is-invalid @enderror"
+                               accept=".jpg,.jpeg,.png,.webp">
+                        @error('logo')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
                     <!-- Status -->
