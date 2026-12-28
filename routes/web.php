@@ -4,6 +4,7 @@
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseOfferingController;
@@ -31,6 +32,16 @@ Route::get('/', function () {
     return redirect()->route('admin.login');
 });
 
+Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware(['signed', 'throttle:10,1'])
+    ->name('email.verify');
+Route::get('/email/verify', [EmailVerificationController::class, 'notice'])
+    ->middleware('auth')
+    ->name('verification.notice');
+Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+    ->middleware(['auth', 'throttle:6,1'])
+    ->name('verification.send');
+
 Route::middleware('guest')->group(function () {
     Route::get('/student-register', [StudentSelfRegistrationController::class, 'create'])
         ->name('student.self-register.create');
@@ -40,7 +51,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // Protected routes.
-Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group(function () {
+Route::middleware(['auth', 'active', 'verified', 'password.changed', 'prevent.back'])->group(function () {
 
     Route::get('/change-password', [PasswordChangeController::class, 'edit'])
         ->name('password.change');
@@ -388,6 +399,7 @@ Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('admin.login');
 
 Route::post('/login', [AuthController::class, 'authenticate'])
+    ->middleware('throttle:6,1')
     ->name('admin.authenticate');
 
 // Password reset routes.

@@ -5,14 +5,6 @@
 @section('page-description', 'Your academic profile, course enrollments, and student services.')
 
 @section('content')
-    <section class="portal-welcome-hero" style="background-image:url('{{ asset('assets/images/campus/student-life.jpg') }}')">
-        <div class="portal-welcome-copy">
-            <span class="campus-module-kicker">Your campus · Your journey</span>
-            <h2>Welcome back, {{ auth()->user()->name }}.</h2>
-            <p>Stay connected with your courses, academic progress, and university life.</p>
-        </div>
-    </section>
-
     <section class="stats-container module-stats">
         <article class="stat-card"><div class="stat-icon blue"><x-ui-icon name="user" /></div><div><p>Student ID</p><h2>{{ $student->reg_no }}</h2><small>Your registration number</small></div></article>
         <article class="stat-card"><div class="stat-icon green"><x-ui-icon name="check" /></div><div><p>Academic status</p><h2>{{ ucfirst($student->status) }}</h2><small>Your current student status</small></div></article>

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AccountEmailVerificationSender;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Auth\Passwords\PasswordBroker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -12,6 +14,8 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class PasswordResetController extends Controller
 {
+    public function __construct(private AccountEmailVerificationSender $verificationSender) {}
+
     // Display the forgot password form.
     public function showLinkRequestForm()
     {
@@ -30,13 +34,28 @@ class PasswordResetController extends Controller
         $user = User::where('email', $email)->where('status', 'active')->first();
 
         if ($user) {
+            if (! $user->hasVerifiedEmail()) {
+                if (! $this->verificationSender->send($user, 'reset')) {
+                    return back()->withErrors([
+                        'email' => 'The verification email could not be sent. Please try again after the mail settings are corrected.',
+                    ])->onlyInput('email');
+                }
+
+                return back()->with(
+                    'status',
+                    'A verification email has been sent. Verify your address to receive a separate password reset email.'
+                );
+            }
+
             $broker = Password::broker();
 
             try {
                 $status = $broker->sendResetLink(['email' => $email]);
             } catch (TransportExceptionInterface $exception) {
                 report($exception);
-                $broker->getRepository()->delete($user);
+                if ($broker instanceof PasswordBroker) {
+                    $broker->getRepository()->delete($user);
+                }
 
                 return back()->withErrors([
                     'email' => 'The reset email could not be sent. Please try again after the mail settings are corrected.',
@@ -54,9 +73,21 @@ class PasswordResetController extends Controller
     // Display the reset password form.
     public function showResetForm(Request $request, string $token)
     {
+        $email = (string) $request->query('email', '');
+        $user = User::where('email', $email)
+            ->where('status', 'active')
+            ->first();
+        $broker = Password::broker();
+
+        if (! $user || ! $broker instanceof PasswordBroker || ! $broker->tokenExists($user, $token)) {
+            return redirect()->route('password.request')->withErrors([
+                'email' => 'This password reset link is invalid, expired, or already used. Request a new reset link.',
+            ]);
+        }
+
         return view('auth.passwords.reset', [
             'token' => $token,
-            'email' => $request->query('email'),
+            'email' => $email,
         ]);
     }
 

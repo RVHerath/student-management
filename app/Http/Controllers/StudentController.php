@@ -8,18 +8,21 @@ use App\Models\Student;
 use App\Models\StudentActivity;
 use App\Models\User;
 use App\Notifications\StudentAccountApproved;
+use App\Services\AccountEmailVerificationSender;
 use App\Services\PasswordSetupLinkSender;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class StudentController extends Controller
 {
-    public function __construct(private PasswordSetupLinkSender $passwordSetupLinkSender) {}
+    public function __construct(
+        private PasswordSetupLinkSender $passwordSetupLinkSender,
+        private AccountEmailVerificationSender $verificationSender
+    ) {}
 
     public function create()
     {
@@ -310,18 +313,18 @@ class StudentController extends Controller
 
         $needsPasswordSetup = $user->must_change_password;
 
-        try {
-            if ($needsPasswordSetup) {
-                return $this->passwordSetupLinkSender->send($user);
-            }
+        if (! $user->hasVerifiedEmail()) {
+            return $this->verificationSender->send($user, $needsPasswordSetup ? 'setup' : 'continue');
+        }
 
+        if ($needsPasswordSetup) {
+            return $this->passwordSetupLinkSender->send($user);
+        }
+
+        try {
             $user->notify(new StudentAccountApproved);
         } catch (TransportExceptionInterface $exception) {
             report($exception);
-
-            if ($needsPasswordSetup) {
-                Password::broker()->getRepository()->delete($user);
-            }
 
             return false;
         }

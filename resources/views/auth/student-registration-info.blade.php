@@ -25,7 +25,7 @@
             </div>
 
             <div class="alert alert-info" role="note">
-                After approval, staff will assign your Student ID and send you a secure password setup link.
+                After approval, verify your email address. A separate password setup link will be sent after verification.
             </div>
 
             <a href="{{ route('student.self-register.create') }}" class="vs-btn text-decoration-none text-center">

@@ -85,6 +85,12 @@
             </form>
 
             <div class="text-center mt-4">
+                <a href="{{ route('password.request') }}" class="text-decoration-none">
+                    Request a new reset link
+                </a>
+            </div>
+
+            <div class="text-center mt-3">
                 <a href="{{ route('admin.login') }}" class="text-decoration-none">
                     Back to Login
                 </a>
