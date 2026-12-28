@@ -7,7 +7,7 @@
 @section('content')
     <section class="student-section module-panel">
         <div class="section-header">
-            <div><h2>Student login accounts</h2><p>Assign a Student ID to pending self-registrations, then approve the account to send a secure password setup link.</p></div>
+            <div><h2>Student login accounts</h2><p>Assign a Student ID and approve the account. The student verifies their email before receiving a separate password setup link.</p></div>
         </div>
         @if($errors->has('reg_no'))
             <div class="alert alert-danger mx-3" role="alert">{{ $errors->first('reg_no') }}</div>
@@ -38,7 +38,9 @@
                                 @else
                                     <form action="{{ route('student-accounts.approval-email', $student) }}" method="POST" class="mt-2">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-primary">Resend approval email</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                                            {{ $student->user?->hasVerifiedEmail() ? 'Resend approval / setup email' : 'Resend verification email' }}
+                                        </button>
                                     </form>
                                 @endif
                             </td>
@@ -51,7 +53,7 @@
         </div>
         <div class="module-pagination">{{ $students->links() }}</div>
     </section>
-    <p class="form-hint mt-3">Approval email delivery requires a working mail provider. Students receive a time-limited password setup link after approval.</p>
+    <p class="form-hint mt-3">A verified email address is required. Students who need a password setup will receive a separate time-limited setup link after verification.</p>
 @endsection
 
 @push('scripts')

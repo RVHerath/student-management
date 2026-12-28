@@ -86,4 +86,18 @@ class PasswordResetMailFailureTest extends TestCase
             ->assertRedirect(route('password.request'))
             ->assertSessionHasErrors('email');
     }
+
+    public function test_invalid_reset_link_redirects_to_request_form_with_actionable_message(): void
+    {
+        $user = User::factory()->create(['status' => 'active']);
+
+        $this->get(route('password.reset', [
+            'token' => 'not-a-valid-token',
+            'email' => $user->email,
+        ]))
+            ->assertRedirect(route('password.request'))
+            ->assertSessionHasErrors([
+                'email' => 'This password reset link is invalid, expired, or already used. Request a new reset link.',
+            ]);
+    }
 }

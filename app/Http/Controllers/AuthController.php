@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AccountEmailVerificationSender;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -10,6 +11,8 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    public function __construct(private AccountEmailVerificationSender $verificationSender) {}
+
     public function showLogin()
     {
         if (Auth::check()) {
@@ -44,6 +47,19 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             $user = Auth::user();
+            if (! $user->hasVerifiedEmail()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                $sent = $this->verificationSender->send($user);
+
+                return back()->withErrors([
+                    'email' => $sent
+                        ? 'Please verify your email address using the verification link we sent before signing in.'
+                        : 'Your email address is not verified, and the verification email could not be sent. Please check the mail settings and try again.',
+                ])->onlyInput('email');
+            }
+
             if ($user->must_change_password) {
                 return redirect()->route('password.change');
             }

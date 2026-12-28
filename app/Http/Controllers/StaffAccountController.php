@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Department;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\AccountEmailVerificationSender;
 use App\Services\PasswordSetupLinkSender;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,7 +15,10 @@ use Illuminate\Validation\Rule;
 
 class StaffAccountController extends Controller
 {
-    public function __construct(private PasswordSetupLinkSender $passwordSetupLinkSender) {}
+    public function __construct(
+        private PasswordSetupLinkSender $passwordSetupLinkSender,
+        private AccountEmailVerificationSender $verificationSender
+    ) {}
 
     public function index()
     {
@@ -88,15 +92,15 @@ class StaffAccountController extends Controller
             return $user;
         });
 
-        if (! $this->passwordSetupLinkSender->send($user)) {
+        if (! $this->verificationSender->send($user, 'setup')) {
             return redirect()
                 ->route('staff-accounts.index')
-                ->with('warning', 'Account created, but the password setup email could not be delivered. Check the mail settings and use Resend setup email to retry.');
+                ->with('warning', 'Account created, but the email verification message could not be delivered. Check the mail settings and retry.');
         }
 
         return redirect()
             ->route('staff-accounts.index')
-            ->with('success', 'Account created. A password setup link was emailed to the account holder.');
+            ->with('success', 'Account created. An email verification link was sent. A separate password setup email will follow verification.');
     }
 
     public function resendSetupEmail(User $staff)
@@ -110,11 +114,17 @@ class StaffAccountController extends Controller
         abort_unless($staff->status === 'active', 409, 'Activate this staff account before sending a password setup email.');
         abort_unless($staff->must_change_password, 409, 'Password setup is complete. The account holder can request a password reset from the login page.');
 
-        if (! $this->passwordSetupLinkSender->send($staff)) {
-            return back()->with('warning', 'The password setup email could not be delivered. Check the mail settings and try again.');
+        $sent = $staff->hasVerifiedEmail()
+            ? $this->passwordSetupLinkSender->send($staff)
+            : $this->verificationSender->send($staff, 'setup');
+
+        if (! $sent) {
+            return back()->with('warning', 'The email could not be delivered. Check the mail settings and try again.');
         }
 
-        return back()->with('success', 'Password setup email sent to the account holder.');
+        return back()->with('success', $staff->hasVerifiedEmail()
+            ? 'Password setup email sent to the account holder.'
+            : 'Email verification link sent. A separate password setup email will follow verification.');
     }
 
     public function updateStatus(Request $request, User $staff)

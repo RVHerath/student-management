@@ -42,7 +42,7 @@
                                     <form action="{{ route('staff-accounts.resend-setup-email', $user) }}" method="POST" class="d-inline-block ms-1">
                                         @csrf
                                         <button type="submit" class="btn btn-sm btn-outline-primary">
-                                            Resend setup email
+                                            {{ $user->hasVerifiedEmail() ? 'Resend setup email' : 'Resend verification email' }}
                                         </button>
                                     </form>
                                 @endif

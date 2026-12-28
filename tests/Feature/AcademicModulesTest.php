@@ -21,6 +21,7 @@ use App\Models\Student;
 use App\Models\TimetableEntry;
 use App\Models\User;
 use App\Notifications\StudentAccountApproved;
+use App\Notifications\VerifyAccountEmail;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -97,7 +98,7 @@ class AcademicModulesTest extends TestCase
             ->assertSeeText('Add a staff member')
             ->assertSeeText('Lecturer')
             ->assertSeeText('HOD')
-            ->assertSeeText('email setup link')
+            ->assertSeeText('verify their email first')
             ->assertDontSee('value="admin"', false)
             ->assertDontSee('name="password"');
 
@@ -114,8 +115,9 @@ class AcademicModulesTest extends TestCase
         $this->assertSame('active', $lecturer->status);
         $this->assertTrue($lecturer->must_change_password);
         $this->assertTrue($lecturer->hasAnyRole(['lecturer']));
-        Notification::assertSentTo($lecturer, ResetPassword::class);
-        $this->assertDatabaseHas('password_reset_tokens', ['email' => $lecturer->email]);
+        Notification::assertSentTo($lecturer, VerifyAccountEmail::class);
+        Notification::assertNotSentTo($lecturer, ResetPassword::class);
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => $lecturer->email]);
 
         $this->actingAs($this->admin)
             ->post(route('staff-accounts.store'), [
@@ -130,7 +132,7 @@ class AcademicModulesTest extends TestCase
         $hod = User::where('email', 'hod@example.test')->firstOrFail();
         $this->assertTrue($hod->hasAnyRole(['hod']));
         $this->assertSame($department->id, $hod->department_id);
-        Notification::assertSentTo($hod, ResetPassword::class);
+        Notification::assertSentTo($hod, VerifyAccountEmail::class);
 
         $this->actingAs($this->admin)
             ->from(route('staff-accounts.create'))
@@ -146,10 +148,16 @@ class AcademicModulesTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('staff-accounts.index'))
             ->assertOk()
-            ->assertSeeText('Resend setup email')
+            ->assertSeeText('Resend verification email')
             ->assertDontSeeText('Email password reset link')
             ->assertDontSeeText('Temporary password')
             ->assertDontSee('name="password"');
+
+        $verification = Notification::sent($lecturer, VerifyAccountEmail::class)->first();
+        $this->get($verification->toMail($lecturer)->actionUrl)
+            ->assertRedirect(route('admin.login'))
+            ->assertSessionHas('status');
+        Notification::assertSentTo($lecturer, ResetPassword::class);
 
         $setupLink = Notification::sent($lecturer, ResetPassword::class)->first();
         $newPassword = 'Lecturer-New-Password-123!';
@@ -201,7 +209,8 @@ class AcademicModulesTest extends TestCase
         $this->assertTrue($adminAccount->hasAnyRole(['admin']));
         $this->assertSame('active', $adminAccount->status);
         $this->assertTrue($adminAccount->must_change_password);
-        Notification::assertSentTo($adminAccount, ResetPassword::class);
+        Notification::assertSentTo($adminAccount, VerifyAccountEmail::class);
+        Notification::assertNotSentTo($adminAccount, ResetPassword::class);
 
         $this->actingAs($superAdmin)
             ->get(route('staff-accounts.index'))
@@ -249,7 +258,7 @@ class AcademicModulesTest extends TestCase
             ->assertRedirect(route('staff-accounts.index'))
             ->assertSessionHas('success');
 
-        Notification::assertSentTo($lecturer, ResetPassword::class);
+        Notification::assertSentTo($lecturer, VerifyAccountEmail::class);
     }
 
     public function test_hod_cannot_create_staff_accounts(): void

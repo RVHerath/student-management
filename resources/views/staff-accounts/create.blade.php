@@ -10,7 +10,7 @@
 @section('content')
     <section class="student-section module-panel">
         <div class="section-header">
-            <div><h2>Account details</h2><p>Staff receive a secure password setup link by email after the account is created.</p></div>
+            <div><h2>Account details</h2><p>Staff verify their email first, then receive a separate secure password setup link.</p></div>
         </div>
 
         @if($roles->isEmpty())
@@ -73,7 +73,7 @@
                 </div>
 
                 <div class="col-12 d-flex gap-2 flex-wrap">
-                    <button type="submit" class="btn btn-primary">Create account and email setup link</button>
+                    <button type="submit" class="btn btn-primary">Create account and send verification email</button>
                     <a href="{{ route('staff-accounts.index') }}" class="btn btn-outline-secondary">Back to staff list</a>
                 </div>
             </form>

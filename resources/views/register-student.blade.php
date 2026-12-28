@@ -79,5 +79,5 @@
     @if($degreePrograms->isEmpty())
         <div class="alert alert-warning mt-3" role="alert">Add an active degree program before registering a student.</div>
     @endif
-    <p class="form-hint mt-3">Record the degree program now. Students choose a specialization starting in Year 3, Semester 1. The student account must be approved before the student receives a secure password setup link.</p>
+    <p class="form-hint mt-3">Record the degree program now. Students choose a specialization starting in Year 3, Semester 1. After approval, the student must verify their email before receiving a separate password setup link.</p>
 @endsection

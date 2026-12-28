@@ -22,7 +22,7 @@
                 <h4 class="mt-3">Forgot Password?</h4>
                 <p class="text-secondary">
                     Enter your registered email address.
-                    We'll send you a password reset link.
+                    We'll send a password reset link. If your email is not verified yet, verify it first; the reset link will be sent separately afterward.
                 </p>
             </div>
 
