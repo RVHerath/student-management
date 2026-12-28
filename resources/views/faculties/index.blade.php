@@ -70,14 +70,6 @@
             </div>
         @endif
 
-        <section class="campus-module-hero" style="background-image:url('{{ asset('assets/images/campus/faculty-campus.jpg') }}')">
-            <div>
-                <span class="campus-module-kicker">Academic excellence starts here</span>
-                <h2>Discover the faculties shaping tomorrow.</h2>
-                <p>Manage your university's academic communities from one connected workspace.</p>
-            </div>
-        </section>
-
         <!-- Faculty Statistics -->
         <section class="stats-container">
 
@@ -85,7 +77,7 @@
                 <div class="stat-icon blue"><x-ui-icon name="building" /></div>
                 <div>
                     <p>Total Faculties</p>
-                    <h2>{{ $faculties->count() }}</h2>
+                    <h2>{{ $stats['total'] }}</h2>
                     <small>All registered faculties</small>
                 </div>
             </div>
@@ -94,7 +86,7 @@
                 <div class="stat-icon green"><x-ui-icon name="check" /></div>
                 <div>
                     <p>Active Faculties</p>
-                    <h2>{{ $faculties->where('status', 'active')->count() }}</h2>
+                    <h2>{{ $stats['active'] }}</h2>
                     <small>Currently active faculties</small>
                 </div>
             </div>
@@ -103,7 +95,7 @@
                 <div class="stat-icon purple"><x-ui-icon name="document" /></div>
                 <div>
                     <p>Inactive Faculties</p>
-                    <h2>{{ $faculties->where('status', 'inactive')->count() }}</h2>
+                    <h2>{{ $stats['inactive'] }}</h2>
                     <small>Currently inactive faculties</small>
                 </div>
             </div>
@@ -118,7 +110,40 @@
                     <h2>All Faculties</h2>
                     <p>University faculty directory.</p>
                 </div>
+                @if(auth()->user()->hasPermission('faculties.manage'))
+                    <a href="{{ route('faculties.export', request()->only(['search', 'status'])) }}"
+                       class="btn btn-outline-secondary">
+                        Export CSV
+                    </a>
+                @endif
             </div>
+
+            <form method="GET" action="{{ route('faculties.index') }}" class="row g-2 mb-3">
+                <div class="col-md-5">
+                    <input type="search" name="search" class="form-control"
+                           value="{{ request('search') }}"
+                           placeholder="Search name, code, dean, email or phone">
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">All statuses</option>
+                        <option value="active" @selected(request('status') === 'active')>Active</option>
+                        <option value="inactive" @selected(request('status') === 'inactive')>Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="sort" class="form-select">
+                        <option value="latest" @selected(request('sort', 'latest') === 'latest')>Newest first</option>
+                        <option value="oldest" @selected(request('sort') === 'oldest')>Oldest first</option>
+                        <option value="name" @selected(request('sort') === 'name')>Name A-Z</option>
+                        <option value="code" @selected(request('sort') === 'code')>Faculty code</option>
+                        <option value="status" @selected(request('sort') === 'status')>Status</option>
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-primary w-100">Go</button>
+                </div>
+            </form>
 
             <div class="table-responsive">
 
@@ -129,7 +154,10 @@
                             <th>#</th>
                             <th>Faculty Name</th>
                             <th>Faculty Code</th>
-                            <th>Description</th>
+                            <th>Dean</th>
+                            <th>Departments</th>
+                            <th>Students</th>
+                            <th>Teachers</th>
                             <th>Status</th>
                             @if(auth()->user()->hasPermission('faculties.manage'))
                                 <th>Actions</th>
@@ -146,7 +174,13 @@
                                 <td>{{ $loop->iteration }}</td>
 
                                 <td>
-                                    <strong>{{ $faculty->name }}</strong>
+                                    <strong>
+                                        @if($faculty->logo)
+                                            <img src="{{ asset('storage/' . $faculty->logo) }}" alt=""
+                                                 style="height:32px;width:32px;object-fit:cover;border-radius:6px;margin-right:6px;">
+                                        @endif
+                                        <a href="{{ route('faculties.show', $faculty->id) }}">{{ $faculty->name }}</a>
+                                    </strong>
                                 </td>
 
                                 <td>
@@ -156,8 +190,11 @@
                                 </td>
 
                                 <td>
-                                    {{ $faculty->description ?: 'No description' }}
+                                    {{ $faculty->dean_name ?: 'Not assigned' }}
                                 </td>
+                                <td>{{ $faculty->departments_count }}</td>
+                                <td>{{ $faculty->student_count }}</td>
+                                <td>{{ $faculty->teacher_count }}</td>
 
                                 <td>
                                     @if($faculty->status === 'active')
@@ -169,10 +206,28 @@
 
                                 @if(auth()->user()->hasPermission('faculties.manage'))
                                     <td>
+                                        <a href="{{ route('faculties.show', $faculty->id) }}"
+                                           class="btn btn-sm btn-outline-secondary">View</a>
                                         <a href="{{ route('faculties.edit', $faculty->id) }}"
                                            class="btn btn-sm btn-outline-primary">
                                             Edit
                                         </a>
+                                        <form action="{{ route('faculties.toggle-status', $faculty->id) }}"
+                                              method="POST" class="d-inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit"
+                                                    class="btn btn-sm {{ $faculty->status === 'active' ? 'btn-outline-warning' : 'btn-outline-success' }}">
+                                                {{ $faculty->status === 'active' ? 'Deactivate' : 'Activate' }}
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('faculties.destroy', $faculty->id) }}"
+                                              method="POST" class="d-inline"
+                                              onsubmit="return confirm('Delete this faculty?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
                                     </td>
                                 @endif
 
@@ -181,7 +236,7 @@
                         @empty
 
                             <tr>
-                                <td colspan="{{ auth()->user()->hasPermission('faculties.manage') ? 6 : 5 }}"
+                                <td colspan="{{ auth()->user()->hasPermission('faculties.manage') ? 10 : 9 }}"
                                     class="text-center py-4">
                                     No faculties have been registered yet.
                                 </td>
@@ -193,6 +248,10 @@
 
                 </table>
 
+            </div>
+
+            <div class="module-pagination mt-3">
+                {{ $faculties->links() }}
             </div>
 
         </section>

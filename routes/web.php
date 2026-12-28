@@ -251,6 +251,8 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
 
             Route::get('/faculties/create', [FacultyController::class, 'create'])
                 ->name('faculties.create');
+            Route::get('/faculties/export', [FacultyController::class, 'export'])
+                ->name('faculties.export');
 
             Route::post('/faculties', [FacultyController::class, 'store'])
                 ->name('faculties.store');
@@ -260,7 +262,14 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
 
             Route::put('/faculties/{faculty}', [FacultyController::class, 'update'])
                 ->name('faculties.update');
+            Route::patch('/faculties/{faculty}/status', [FacultyController::class, 'toggleStatus'])
+                ->name('faculties.toggle-status');
+            Route::delete('/faculties/{faculty}', [FacultyController::class, 'destroy'])
+                ->name('faculties.destroy');
         });
+
+        Route::get('/faculties/{faculty}', [FacultyController::class, 'show'])
+            ->name('faculties.show');
     });
     // Department Management Routes.
     Route::middleware('permission:departments.view')->group(function () {
