@@ -1,7 +1,7 @@
 
 @include('component.head')
 
-<div class="dashboard-wrapper">
+<div class="dashboard-wrapper module-dashboard-layout admin-dashboard-layout">
 
     @include('components.sidebar')
 
@@ -9,6 +9,9 @@
     <main class="main-content">
 
         <header class="dashboard-hero admin-hero">
+            <button type="button" class="mobile-nav-toggle" aria-label="Open navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
             <div class="dashboard-hero-copy">
                 <span class="hero-kicker">STUDENTHUB · ACADEMIC SERVICES</span>
                 <h1>Welcome back, {{ auth()->user()->name }}!</h1>
@@ -22,6 +25,17 @@
                 @endif
             </div>
             <div class="hero-tools">
+                <form action="{{ route('dashboard') }}" method="GET" class="dashboard-search" id="dashboardPageSearch" role="search">
+                    <x-ui-icon name="search" />
+                    <input type="search" id="dashboardPageSearchInput"
+                           placeholder="Search pages (e.g. Student Account Approvals)"
+                           aria-label="Search pages"
+                           aria-controls="dashboardPageSearchResults"
+                           aria-expanded="false"
+                           autocomplete="off">
+                    <button type="submit" class="dashboard-page-search-button">Search</button>
+                    <div id="dashboardPageSearchResults" class="dashboard-page-search-results" hidden></div>
+                </form>
                 <button type="button" id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
                     <span id="themeIcon">☀</span><span id="themeText">Light Mode</span>
                 </button>
@@ -29,6 +43,21 @@
             </div>
             <div class="hero-decoration" aria-hidden="true"><span class="hero-orbit"></span><span class="hero-orbit hero-orbit-two"></span><span class="hero-mark">SH</span></div>
         </header>
+
+        <!-- Visual welcome banner -->
+        <section class="dashboard-hero" aria-label="StudentHub welcome">
+            <div class="dashboard-hero-copy">
+                <span class="hero-kicker">YOUR UNIVERSITY, CONNECTED</span>
+                <h2>Everything your campus needs,<br>in one place.</h2>
+                <p>Stay on top of student records, academic activity and university services.</p>
+                <a href="#students" class="hero-link">Explore student records <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="hero-decoration" aria-hidden="true">
+                <span class="hero-orbit hero-orbit-one"></span>
+                <span class="hero-orbit hero-orbit-two"></span>
+                <span class="hero-mark">SH</span>
+            </div>
+        </section>
 
         <!-- Success Message -->
         @if(session('success'))
@@ -64,15 +93,15 @@
 
         @endif
 
-        <!-- Analytics Statistics -->
+        <!-- University overview -->
         <section class="stats-container dashboard-kpis" aria-label="Student overview">
 
             <div class="stat-card">
                 <div class="stat-icon blue"><x-ui-icon name="users" /></div>
                 <div>
                     <p>Total Students</p>
-                    <h2>{{ $totalStudents }}</h2>
-                    <small>Across all student records</small>
+                    <h2>{{ number_format($totalStudents) }}</h2>
+                    <small>All registered students</small>
                 </div>
                 <a href="{{ route('dashboard', ['status' => 'all']) }}#students"
                    class="stat-card-link"
@@ -83,8 +112,8 @@
                 <div class="stat-icon green"><x-ui-icon name="check" /></div>
                 <div>
                     <p>Active Students</p>
-                    <h2>{{ $activeStudents }}</h2>
-                    <small>Currently active students</small>
+                    <h2>{{ number_format($activeStudents) }}</h2>
+                    <small>Currently enrolled</small>
                 </div>
                 <a href="{{ route('dashboard', ['status' => 'active']) }}#students"
                    class="stat-card-link"
@@ -104,26 +133,43 @@
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon purple"><x-ui-icon name="chart" /></div>
+                <div class="stat-icon purple"><x-ui-icon name="building" /></div>
+                <div>
+                    <p>Departments</p>
+                    <h2>{{ number_format($departmentCount) }}</h2>
+                    <small>Academic departments</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange"><x-ui-icon name="graduation-cap" /></div>
+                <div>
+                    <p>Degree Programs</p>
+                    <h2>{{ number_format($degreeProgramCount) }}</h2>
+                    <small>Available programs</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats-container dashboard-kpis" aria-label="Additional student statistics">
+            <div class="stat-card">
+                <div class="stat-icon orange"><x-ui-icon name="user" /></div>
                 <div>
                     <p>Withdrawn Students</p>
-                    <h2>{{ $withdrawnStudents }}</h2>
-                    <small>Students who withdrew</small>
+                    <h2>{{ number_format($withdrawnStudents) }}</h2>
+                    <small>Former student profiles</small>
                 </div>
                 <a href="{{ route('dashboard', ['status' => 'withdrawn']) }}#students"
                    class="stat-card-link"
                    aria-label="View withdrawn students"></a>
             </div>
-
         </section>
 
-        <!-- Analytics Charts -->
         <section class="analytics-section">
-
             <div class="section-header">
                 <div>
                     <h2>Analytics Overview</h2>
-                    <p>Understand student registrations and status distribution.</p>
+                    <p>Student registrations and academic activity.</p>
                 </div>
                 <form action="{{ route('dashboard') }}" method="GET" class="chart-range-filter">
                     <input type="hidden" name="search" value="{{ $search }}">
@@ -133,96 +179,141 @@
                     <label for="chartRange">Registration range</label>
                     <select id="chartRange" name="chart_range" class="form-select">
                         @foreach([3, 6, 12] as $range)
-                            <option value="{{ $range }}" @selected($chartRange === $range)>
-                                Last {{ $range }} months
-                            </option>
+                            <option value="{{ $range }}" @selected($chartRange === $range)>Last {{ $range }} months</option>
                         @endforeach
                     </select>
                     <button type="submit" class="btn btn-outline-primary">Apply</button>
                 </form>
             </div>
 
-            <div class="analytics-feature-grid">
-                <!-- Monthly Registration Chart -->
+            <div class="dashboard-panels-grid">
                 <div class="analytics-card monthly-chart-card">
-                    <h3>Monthly Student Registrations</h3>
-                    <p>Student registrations over the last {{ $chartRange }} months.</p>
+                    <div class="dashboard-panel-heading">
+                        <div>
+                            <h3><x-ui-icon name="chart" /> Student Enrollment Trend</h3>
+                            <p>New student registrations over the last {{ $chartRange }} months.</p>
+                        </div>
+                        <span class="dashboard-period">Last {{ $chartRange }} months</span>
+                    </div>
                     <div class="chart-container">
                         <canvas id="monthlyRegistrationChart"></canvas>
                     </div>
                 </div>
 
-                @php
-                    $activeStudentPercent = $totalStudents > 0
-                        ? (int) round(($activeStudents / $totalStudents) * 100)
-                        : 0;
-                @endphp
-                <aside class="analytics-card dashboard-insight-card" aria-labelledby="student-health-title">
-                    <div class="insight-card-heading">
+                <div class="analytics-card recent-registrations-card">
+                    <div class="dashboard-panel-heading">
                         <div>
-                            <span class="insight-kicker">CAMPUS SNAPSHOT</span>
-                            <h3 id="student-health-title">Student activity</h3>
+                            <h3><x-ui-icon name="users" /> Recent Student Registrations</h3>
+                            <p>The latest student profiles added to StudentHub.</p>
                         </div>
-                        <span class="insight-status"><span aria-hidden="true"></span> Live</span>
+                        @if(auth()->user()->hasPermission('students.view'))
+                            <a class="dashboard-view-all" href="#students">View all <span aria-hidden="true">→</span></a>
+                        @endif
                     </div>
-                    <div class="student-progress-summary">
-                        <div class="dashboard-progress-ring"
-                             role="img"
-                             aria-label="{{ $activeStudentPercent }} percent of student profiles are active"
-                             style="--progress: {{ $activeStudentPercent }}%">
-                            <span>{{ $activeStudentPercent }}<small>%</small></span>
-                        </div>
-                        <div>
-                            <strong>Active profiles</strong>
-                            <p>{{ $activeStudents }} of {{ $totalStudents }} students</p>
-                        </div>
+                    <div class="table-responsive">
+                        <table class="table dashboard-recent-table">
+                            <thead>
+                                <tr>
+                                    <th>Reg. No</th>
+                                    <th>Name</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($recentStudents as $student)
+                                    <tr>
+                                        <td>{{ $student->reg_no }}</td>
+                                        <td>{{ $student->user->name ?? $student->name ?? 'N/A' }}</td>
+                                        <td><span class="dashboard-status {{ $student->status === 'active' ? 'is-active' : ($student->status === 'withdrawn' ? 'is-inactive' : 'is-pending') }}">{{ ucfirst($student->status) }}</span></td>
+                                        <td>{{ $student->created_at?->format('M d, Y') ?? '—' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="4" class="text-center">No student registrations yet.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
-                    <div class="insight-metrics">
-                        <div><span>Waiting for approval</span><strong>{{ $pendingStudentAccounts }}</strong></div>
-                        <div><span>Inactive accounts</span><strong>{{ $inactiveStudentAccounts }}</strong></div>
-                        <div><span>Withdrawn students</span><strong>{{ $withdrawnStudents }}</strong></div>
-                    </div>
-                </aside>
+                </div>
             </div>
 
-            <!-- Other Analytics Charts -->
+            <!-- Student insights -->
             <div class="analytics-chart-grid">
-
                 <div class="analytics-card">
-
                     <h3>Gender Distribution</h3>
                     <p>Active students by gender.</p>
-
                     <div class="chart-container">
                         <canvas id="genderChart"></canvas>
                     </div>
-
                 </div>
 
                 <div class="analytics-card">
-
                     <h3>Student Academic Status</h3>
                     <p>Distribution of student profile statuses.</p>
-
                     <div class="chart-container">
                         <canvas id="studentStatusChart"></canvas>
                     </div>
-
                 </div>
 
                 <div class="analytics-card">
-
                     <h3>Student Account Status</h3>
                     <p>Distribution of linked student login accounts.</p>
-
                     <div class="chart-container">
                         <canvas id="accountStatusChart"></canvas>
                     </div>
-
                 </div>
+            </div>
+        </section>
 
+        <!-- Quick actions and account overview -->
+        <section class="dashboard-tools-grid" aria-label="Dashboard tools">
+            <div class="analytics-card quick-actions-card">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h3><x-ui-icon name="bolt" /> Quick Actions</h3>
+                        <p>Shortcuts to common university tasks.</p>
+                    </div>
+                </div>
+                <div class="quick-actions-list">
+                    @if(auth()->user()->hasPermission('students.create'))
+                        <a class="quick-action action-teal" href="{{ route('student.register') }}">
+                            <x-ui-icon name="user-plus" /><strong>Add Student</strong><small>Create a new student record</small>
+                        </a>
+                    @endif
+                    @if(auth()->user()->hasPermission('courses.view'))
+                        <a class="quick-action action-blue" href="{{ route('courses.index') }}">
+                            <x-ui-icon name="book" /><strong>Manage Courses</strong><small>View and manage courses</small>
+                        </a>
+                    @endif
+                    @if(auth()->user()->hasPermission('timetable.view'))
+                        <a class="quick-action action-purple" href="{{ route('timetable.index') }}">
+                            <x-ui-icon name="calendar" /><strong>View Timetable</strong><small>Check the class timetable</small>
+                        </a>
+                    @endif
+                    @if(auth()->user()->hasPermission('reports.view'))
+                        <a class="quick-action action-green" href="{{ route('reports.index') }}">
+                            <x-ui-icon name="chart" /><strong>View Reports</strong><small>Explore academic reports</small>
+                        </a>
+                    @endif
+                </div>
             </div>
 
+            <div class="analytics-card account-overview-card">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h3><x-ui-icon name="clock" /> Student Account Overview</h3>
+                        <p>Account access across linked student profiles.</p>
+                    </div>
+                    @if(auth()->user()->hasPermission('students.update'))
+                        <a class="dashboard-view-all" href="{{ route('student-accounts.pending') }}">Review <span aria-hidden="true">→</span></a>
+                    @endif
+                </div>
+                <div class="account-overview-list">
+                    <div><span class="account-status-dot is-active"></span><span>Active accounts</span><strong>{{ number_format($activeStudentAccounts) }}</strong></div>
+                    <div><span class="account-status-dot is-pending"></span><span>Pending approval</span><strong>{{ number_format($pendingStudentAccounts) }}</strong></div>
+                    <div><span class="account-status-dot is-inactive"></span><span>Inactive accounts</span><strong>{{ number_format($inactiveStudentAccounts) }}</strong></div>
+                </div>
+            </div>
         </section>
 
         <section class="dashboard-recent-activity" aria-labelledby="recent-activity-title">
@@ -341,7 +432,7 @@
         <!-- Student Management -->
         @if(auth()->user()->hasPermission('students.view'))
 
-            <section class="student-section dashboard-activity" id="students">
+            <section class="student-section" id="students">
 
                 <div class="section-header">
 
@@ -353,7 +444,7 @@
                 </div>
 
                 <!-- Database Search -->
-                <form action="{{ route('dashboard') }}"
+                <form action="{{ route('dashboard') }}#students"
                       method="GET"
                       class="student-search-form d-flex align-items-center gap-2 flex-wrap">
 
@@ -401,7 +492,7 @@
                 </form>
 
                 <!-- Student Table -->
-                <div class="table-responsive">
+                <div class="table-responsive dashboard-activity">
 
                     <table class="table student-table">
 
@@ -700,5 +791,6 @@
 <!-- StudentHub Analytics JavaScript -->
 <script src="{{ asset('assets/pages/admin/dashboard/js/analytics.js') }}?v=3"></script>
 
+<script src="{{ asset('assets/js/shared/page-search.js') }}"></script>
 </body>
 </html>

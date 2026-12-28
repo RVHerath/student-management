@@ -8,11 +8,11 @@
 
 <aside class="sidebar">
 
-    <a href="{{ route($dashboardRoute) }}"
-       class="sidebar-brand sidebar-home-link"
-       aria-label="Go to dashboard">
+    <a class="sidebar-brand-link" href="{{ route($dashboardRoute) }}" aria-label="Go to dashboard">
+        <div class="sidebar-brand sidebar-home-link">
         <div class="brand-icon">S</div>
         <h2>Student<span>Hub</span></h2>
+        </div>
     </a>
 
     <p class="sidebar-label">Workspace</p>
@@ -28,7 +28,7 @@
         @endif
 
         {{-- All Students --}}
-        @if(auth()->user()->hasPermission('students.view'))
+        @if(auth()->user()->hasAnyRole(['super-admin', 'admin']) && auth()->user()->hasPermission('students.view'))
             <a href="{{ route('dashboard') }}#students">
                 <x-ui-icon name="users" /> All Students
             </a>
@@ -156,8 +156,15 @@
             </a>
         @endif
 
+        @if(auth()->user()->hasAnyRole(['super-admin']))
+            <a href="{{ route('roles.index') }}"
+               class="{{ request()->routeIs('roles.*') ? 'active' : '' }}">
+                <x-ui-icon name="lock" /> Roles & Permissions
+            </a>
+        @endif
+
         {{-- Student Portal --}}
-        @if(auth()->user()->student)
+        @if(auth()->user()->student && $dashboardRoute !== 'student.dashboard')
             <a href="{{ route('student.dashboard') }}"
                class="{{ request()->routeIs('student.dashboard') ? 'active' : '' }}">
                 <x-ui-icon name="user" /> My Student Portal
@@ -190,30 +197,25 @@
         @else
             <div class="admin-profile">
         @endif
-
-            <div class="admin-avatar">
-                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-            </div>
-
-            <div class="admin-info">
-                <strong>{{ auth()->user()->name }}</strong>
-                <small>{{ auth()->user()->email }}</small>
-            </div>
-
+            @if(auth()->user()->profile_photo_path)
+                <img
+                    src="{{ asset('storage/'.auth()->user()->profile_photo_path) }}"
+                    alt=""
+                    class="admin-avatar admin-avatar-photo"
+                >
+            @else
+                <div class="admin-avatar">
+                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                </div>
+            @endif
+                <div class="admin-info">
+                    <strong>{{ auth()->user()->name }}</strong>
+                    <small>{{ auth()->user()->email }}</small>
+                </div>
         @if($canViewProfile)
             </a>
         @else
             </div>
-        @endif
-
-        @if(auth()->user()->hasAnyRole(['super-admin']))
-            <a href="{{ route('roles.index') }}"
-               class="sidebar-quick-link {{ request()->routeIs('roles.*') ? 'active' : '' }}"
-               @if(request()->routeIs('roles.*')) aria-current="page" @endif
-               aria-label="Manage roles and permissions">
-                <x-ui-icon name="sitemap" />
-                Roles &amp; Permissions
-            </a>
         @endif
 
         @if($canViewProfile)

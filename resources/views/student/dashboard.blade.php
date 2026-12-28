@@ -5,6 +5,13 @@
 @section('page-description', 'Your academic profile, course enrollments, and student services.')
 
 @section('content')
+    <section class="portal-welcome-hero" style="background-image:url('{{ asset('assets/images/campus/student-life.jpg') }}')">
+        <div class="portal-welcome-copy">
+            <span class="campus-module-kicker">Your campus · Your journey</span>
+            <h2>Welcome back, {{ auth()->user()->name }}.</h2>
+            <p>Stay connected with your courses, academic progress, and university life.</p>
+        </div>
+    </section>
 
     <section class="stats-container module-stats">
         <article class="stat-card"><div class="stat-icon blue"><x-ui-icon name="user" /></div><div><p>Student ID</p><h2>{{ $student->reg_no }}</h2><small>Your registration number</small></div></article>
@@ -38,14 +45,24 @@
         </div>
     </section>
 
+    @if(auth()->user()->hasPermission('quizzes.view'))
+        <section class="student-section module-panel mt-4">
+            <div class="section-header">
+                <div><h2>Quizzes from your teachers</h2><p>Attempt published quizzes for course offerings you are enrolled in.</p></div>
+                <a href="{{ route('quizzes.index') }}" class="btn btn-outline-primary">View my quizzes</a>
+            </div>
+        </section>
+    @endif
+
     <section class="student-section module-panel mt-4">
         <div class="section-header"><div><h2>My profile</h2><p>Your personal and academic information.</p></div></div>
         <div class="table-responsive">
-            <table class="table student-table mb-0">
+            <table class="table student-table academic-profile-table mb-0">
                 <tbody>
                     <tr><th>Full name</th><td>{{ auth()->user()->name }}</td></tr>
                     <tr><th>Email</th><td>{{ auth()->user()->email }}</td></tr>
                     <tr><th>Student ID</th><td>{{ $student->reg_no }}</td></tr>
+                    <tr><th>Degree program</th><td>{{ $student->degreeProgram?->name ?? 'Not assigned' }}</td></tr>
                     <tr><th>Phone</th><td>{{ $student->phone ?? 'Not provided' }}</td></tr>
                     <tr><th>Date of birth</th><td>{{ $student->dob ?? 'Not provided' }}</td></tr>
                     <tr><th>Gender</th><td>{{ ucfirst($student->gender ?? 'Not provided') }}</td></tr>

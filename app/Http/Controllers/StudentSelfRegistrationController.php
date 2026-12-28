@@ -19,7 +19,6 @@ class StudentSelfRegistrationController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'reg_no' => ['required', 'string', 'max:255', 'unique:students,reg_no'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'Address' => ['required', 'string', 'max:255'],
@@ -44,7 +43,6 @@ class StudentSelfRegistrationController extends Controller
             $user->save();
 
             $student = new Student([
-                'reg_no' => $validated['reg_no'],
                 'Address' => $validated['Address'],
                 'dob' => $validated['dob'],
                 'Age' => $validated['Age'] ?? null,

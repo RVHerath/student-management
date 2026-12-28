@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Announcement;
 use App\Models\AnnouncementRead;
+use App\Models\DegreeProgram;
+use App\Models\Department;
+use App\Models\Faculty;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\User;
@@ -124,10 +127,12 @@ class DashboardEnhancementsTest extends TestCase
     public function test_student_lifecycle_events_are_recorded_and_shown_in_recent_activity(): void
     {
         config(['mail.default' => 'log']);
+        $program = $this->createActiveProgram();
 
         $this->actingAs($this->admin)
             ->post(route('student.store'), [
                 'reg_no' => 'STU-LIFE',
+                'degree_program_id' => $program->id,
                 'name' => 'Lifecycle Student',
                 'email' => 'lifecycle@example.test',
                 'Address' => 'Campus Road',
@@ -179,10 +184,9 @@ class DashboardEnhancementsTest extends TestCase
             ->assertSeeText('Student withdrawn');
     }
 
-    public function test_self_registered_students_are_included_in_recent_activity(): void
+    public function test_self_registered_student_gets_an_id_when_approved(): void
     {
         $this->post(route('student.self-register.store'), [
-            'reg_no' => 'STU-SELF',
             'name' => 'Self Registered Student',
             'email' => 'self-registered@example.test',
             'Address' => 'Campus Road',
@@ -194,12 +198,55 @@ class DashboardEnhancementsTest extends TestCase
             'password_confirmation' => 'a-strong-password-123',
         ])->assertRedirect(route('admin.login'));
 
-        $student = Student::where('reg_no', 'STU-SELF')->firstOrFail();
+        $student = Student::whereHas('user', fn ($query) => $query->where('email', 'self-registered@example.test'))
+            ->firstOrFail();
 
         $this->assertDatabaseHas('student_activities', [
             'student_id' => $student->id,
             'actor_id' => $student->user_id,
             'event_type' => 'registered',
+        ]);
+        $this->assertNull($student->reg_no);
+        $this->assertSame('pending', $student->user->status);
+
+        $this->actingAs($this->admin)
+            ->post(route('student-accounts.activate', $student))
+            ->assertSessionHasErrors('reg_no');
+
+        $this->createStudent('STU-TAKEN', 'Existing Student');
+        $this->actingAs($this->admin)
+            ->post(route('student-accounts.activate', $student), ['reg_no' => 'STU-TAKEN'])
+            ->assertSessionHasErrors('reg_no');
+        $this->assertSame('pending', $student->user->fresh()->status);
+
+        $this->actingAs($this->admin)
+            ->post(route('student-accounts.activate', $student), ['reg_no' => 'STU-SELF'])
+            ->assertRedirect(route('student-accounts.pending'));
+
+        $this->assertSame('STU-SELF', $student->fresh()->reg_no);
+        $this->assertSame('active', $student->user->fresh()->status);
+    }
+
+    private function createActiveProgram(): DegreeProgram
+    {
+        $faculty = Faculty::create([
+            'name' => 'Lifecycle Faculty',
+            'code' => 'LFC',
+            'status' => 'active',
+        ]);
+        $department = Department::create([
+            'faculty_id' => $faculty->id,
+            'name' => 'Lifecycle Department',
+            'code' => 'LFD',
+            'status' => 'active',
+        ]);
+
+        return DegreeProgram::create([
+            'department_id' => $department->id,
+            'name' => 'Lifecycle Degree',
+            'code' => 'LFDG',
+            'duration_years' => 4,
+            'status' => 'active',
         ]);
     }
 

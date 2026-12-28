@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Enrollment;
+use App\Models\DegreeProgram;
+use App\Models\Department;
 use App\Models\Student;
 use App\Models\StudentActivity;
 use App\Services\AcademicScope;
@@ -40,6 +42,12 @@ class DashboardController extends Controller
         $totalStudents = Student::count();
         $activeStudents = Student::where('status', 'active')->count();
         $withdrawnStudents = Student::where('status', 'withdrawn')->count();
+        $departmentCount = Department::count();
+        $degreeProgramCount = DegreeProgram::count();
+        $recentStudents = Student::with('user')
+            ->latest()
+            ->take(5)
+            ->get();
 
         // Gender Statistics (active student profiles only)
         $maleStudents = Student::where('status', 'active')
@@ -125,6 +133,9 @@ class DashboardController extends Controller
                 'totalStudents',
                 'activeStudents',
                 'withdrawnStudents',
+                'departmentCount',
+                'degreeProgramCount',
+                'recentStudents',
                 'maleStudents',
                 'femaleStudents',
                 'studentStatusCounts',
@@ -279,6 +290,7 @@ class DashboardController extends Controller
 
         abort_unless($student, 403, 'No student profile is linked to this account.');
         $student->load([
+            'degreeProgram',
             'enrollments.courseOffering.course',
             'enrollments.courseOffering.degreeProgram',
             'enrollments.courseOffering.lecturer',

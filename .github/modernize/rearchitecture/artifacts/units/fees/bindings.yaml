@@ -1,6 +1,0 @@
-unit: fees
-bindings:
-  - {type: route-declaration, name: "fees and PayHere callback routes", source_loc: "routes/web.php:153", target: "FeeController", must_appear_in_target: true, notes: "PayHere callback remains throttled and outside protected auth group."}
-  - {type: filter, name: "payments/payhere/notify CSRF exception", source_loc: "bootstrap/app.php:17", target: "PayHere callback", must_appear_in_target: true, notes: "CSRF exception is narrow and signature validation remains mandatory."}
-runtime_config:
-  - {key: "PAYHERE_MERCHANT_SECRET", source_loc: "app/Http/Controllers/FeeController.php:147", source: env, default_value: "none", must_appear_in_target: true, notes: "Never expose secret in views or logs."}

@@ -19,6 +19,18 @@
                 @error('reg_no')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-6">
+                <label for="degree_program_id" class="form-label">Degree program</label>
+                <select id="degree_program_id" name="degree_program_id" class="form-select" required>
+                    <option value="">Select the student's degree program</option>
+                    @foreach($degreePrograms as $program)
+                        <option value="{{ $program->id }}" @selected(old('degree_program_id') == $program->id)>
+                            {{ $program->code }} · {{ $program->name }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('degree_program_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+            </div>
+            <div class="col-md-6">
                 <label for="name" class="form-label">Full name</label>
                 <input id="name" name="name" class="form-control" value="{{ old('name') }}" maxlength="255" autocomplete="name" required>
                 @error('name')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
@@ -60,9 +72,12 @@
             </div>
             <div class="col-12 module-form-actions">
                 <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
-                <button type="submit" class="btn btn-primary">Register student</button>
+                <button type="submit" class="btn btn-primary" @disabled($degreePrograms->isEmpty())>Register student</button>
             </div>
         </form>
     </section>
-    <p class="form-hint mt-3">The student account must be activated from Student Account Approvals. The student will receive an email with a secure link to set their password.</p>
+    @if($degreePrograms->isEmpty())
+        <div class="alert alert-warning mt-3" role="alert">Add an active degree program before registering a student.</div>
+    @endif
+    <p class="form-hint mt-3">Record the degree program now. Students choose a specialization starting in Year 3, Semester 1. The student account must be approved before the student receives a secure password setup link.</p>
 @endsection

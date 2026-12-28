@@ -2,7 +2,10 @@
 
 @section('title', 'Add Staff Member')
 @section('page-title', 'Add a staff member')
-@section('page-description', 'Create a StudentHub login for a lecturer or Head of Department.')
+@section('page-description', 'Create a StudentHub login for an Admin, lecturer or Head of Department. Only Super Admin can create Admin accounts.')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/pages/staff-accounts/create/css/create.css') }}">
+@endpush
 
 @section('content')
     <section class="student-section module-panel">
@@ -33,15 +36,24 @@
                 </div>
 
                 <fieldset class="col-12">
-                    <legend class="form-label">Role</legend>
-                    <div class="program-picker">
+                    <legend class="form-label">Choose an account role</legend>
+                    <p class="form-hint mb-2">Select the access level this account needs.</p>
+                    <div class="staff-role-picker">
                         @foreach($roles as $role)
-                            <label class="program-option" for="role_{{ $role->slug }}">
+                            <label class="staff-role-option" for="role_{{ $role->slug }}">
                                 <input id="role_{{ $role->slug }}" name="role" type="radio" value="{{ $role->slug }}"
                                        @checked(old('role') === $role->slug) required>
                                 <span>
                                     <strong>{{ $role->name }}</strong>
-                                    <small>{{ $role->slug === 'lecturer' ? 'Access to assigned courses and teaching tools.' : 'Access to academic management tools.' }}</small>
+                                    <small>
+                                        @if($role->slug === 'lecturer')
+                                            Access to assigned courses and teaching tools.
+                                        @elseif($role->slug === 'hod')
+                                            Access to department-level academic management tools.
+                                        @else
+                                            University-wide management. Role and permission settings remain Super Admin-only.
+                                        @endif
+                                    </small>
                                 </span>
                             </label>
                         @endforeach

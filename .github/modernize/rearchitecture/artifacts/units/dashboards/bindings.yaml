@@ -1,4 +1,0 @@
-unit: dashboards
-bindings:
-  - {type: route-declaration, name: "dashboard/student.dashboard/staff.dashboard", source_loc: "routes/web.php:33", target: "DashboardController", must_appear_in_target: true, notes: "Preserve role redirects and dashboard.view permission."}
-runtime_config: []

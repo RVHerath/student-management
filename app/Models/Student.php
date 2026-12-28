@@ -13,6 +13,7 @@ class Student extends Model
         'reg_no',
         'name',
         'email',
+        'degree_program_id',
         'Address',
         'dob',
         'Age',
@@ -25,6 +26,11 @@ class Student extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function degreeProgram(): BelongsTo
+    {
+        return $this->belongsTo(DegreeProgram::class);
     }
 
     public function enrollments(): HasMany

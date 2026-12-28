@@ -1,5 +1,0 @@
-unit: staff-accounts
-bindings:
-  - {type: route-declaration, name: "lecturers.manage staff-account routes", source_loc: "routes/web.php:246", target: "StaffAccountController", must_appear_in_target: true, notes: "Preserve permission and throttle middleware."}
-  - {type: di-registration, name: "PasswordSetupLinkSender", source_loc: "app/Http/Controllers/StaffAccountController.php:17", target: "staff account constructor", must_appear_in_target: true, notes: "Laravel container auto-wires concrete service."}
-runtime_config: []

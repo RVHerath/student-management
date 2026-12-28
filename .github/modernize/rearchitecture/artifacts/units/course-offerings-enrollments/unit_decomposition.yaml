@@ -1,4 +1,0 @@
-unit: course-offerings-enrollments
-commit: false
-candidate_splits:
-  - {id: "app/Http/Controllers/CourseOfferingController.php:68-119", drivers: [data_ownership_split], rationale: "Course-offering assignment and enrollment lifecycle have distinct state ownership.", source_slice: {file: "app/Http/Controllers/CourseOfferingController.php", lines: [68, 119]}}

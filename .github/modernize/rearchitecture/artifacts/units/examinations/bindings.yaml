@@ -1,4 +1,0 @@
-unit: examinations
-bindings:
-  - {type: route-declaration, name: "examinations view/manage/result routes", source_loc: "routes/web.php:116", target: "ExaminationController", must_appear_in_target: true, notes: "Preserve view/manage/results-enter/results-publish permissions."}
-runtime_config: []

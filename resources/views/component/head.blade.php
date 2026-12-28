@@ -16,3 +16,4 @@
     <link rel="stylesheet" href="{{ asset('assets/css/shared/campus-dashboard.css') }}?v=20">
 </head>
 <body>
+<div class="sidebar-scrim" data-sidebar-close></div>

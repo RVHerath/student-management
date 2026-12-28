@@ -1,5 +1,0 @@
-unit: announcements
-bindings:
-  - {type: route-declaration, name: "notifications and notifications.attachment", source_loc: "routes/web.php:174", target: "AnnouncementController", must_appear_in_target: true, notes: "Attachment route must remain private and not expose public disk URLs."}
-  - {type: route-declaration, name: "notifications.manage", source_loc: "routes/web.php:174", target: "teacher/lecturer controller store", must_appear_in_target: true, notes: "Lecturer role must receive this permission."}
-runtime_config: []

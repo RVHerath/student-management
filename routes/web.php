@@ -31,6 +31,14 @@ Route::get('/', function () {
     return redirect()->route('admin.login');
 });
 
+Route::middleware('guest')->group(function () {
+    Route::get('/student-register', [StudentSelfRegistrationController::class, 'create'])
+        ->name('student.self-register.create');
+    Route::post('/student-register', [StudentSelfRegistrationController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('student.self-register.store');
+});
+
 // Protected routes.
 Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group(function () {
 
@@ -46,14 +54,6 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
     Route::put('/profile', [ProfileController::class, 'update'])
         ->middleware('permission:profile.update')
         ->name('profile.update');
-
-    // Super Admin-only role and permission management routes.
-    Route::get('/roles', [RoleManagementController::class, 'index'])
-        ->name('roles.index');
-    Route::get('/roles/{role}/permissions', [RoleManagementController::class, 'editPermissions'])
-        ->name('roles.permissions.edit');
-    Route::put('/roles/{role}/permissions', [RoleManagementController::class, 'updatePermissions'])
-        ->name('roles.permissions.update');
 
     // Dashboard routes.
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])
@@ -71,6 +71,19 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
     Route::get('/staff/dashboard', [DashboardController::class, 'staffDashboard'])
         ->middleware('permission:dashboard.view')
         ->name('staff.dashboard');
+
+    Route::middleware('permission:roles.view')->group(function () {
+        Route::get('/roles', [RoleManagementController::class, 'index'])
+            ->name('roles.index');
+
+        Route::get('/roles/{role}/permissions', [RoleManagementController::class, 'editPermissions'])
+            ->middleware(['permission:roles.manage', 'permission:permissions.view'])
+            ->name('roles.permissions.edit');
+
+        Route::put('/roles/{role}/permissions', [RoleManagementController::class, 'updatePermissions'])
+            ->middleware(['permission:roles.manage', 'permission:permissions.manage'])
+            ->name('roles.permissions.update');
+    });
 
     Route::middleware('permission:courses.view')->group(function () {
         Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
@@ -195,10 +208,15 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
         Route::get('/fees', [FeeController::class, 'index'])->name('fees.index');
         Route::post('/fees/{feeInvoice}/checkout', [FeeController::class, 'checkout'])
             ->name('fees.checkout');
-        Route::get('/fees/payments/{payment}/return', [FeeController::class, 'returnFromGateway'])
-            ->name('fees.payments.return');
-        Route::get('/fees/payments/{payment}/cancel', [FeeController::class, 'cancelFromGateway'])
-            ->name('fees.payments.cancel');
+        Route::get('/fees/payments/{payment}', [FeeController::class, 'showPayment'])
+            ->name('fees.payments.show');
+        Route::get('/fees/payments/{payment}/receipt', [FeeController::class, 'downloadReceipt'])
+            ->name('fees.payments.receipt');
+        Route::post('/fees/payments/{payment}/receipt', [FeeController::class, 'uploadReceipt'])
+            ->name('fees.payments.receipt.store');
+        Route::post('/fees/payments/{payment}/review', [FeeController::class, 'reviewReceipt'])
+            ->middleware('permission:finance.manage')
+            ->name('fees.payments.review');
 
         Route::post('/fees', [FeeController::class, 'storeInvoice'])
             ->middleware('permission:finance.manage')
@@ -351,16 +369,9 @@ Route::middleware(['auth', 'active', 'password.changed', 'prevent.back'])->group
         ->name('admin.logout');
 });
 
-Route::post('/payments/payhere/notify', [FeeController::class, 'notifyPayHere'])
-    ->name('payments.payhere.notify')
-    ->middleware('throttle:60,1');
-
 Route::middleware('guest')->group(function () {
-    Route::get('/student/register', [StudentSelfRegistrationController::class, 'create'])
-        ->name('student.self-register');
-    Route::post('/student/register', [StudentSelfRegistrationController::class, 'store'])
-        ->middleware('throttle:5,1')
-        ->name('student.self-register.store');
+    Route::view('/student/register', 'auth.student-registration-info')
+        ->name('student.registration-info');
 });
 
 // Login routes.

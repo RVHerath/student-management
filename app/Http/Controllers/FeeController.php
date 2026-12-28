@@ -7,9 +7,10 @@ use App\Models\FeePayment;
 use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use RuntimeException;
 
 class FeeController extends Controller
 {
@@ -33,7 +34,7 @@ class FeeController extends Controller
             'students' => $canManage
                 ? Student::with('user')->where('status', 'active')->orderBy('reg_no')->get()
                 : collect(),
-            'currency' => config('services.payhere.currency', 'LKR'),
+            'currency' => config('services.bank_transfer.currency', 'LKR'),
         ]);
     }
 
@@ -50,7 +51,7 @@ class FeeController extends Controller
         FeeInvoice::create([
             ...$validated,
             'created_by' => auth()->id(),
-            'currency' => config('services.payhere.currency', 'LKR'),
+            'currency' => config('services.bank_transfer.currency', 'LKR'),
         ]);
 
         return redirect()->route('fees.index')->with('success', 'Student fee invoice created.');
@@ -59,11 +60,6 @@ class FeeController extends Controller
     public function checkout(FeeInvoice $feeInvoice)
     {
         abort_unless(auth()->user()->student?->id === $feeInvoice->student_id, 403);
-        abort_if(
-            empty(config('services.payhere.merchant_id')) || empty(config('services.payhere.merchant_secret')),
-            503,
-            'PayHere is not configured. Add the merchant ID and secret to the server environment first.'
-        );
 
         $payment = DB::transaction(function () use ($feeInvoice) {
             $invoice = FeeInvoice::lockForUpdate()->findOrFail($feeInvoice->id);
@@ -72,8 +68,8 @@ class FeeController extends Controller
             abort_if($balance <= 0, 422, 'This invoice has already been paid.');
 
             $pending = $invoice->payments()
+                ->where('provider', 'bank_transfer')
                 ->where('status', 'pending')
-                ->where('created_at', '>=', now()->subHours(2))
                 ->latest()
                 ->first();
 
@@ -85,140 +81,120 @@ class FeeController extends Controller
                 'order_id' => 'SH'.$invoice->id.Str::upper(Str::random(12)),
                 'amount' => $balance,
                 'currency' => $invoice->currency,
-                'provider' => 'payhere',
+                'provider' => 'bank_transfer',
+                'method' => 'Bank transfer',
                 'status' => 'pending',
             ]);
         });
 
-        $student = $feeInvoice->student()->with('user')->firstOrFail();
-        $nameParts = preg_split('/\s+/', trim($student->user?->name ?? $student->name), 2) ?: [];
-        $customer = [
-            'first_name' => $nameParts[0] ?? 'Student',
-            'last_name' => $nameParts[1] ?? '-',
-            'email' => $student->user?->email ?? $student->email,
-            'phone' => $student->phone,
-            'address' => $student->Address,
-            'city' => config('services.payhere.city', 'Colombo'),
-            'country' => config('services.payhere.country', 'Sri Lanka'),
-        ];
-
-        foreach (['email', 'phone', 'address'] as $requiredField) {
-            if (blank($customer[$requiredField])) {
-                return redirect()->route('fees.index')->withErrors([
-                    'customer' => 'Update the student profile with an email, phone number, and address before payment.',
-                ]);
-            }
-        }
-
-        $amount = number_format((float) $payment->amount, 2, '.', '');
-        $currency = $payment->currency;
-        $merchantId = (string) config('services.payhere.merchant_id');
-        $merchantSecret = (string) config('services.payhere.merchant_secret');
-        $hashedSecret = strtoupper(md5($merchantSecret));
-        $hash = strtoupper(md5($merchantId.$payment->order_id.$amount.$currency.$hashedSecret));
-
-        return view('fees.checkout', [
+        return view('fees.bank-transfer', [
             'payment' => $payment,
             'invoice' => $feeInvoice,
-            'customer' => $customer,
-            'hash' => $hash,
-            'merchantId' => $merchantId,
-            'checkoutUrl' => config('services.payhere.mode') === 'live'
-                ? 'https://www.payhere.lk/pay/checkout'
-                : 'https://sandbox.payhere.lk/pay/checkout',
-            'notifyUrl' => config('services.payhere.notify_url') ?: route('payments.payhere.notify'),
+            'bankDetails' => config('services.bank_transfer'),
         ]);
     }
 
-    public function returnFromGateway(FeePayment $payment)
+    public function uploadReceipt(Request $request, FeePayment $payment)
     {
         $this->authorizePayment($payment);
+        abort_unless($payment->provider === 'bank_transfer', 404);
 
-        return view('fees.payment-status', compact('payment'));
-    }
-
-    public function cancelFromGateway(FeePayment $payment)
-    {
-        $this->authorizePayment($payment);
-
-        return view('fees.payment-status', compact('payment'));
-    }
-
-    public function notifyPayHere(Request $request)
-    {
         $validated = $request->validate([
-            'merchant_id' => ['required', 'string'],
-            'order_id' => ['required', 'string', 'max:40'],
-            'payment_id' => ['required', 'string', 'max:255'],
-            'payhere_amount' => ['required', 'numeric'],
-            'payhere_currency' => ['required', 'string', 'size:3'],
-            'status_code' => ['required', 'integer'],
-            'md5sig' => ['required', 'string', 'size:32'],
-            'method' => ['nullable', 'string', 'max:30'],
+            'receipt' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'bank_reference' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $merchantId = (string) config('services.payhere.merchant_id');
-        $merchantSecret = (string) config('services.payhere.merchant_secret');
-        if ($merchantId === '' || $merchantSecret === '' || ! hash_equals($merchantId, $validated['merchant_id'])) {
-            Log::warning('PayHere callback rejected: merchant configuration mismatch.', [
-                'order_id' => $validated['order_id'],
-            ]);
-            abort(400, 'Invalid payment notification.');
-        }
+        DB::transaction(function () use ($request, $payment, $validated) {
+            $lockedPayment = FeePayment::query()->lockForUpdate()->findOrFail($payment->id);
+            abort_unless($lockedPayment->provider === 'bank_transfer', 404);
+            abort_unless($lockedPayment->status === 'pending', 422, 'This payment is no longer pending.');
+            abort_if($lockedPayment->receipt_path, 422, 'A receipt has already been submitted for this payment.');
 
-        $hashedSecret = strtoupper(md5($merchantSecret));
-        $expectedSignature = strtoupper(md5(
-            $validated['merchant_id']
-            .$validated['order_id']
-            .number_format((float) $validated['payhere_amount'], 2, '.', '')
-            .$validated['payhere_currency']
-            .$validated['status_code']
-            .$hashedSecret
-        ));
-
-        if (! hash_equals($expectedSignature, strtoupper($validated['md5sig']))) {
-            Log::warning('PayHere callback rejected: signature verification failed.', [
-                'order_id' => $validated['order_id'],
-            ]);
-            abort(400, 'Invalid payment notification signature.');
-        }
-
-        $payment = FeePayment::where('order_id', $validated['order_id'])->firstOrFail();
-        if (
-            $payment->currency !== $validated['payhere_currency']
-            || number_format((float) $payment->amount, 2, '.', '')
-                !== number_format((float) $validated['payhere_amount'], 2, '.', '')
-        ) {
-            Log::warning('PayHere callback rejected: payment amount or currency mismatch.', [
-                'order_id' => $validated['order_id'],
-            ]);
-            abort(400, 'Payment notification does not match the invoice.');
-        }
-
-        DB::transaction(function () use ($payment, $validated) {
-            $payment = FeePayment::lockForUpdate()->findOrFail($payment->id);
-            if ($payment->status === 'paid' && $validated['status_code'] !== -3) {
-                return;
+            $receiptPath = $request->file('receipt')->store('fee-receipts', 'local');
+            if ($receiptPath === false) {
+                throw new RuntimeException('The payment receipt could not be saved.');
             }
 
-            $status = match ((int) $validated['status_code']) {
-                2 => 'paid',
-                0 => 'pending',
-                -1 => 'cancelled',
-                -2 => 'failed',
-                -3 => 'charged_back',
-                default => 'failed',
-            };
-
-            $payment->update([
-                'provider_payment_id' => $validated['payment_id'],
-                'status' => $status,
-                'method' => $validated['method'] ?? null,
-                'paid_at' => $status === 'paid' ? ($payment->paid_at ?? now()) : $payment->paid_at,
+            $lockedPayment->update([
+                'receipt_path' => $receiptPath,
+                'bank_reference' => $validated['bank_reference'] ?? null,
             ]);
         });
 
-        return response('OK', 200);
+        return redirect()
+            ->route('fees.payments.show', $payment)
+            ->with('success', 'Your bank transfer receipt has been submitted for review.');
+    }
+
+    public function reviewReceipt(Request $request, FeePayment $payment)
+    {
+        $validated = $request->validate([
+            'decision' => ['required', Rule::in(['approve', 'reject'])],
+            'review_note' => ['required_if:decision,reject', 'nullable', 'string', 'max:500'],
+        ]);
+
+        DB::transaction(function () use ($payment, $validated, $request) {
+            $invoice = FeeInvoice::query()->lockForUpdate()->findOrFail($payment->fee_invoice_id);
+            $lockedPayment = FeePayment::query()->lockForUpdate()->findOrFail($payment->id);
+
+            abort_unless(
+                $lockedPayment->provider === 'bank_transfer'
+                    && $lockedPayment->status === 'pending'
+                    && $lockedPayment->receipt_path,
+                422,
+                'This receipt is not awaiting review.'
+            );
+
+            $approved = $validated['decision'] === 'approve';
+            if ($approved) {
+                $paidAmount = $invoice->payments()->where('status', 'paid')->sum('amount');
+                $balance = round((float) $invoice->amount - (float) $paidAmount, 2);
+                abort_if(
+                    $balance <= 0 || (float) $lockedPayment->amount > $balance,
+                    422,
+                    'The invoice balance has changed; this receipt cannot be approved.'
+                );
+            }
+
+            $lockedPayment->update([
+                'status' => $approved ? 'paid' : 'failed',
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+                'review_note' => $validated['review_note'] ?? null,
+                'paid_at' => $approved ? now() : null,
+            ]);
+        });
+
+        return redirect()->route('fees.index')->with(
+            'success',
+            $validated['decision'] === 'approve'
+                ? 'Bank transfer receipt approved.'
+                : 'Bank transfer receipt rejected.'
+        );
+    }
+
+    public function showPayment(FeePayment $payment)
+    {
+        $this->authorizePayment($payment);
+
+        return view('fees.payment-status', compact('payment'));
+    }
+
+    public function downloadReceipt(FeePayment $payment)
+    {
+        $user = auth()->user();
+        abort_unless(
+            $user->hasPermission('finance.manage')
+                || $user->student?->id === $payment->invoice->student_id,
+            403
+        );
+
+        abort_unless(
+            $payment->receipt_path && Storage::disk('local')->exists($payment->receipt_path),
+            404
+        );
+
+        return Storage::disk('local')->download($payment->receipt_path);
     }
 
     private function authorizePayment(FeePayment $payment): void

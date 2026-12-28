@@ -27,7 +27,7 @@
                         <td class="text-end"><a href="{{ route('quizzes.show', $quiz) }}" class="btn btn-sm btn-outline-primary">{{ $canManage ? 'Manage' : 'View' }}</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="6"><div class="module-empty"><strong>No quizzes available</strong><span>Published quizzes for your courses will appear here.</span></div></td></tr>
+                    <tr><td colspan="6"><div class="module-empty"><strong>No quizzes available</strong><span>Your lecturer must publish a quiz, and you must be enrolled in that course offering before it appears here.</span></div></td></tr>
                 @endforelse
                 </tbody>
             </table>

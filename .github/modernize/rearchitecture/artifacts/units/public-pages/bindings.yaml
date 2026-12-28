@@ -1,4 +1,0 @@
-unit: public-pages
-bindings:
-  - {type: route-declaration, name: "admin.about/admin.contact", source_loc: "routes/web.php:294", target: "PageController", must_appear_in_target: true, notes: "Preserve route names and paths."}
-runtime_config: []

@@ -20,8 +20,9 @@ class StaffAccountController extends Controller
     {
         $this->ensureAdministratorAccess();
 
+        $manageableRoleSlugs = $this->manageableRoleSlugs();
         $staff = User::with(['roles', 'department'])
-            ->whereHas('roles', fn ($query) => $query->whereIn('slug', ['hod', 'lecturer']))
+            ->whereHas('roles', fn ($query) => $query->whereIn('slug', $manageableRoleSlugs))
             ->latest()
             ->paginate(15);
 
@@ -32,7 +33,7 @@ class StaffAccountController extends Controller
     {
         $this->ensureAdministratorAccess();
 
-        $roles = Role::whereIn('slug', ['hod', 'lecturer'])
+        $roles = Role::whereIn('slug', $this->manageableRoleSlugs())
             ->where('status', 'active')
             ->orderBy('name')
             ->get();
@@ -46,13 +47,14 @@ class StaffAccountController extends Controller
     {
         $this->ensureAdministratorAccess();
 
+        $manageableRoleSlugs = $this->manageableRoleSlugs();
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'role' => [
                 'required',
                 'string',
-                Rule::in(['hod', 'lecturer']),
+                Rule::in($manageableRoleSlugs),
                 Rule::exists('roles', 'slug')->where(fn ($query) => $query->where('status', 'active')),
             ],
             'department_id' => [
@@ -89,39 +91,39 @@ class StaffAccountController extends Controller
         if (! $this->passwordSetupLinkSender->send($user)) {
             return redirect()
                 ->route('staff-accounts.index')
-                ->with('warning', 'Staff account created, but the password setup email could not be delivered. Check the mail settings and use Resend setup email to retry.');
+                ->with('warning', 'Account created, but the password setup email could not be delivered. Check the mail settings and use Resend setup email to retry.');
         }
 
         return redirect()
             ->route('staff-accounts.index')
-            ->with('success', 'Staff account created. A password setup link was emailed to the staff member.');
+            ->with('success', 'Account created. A password setup link was emailed to the account holder.');
     }
 
     public function resendSetupEmail(User $staff)
     {
         $this->ensureAdministratorAccess();
         abort_unless(
-            $staff->hasAnyRole(['hod', 'lecturer']),
+            $staff->hasAnyRole($this->manageableRoleSlugs()),
             404,
-            'Staff account not found.'
+            'Account not found.'
         );
         abort_unless($staff->status === 'active', 409, 'Activate this staff account before sending a password setup email.');
-        abort_unless($staff->must_change_password, 409, 'Password setup is complete. Staff can request a password reset from the login page.');
+        abort_unless($staff->must_change_password, 409, 'Password setup is complete. The account holder can request a password reset from the login page.');
 
         if (! $this->passwordSetupLinkSender->send($staff)) {
             return back()->with('warning', 'The password setup email could not be delivered. Check the mail settings and try again.');
         }
 
-        return back()->with('success', 'Password setup email sent to the staff member.');
+        return back()->with('success', 'Password setup email sent to the account holder.');
     }
 
     public function updateStatus(Request $request, User $staff)
     {
         $this->ensureAdministratorAccess();
         abort_unless(
-            $staff->hasAnyRole(['hod', 'lecturer']),
+            $staff->hasAnyRole($this->manageableRoleSlugs()),
             404,
-            'Staff account not found.'
+            'Account not found.'
         );
 
         $validated = $request->validate([
@@ -133,8 +135,8 @@ class StaffAccountController extends Controller
         return back()->with(
             'success',
             $validated['status'] === 'active'
-                ? 'Staff account activated.'
-                : 'Staff account deactivated.'
+                ? 'Account activated.'
+                : 'Account deactivated.'
         );
     }
 
@@ -145,5 +147,12 @@ class StaffAccountController extends Controller
             403,
             'Only administrators can manage staff accounts.'
         );
+    }
+
+    private function manageableRoleSlugs(): array
+    {
+        return Auth::user()?->hasAnyRole(['super-admin'])
+            ? ['admin', 'hod', 'lecturer']
+            : ['hod', 'lecturer'];
     }
 }

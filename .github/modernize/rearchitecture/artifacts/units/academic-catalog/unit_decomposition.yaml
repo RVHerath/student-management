@@ -1,4 +1,0 @@
-unit: academic-catalog
-commit: false
-candidate_splits:
-  - {id: "app/Http/Controllers/CourseController.php:11-105", drivers: [concern_split], rationale: "Course CRUD and academic hierarchy controllers can remain but are independently changeable.", source_slice: {file: "app/Http/Controllers/CourseController.php", lines: [11, 105]}}

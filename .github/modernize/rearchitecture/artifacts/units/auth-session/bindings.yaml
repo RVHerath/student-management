@@ -1,5 +1,0 @@
-unit: auth-session
-bindings:
-  - {type: route-declaration, name: "admin.login/admin.authenticate/admin.logout", source_loc: "routes/web.php:326", target: "AuthController", must_appear_in_target: true, notes: "Preserve route names and paths."}
-  - {type: filter, name: "guest/auth/active/password.changed/prevent.back", source_loc: "routes/web.php:32", target: "protected and guest route groups", must_appear_in_target: true, notes: "Preserve middleware behavior."}
-runtime_config: []

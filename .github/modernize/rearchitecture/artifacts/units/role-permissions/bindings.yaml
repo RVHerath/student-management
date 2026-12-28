@@ -1,4 +1,0 @@
-unit: role-permissions
-bindings:
-  - {type: route-declaration, name: "roles.index/roles.permissions.edit/update", source_loc: "app/Http/Controllers/RoleManagementController.php:14", target: "RoleManagementController", must_appear_in_target: false, notes: "Routes are missing in worktree; implement within protected auth group."}
-runtime_config: []

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Announcement extends Model
 {
@@ -16,9 +17,19 @@ class Announcement extends Model
         'body',
         'attachment_path',
         'attachment_name',
+        'drive_url',
         'audience',
         'published_at',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Announcement $announcement) {
+            if ($announcement->attachment_path) {
+                Storage::disk('local')->delete($announcement->attachment_path);
+            }
+        });
+    }
 
     protected function casts(): array
     {

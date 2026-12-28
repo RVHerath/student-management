@@ -1,4 +1,0 @@
-unit: fees
-commit: false
-candidate_splits:
-  - {id: "app/Http/Controllers/FeeController.php:147-230", drivers: [protocol_split, concern_split], rationale: "PayHere callback protocol handling is separable from Blade invoice/payment workflows.", source_slice: {file: "app/Http/Controllers/FeeController.php", lines: [147, 230]}}

@@ -7,22 +7,32 @@
 @section('content')
     <section class="student-section module-panel">
         <div class="section-header">
-            <div><h2>Student login accounts</h2><p>Approving an account sends an email. Self-registered students use their chosen password; administrator-created accounts receive a secure link to set one.</p></div>
+            <div><h2>Student login accounts</h2><p>Assign a Student ID to pending self-registrations, then approve the account to send a secure password setup link.</p></div>
         </div>
+        @if($errors->has('reg_no'))
+            <div class="alert alert-danger mx-3" role="alert">{{ $errors->first('reg_no') }}</div>
+        @endif
         <div class="table-responsive">
             <table class="table student-table align-middle mb-0">
-                <thead><tr><th>Registration number</th><th>Student</th><th>Email</th><th>Account</th><th class="text-end">Action</th></tr></thead>
+                <thead><tr><th>Student ID</th><th>Student</th><th>Degree program</th><th>Email</th><th>Account</th><th class="text-end">Action</th></tr></thead>
                 <tbody>
                     @forelse($students as $student)
                         <tr>
-                            <td><strong>{{ $student->reg_no }}</strong></td>
+                            <td><strong>{{ $student->reg_no ?: 'Pending assignment' }}</strong></td>
                             <td>{{ $student->user->name }}</td>
+                            <td>{{ $student->degreeProgram?->name ?? 'Not assigned' }}</td>
                             <td>{{ $student->user->email }}</td>
                             <td><span class="status-pill {{ $student->user->status === 'pending' ? 'is-inactive' : 'is-active' }}">{{ ucfirst($student->user->status) }}</span></td>
                             <td class="text-end">
                                 @if($student->user->status === 'pending')
-                                    <form action="{{ route('student-accounts.activate', $student) }}" method="POST" class="d-inline" data-confirm-message="Approve this student account and email the student?">
+                                    <form action="{{ route('student-accounts.activate', $student) }}" method="POST" class="d-inline" data-confirm-message="Assign the Student ID and approve this account?">
                                         @csrf
+                                        @if(blank($student->reg_no))
+                                            <label class="visually-hidden" for="student-id-{{ $student->id }}">Student ID</label>
+                                            <input class="form-control form-control-sm d-inline-block" style="max-width: 180px" id="student-id-{{ $student->id }}" name="reg_no" maxlength="255" placeholder="Assign Student ID" required>
+                                        @else
+                                            <input type="hidden" name="reg_no" value="{{ $student->reg_no }}">
+                                        @endif
                                         <button type="submit" class="btn btn-sm btn-primary">Approve account</button>
                                     </form>
                                 @else
@@ -34,14 +44,14 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5"><div class="module-empty"><strong>No student login accounts</strong><span>Student accounts will appear here when registered.</span></div></td></tr>
+                        <tr><td colspan="6"><div class="module-empty"><strong>No student login accounts</strong><span>Student accounts will appear here when registered.</span></div></td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
         <div class="module-pagination">{{ $students->links() }}</div>
     </section>
-    <p class="form-hint mt-3">Approval email delivery requires a working mail provider. Administrator-created accounts receive a time-limited password setup link; self-registered students keep the password they chose.</p>
+    <p class="form-hint mt-3">Approval email delivery requires a working mail provider. Students receive a time-limited password setup link after approval.</p>
 @endsection
 
 @push('scripts')

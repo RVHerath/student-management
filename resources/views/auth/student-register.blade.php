@@ -18,7 +18,7 @@
         </a>
         <div class="vs-heading">
             <h1 class="vs-h1">Create your student account</h1>
-            <p class="vs-sub">Register your details and choose your own password. An administrator will review your account before portal access is enabled.</p>
+            <p class="vs-sub">Submit your details for review. After approval, campus staff will assign your Student ID and activate your account.</p>
         </div>
 
         @if($errors->any())
@@ -31,10 +31,6 @@
         <form action="{{ route('student.self-register.store') }}" method="POST" autocomplete="on">
             @csrf
             <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="form-label" for="reg_no">Student registration number</label>
-                    <input class="form-control" id="reg_no" name="reg_no" value="{{ old('reg_no') }}" maxlength="255" required>
-                </div>
                 <div class="col-md-6">
                     <label class="form-label" for="name">Full name</label>
                     <input class="form-control" id="name" name="name" value="{{ old('name') }}" maxlength="255" autocomplete="name" required>

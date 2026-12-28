@@ -1,4 +1,0 @@
-unit: quizzes
-commit: false
-candidate_splits:
-  - {id: "app/Http/Controllers/QuizController.php:54-312", drivers: [concern_split, lifecycle_split], rationale: "Quiz authoring, attempt execution, and grading have distinct lifecycles and authorization.", source_slice: {file: "app/Http/Controllers/QuizController.php", lines: [54, 312]}}

@@ -1,7 +1,7 @@
 
 @include('component.head')
 
-<div class="dashboard-wrapper">
+<div class="dashboard-wrapper module-dashboard-layout">
 
     <!-- Sidebar -->
     @include('components.sidebar')
@@ -38,6 +38,14 @@
             </div>
 
         </header>
+
+        <section class="campus-module-hero" style="background-image:url('{{ asset('assets/images/campus/faculty-campus.jpg') }}')">
+            <div>
+                <span class="campus-module-kicker">StudentHub · Faculty services</span>
+                <h2>Build your academic community.</h2>
+                <p>Add a faculty and connect it to your university's academic structure.</p>
+            </div>
+        </section>
 
         @if($errors->any())
             <div class="alert alert-danger">
@@ -102,9 +110,11 @@
                                id="code"
                                class="form-control @error('code') is-invalid @enderror"
                                value="{{ old('code') }}"
-                               placeholder="e.g. FOC"
+                               placeholder="Enter a unique faculty code"
                                maxlength="20"
                                required>
+
+                        <div class="form-text">Each faculty must have a different code. If this faculty already exists, edit it from the Faculties list.</div>
 
                         @error('code')
                             <div class="invalid-feedback">{{ $message }}</div>

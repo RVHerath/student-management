@@ -1,4 +1,0 @@
-unit: staff-accounts
-commit: false
-candidate_splits:
-  - {id: "app/Http/Controllers/StaffAccountController.php:17-118", drivers: [concern_split], rationale: "Staff CRUD, setup-link delivery, and account status are distinct lifecycle concerns.", source_slice: {file: "app/Http/Controllers/StaffAccountController.php", lines: [17, 118]}}

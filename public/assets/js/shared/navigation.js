@@ -1,9 +1,25 @@
 document.addEventListener('DOMContentLoaded', function () {
-    const toggle = document.querySelector('.mobile-nav-toggle');
+    let toggle = document.querySelector('.mobile-nav-toggle');
     const scrim = document.querySelector('[data-sidebar-close]');
     const sidebar = document.querySelector('.sidebar');
 
-    if (!toggle || !sidebar) return;
+    if (!sidebar) return;
+
+    if (!toggle) {
+        const header = document.querySelector('.main-content .topbar');
+
+        if (header) {
+            toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'mobile-nav-toggle';
+            toggle.setAttribute('aria-label', 'Open navigation');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.innerHTML = '<span></span><span></span><span></span>';
+            header.insertBefore(toggle, header.firstChild);
+        }
+    }
+
+    if (!toggle) return;
 
     function closeNavigation() {
         document.body.classList.remove('sidebar-open');

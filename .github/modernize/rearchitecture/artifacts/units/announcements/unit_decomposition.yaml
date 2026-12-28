@@ -1,4 +1,0 @@
-unit: announcements
-commit: false
-candidate_splits:
-  - {id: "app/Http/Controllers/AnnouncementController.php:30-80", drivers: [concern_split, data_ownership_split], rationale: "Notification delivery/read state and private resource file delivery are distinct concerns.", source_slice: {file: "app/Http/Controllers/AnnouncementController.php", lines: [30, 80]}}

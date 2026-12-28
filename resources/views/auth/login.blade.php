@@ -146,7 +146,7 @@
             </form>
 
             <p class="student-signup-prompt">
-                New student? <a href="{{ route('student.self-register') }}">Create your account</a>
+                New student? <a href="{{ route('student.self-register.create') }}">Register here</a>
             </p>
 
             <!-- FOOTER -->
@@ -172,7 +172,7 @@
         <div class="vs-image-container">
 
             <img
-                src="{{ asset('assets/pages/auth/login/images/abcd.jpg') }}"
+                src="{{ asset('assets/images/studenthub-login-campus.jpg') }}"
                 alt="Student studying with a laptop"
                 class="vs-login-image"
             >

@@ -59,6 +59,12 @@
         @case('chart')
             <path d="M4 20V10m5 10V4m5 16v-7m5 7V7M2 20h20"/>
             @break
+        @case('search')
+            <circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>
+            @break
+        @case('bolt')
+            <path d="M13 2 4 14h7l-1 8 10-13h-7l1-7Z"/>
+            @break
         @case('info')
             <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>
             @break

@@ -16,13 +16,25 @@ class AnnouncementController extends Controller
     public function index()
     {
         $user = auth()->user();
-        $announcements = Announcement::query()->visibleTo($user)
+        $notifications = Announcement::query()->visibleTo($user)
+            ->whereNull('attachment_path')
+            ->whereNull('drive_url')
             ->with(['creator', 'reads' => fn ($query) => $query->where('user_id', $user->id)])
             ->latest('published_at')
-            ->paginate(15);
+            ->paginate(15, ['*'], 'notifications_page');
+
+        $lectureNotes = Announcement::query()->visibleTo($user)
+            ->where(function ($query) {
+                $query->whereNotNull('attachment_path')
+                    ->orWhereNotNull('drive_url');
+            })
+            ->with(['creator', 'reads' => fn ($query) => $query->where('user_id', $user->id)])
+            ->latest('published_at')
+            ->paginate(15, ['*'], 'lecture_notes_page');
 
         return view('announcements.index', [
-            'announcements' => $announcements,
+            'notifications' => $notifications,
+            'lectureNotes' => $lectureNotes,
             'canManage' => $user->hasPermission('notifications.manage'),
             'recipients' => $user->hasPermission('notifications.manage')
                 ? User::where('status', 'active')->orderBy('name')->get(['id', 'name', 'email'])
@@ -36,17 +48,13 @@ class AnnouncementController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:5000'],
             'audience' => ['required', Rule::in(['all', 'students', 'staff', 'individual'])],
+            'attachment' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,webp', 'max:20480'],
+            'drive_url' => ['nullable', 'url', 'max:2048'],
             'target_user_id' => [
                 'nullable',
                 'required_if:audience,individual',
                 'integer',
                 Rule::exists('users', 'id')->where('status', 'active'),
-            ],
-            'attachment' => [
-                'nullable',
-                'file',
-                'mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png,webp',
-                'max:20480',
             ],
         ]);
 
@@ -76,6 +84,7 @@ class AnnouncementController extends Controller
                 'target_user_id' => $validated['audience'] === 'individual' ? $validated['target_user_id'] : null,
                 'attachment_path' => $path,
                 'attachment_name' => $filename,
+                'drive_url' => $validated['drive_url'] ?? null,
                 'published_at' => now(),
             ]);
         } catch (Throwable $exception) {

@@ -20,17 +20,16 @@
             <div class="vs-heading">
                 <h1 class="vs-h1">Get your student account</h1>
                 <p class="vs-sub">
-                    StudentHub accounts are created by campus staff after your official Student ID is issued.
+                    Submit a registration request first. Campus staff review it, assign your official Student ID, and activate your account.
                 </p>
             </div>
 
             <div class="alert alert-info" role="note">
-                Visit the campus registration or admissions office with your enrollment details. Once your
-                Student ID is confirmed, staff will create your account and send you a secure password setup link.
+                After approval, staff will assign your Student ID and send you a secure password setup link.
             </div>
 
-            <a href="{{ route('admin.login') }}" class="vs-btn text-decoration-none text-center">
-                Back to sign in
+            <a href="{{ route('student.self-register.create') }}" class="vs-btn text-decoration-none text-center">
+                Start student registration
             </a>
 
             <footer class="vs-foot">

@@ -1,7 +1,0 @@
-unit: public-pages
-side_effects: []
-branches: []
-error_paths: []
-concurrency:
-  model: sync
-  tx_boundary: {source_loc: "app/Http/Controllers/PageController.php:7", scope: "none", isolation: "not specified", must_preserve: false}

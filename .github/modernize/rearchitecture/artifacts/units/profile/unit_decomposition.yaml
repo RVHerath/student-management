@@ -1,4 +1,0 @@
-unit: profile
-commit: false
-candidate_splits:
-  - {id: "app/Http/Controllers/ProfileController.php:20-73", drivers: [concern_split], rationale: "Text profile data and profile image storage are distinct file and data concerns.", source_slice: {file: "app/Http/Controllers/ProfileController.php", lines: [20, 73]}}

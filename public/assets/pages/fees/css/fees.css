@@ -40,6 +40,30 @@
     font-size: 24px;
 }
 
+.payment-checkout-card input[type="file"].form-control {
+    background-color: var(--input-bg) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--text-primary) !important;
+}
+
+.payment-checkout-card input[type="file"].form-control::file-selector-button {
+    margin: -0.375rem 0.75rem -0.375rem -0.75rem;
+    padding: 0.5rem 0.85rem;
+    color: var(--text-primary);
+    background-color: var(--panel-hover);
+    border: 0;
+    border-right: 1px solid var(--border-color);
+}
+
+.payment-checkout-card input[type="file"].form-control::-webkit-file-upload-button {
+    margin: -0.375rem 0.75rem -0.375rem -0.75rem;
+    padding: 0.5rem 0.85rem;
+    color: var(--text-primary);
+    background-color: var(--panel-hover);
+    border: 0;
+    border-right: 1px solid var(--border-color);
+}
+
 @media (max-width: 700px) {
     .payment-amount {
         align-items: flex-start;

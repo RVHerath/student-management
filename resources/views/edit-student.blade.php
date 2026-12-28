@@ -5,7 +5,16 @@
 @section('page-description', 'Update the student record and linked login information.')
 
 @section('content')
-    <section class="student-section module-form-card">
+    <div class="profile-layout">
+        <aside class="profile-visual-card">
+            <img src="{{ asset('assets/images/campus/student-profile.jpg') }}" alt="Student studying in the university library">
+            <div class="profile-visual-copy">
+                <span class="campus-module-kicker">Student profile</span>
+                <h2>{{ $student->user->name ?? $student->name }}</h2>
+                <p>Keep your personal and academic details accurate and up to date.</p>
+            </div>
+        </aside>
+        <section class="profile-form-card module-form-card">
         <div class="section-header">
             <div><h2>{{ $student->user->name ?? $student->name }}</h2><p>Make the required changes and save the record.</p></div>
         </div>
@@ -18,6 +27,18 @@
                 <label for="reg_no" class="form-label">Student ID</label>
                 <input id="reg_no" name="reg_no" class="form-control" value="{{ old('reg_no', $student->reg_no) }}" maxlength="255" required>
                 @error('reg_no')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+            </div>
+            <div class="col-md-6">
+                <label for="degree_program_id" class="form-label">Degree program</label>
+                <select id="degree_program_id" name="degree_program_id" class="form-select">
+                    <option value="">Not assigned</option>
+                    @foreach($degreePrograms as $program)
+                        <option value="{{ $program->id }}" @selected((string) old('degree_program_id', $student->degree_program_id) === (string) $program->id)>
+                            {{ $program->code }} · {{ $program->name }}{{ $program->status === 'inactive' ? ' (inactive)' : '' }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('degree_program_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-6">
                 <label for="name" class="form-label">Full name</label>
@@ -64,5 +85,6 @@
                 <button type="submit" class="btn btn-primary">Save changes</button>
             </div>
         </form>
-    </section>
+        </section>
+    </div>
 @endsection

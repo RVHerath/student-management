@@ -1,4 +1,0 @@
-unit: student-accounts
-commit: false
-candidate_splits:
-  - {id: "app/Http/Controllers/StudentController.php:79-115", drivers: [concern_split], rationale: "Pending-account approval is lifecycle logic distinct from CRUD profile management.", source_slice: {file: "app/Http/Controllers/StudentController.php", lines: [79, 115]}}

@@ -15,7 +15,8 @@
     <link rel="stylesheet" href="{{ asset('assets/css/shared/campus-dashboard.css') }}?v=20">
 </head>
 <body>
-<div class="dashboard-wrapper">
+<div class="dashboard-wrapper module-dashboard-layout">
+    <div class="sidebar-scrim" data-sidebar-close></div>
     @include('components.sidebar')
 
     <main class="main-content">
@@ -28,6 +29,9 @@
             }
         @endphp
         <header class="topbar page-cover" style="--page-cover: url('{{ asset('assets/images/campus/'.$pageCover) }}')">
+            <button type="button" class="mobile-nav-toggle" aria-label="Open navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
             <div>
                 <p class="page-eyebrow">STUDENTHUB · ACADEMIC SERVICES</p>
                 <h1>@yield('page-title')</h1>
@@ -73,6 +77,7 @@
 </div>
 <script src="{{ asset('assets/bootstrap-5.3.9-dist/js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('assets/js/shared/theme.js') }}?v=3"></script>
+<script src="{{ asset('assets/js/shared/navigation.js') }}"></script>
 @include('components.sweetalert-messages')
 @include('components.sweetalert-scripts')
 @stack('scripts')
