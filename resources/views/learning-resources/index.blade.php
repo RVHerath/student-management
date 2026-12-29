@@ -16,15 +16,26 @@
             <div class="col-12 col-md-6 col-xl-4">
                 <article class="card h-100 border-0 shadow-sm">
                     @if($resource->status === 'published' && $resource->resource_type === 'file' && str_starts_with((string) $resource->mime_type, 'image/'))
-                        <a href="{{ route('learning-resources.file', $resource) }}" target="_blank" rel="noopener noreferrer">
+                        @php
+                            $imageUrl = asset('storage/'.$resource->file_path);
+                        @endphp
+                        <a href="{{ $imageUrl }}" target="_blank" rel="noopener noreferrer">
                             <img
-                                src="{{ route('learning-resources.file', $resource) }}"
+                                src="{{ $imageUrl }}"
                                 class="card-img-top"
                                 alt="{{ $resource->title }}"
                                 loading="lazy"
                                 style="height: 220px; object-fit: cover;"
                             >
                         </a>
+                    @elseif($resource->status === 'published' && $resource->resource_type === 'file' && $resource->mime_type === 'application/pdf')
+                        <iframe
+                            src="{{ route('learning-resources.preview', $resource) }}"
+                            title="Preview of {{ $resource->title }}"
+                            class="w-100 border-0"
+                            style="height: 320px;"
+                            loading="lazy"
+                        ></iframe>
                     @endif
                     <div class="card-body d-flex flex-column">
                         <p class="small text-primary fw-semibold mb-2">
@@ -45,7 +56,20 @@
                             <a class="btn btn-outline-primary" href="{{ $resource->external_url }}" target="_blank" rel="noopener noreferrer">
                                 Open resource
                             </a>
-                        @elseif(! str_starts_with((string) $resource->mime_type, 'image/'))
+                        @elseif(str_starts_with((string) $resource->mime_type, 'image/'))
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-outline-primary" href="{{ asset('storage/'.$resource->file_path) }}" target="_blank" rel="noopener noreferrer">
+                                    View image
+                                </a>
+                                <a class="btn btn-primary" href="{{ asset('storage/'.$resource->file_path) }}" download="{{ $resource->original_filename ?: 'learning-resource-image' }}">
+                                    Download image
+                                </a>
+                            </div>
+                        @elseif($resource->mime_type === 'application/pdf')
+                            <a class="btn btn-outline-primary" href="{{ route('learning-resources.preview', $resource) }}" target="_blank" rel="noopener noreferrer">
+                                Open PDF
+                            </a>
+                        @else
                             <a class="btn btn-outline-primary" href="{{ route('learning-resources.file', $resource) }}">
                                 Download {{ $resource->original_filename }}
                             </a>

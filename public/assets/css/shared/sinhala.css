@@ -1,0 +1,87 @@
+@font-face {
+    font-family: "Noto Sans Sinhala";
+    src: url("../../fonts/sinhala/NotoSansSinhala-Regular.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans Sinhala";
+    src: url("../../fonts/sinhala/NotoSansSinhala-Medium.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans Sinhala";
+    src: url("../../fonts/sinhala/NotoSansSinhala-SemiBold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Noto Sans Sinhala";
+    src: url("../../fonts/sinhala/NotoSansSinhala-Bold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+body,
+body:not([data-theme="dark"]),
+body[data-theme="light"],
+body[data-theme="dark"],
+.main-content,
+.vs-wrap,
+.main-content h1,
+.main-content h2,
+.main-content h3 {
+    font-family: "Noto Sans Sinhala", "Segoe UI", Arial, sans-serif !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.main-content h1,
+.main-content h2,
+.main-content h3,
+.main-content h4,
+.main-content .card h1,
+.main-content .card h2,
+.main-content .card h3,
+.sidebar-brand h2,
+.vs-h1,
+.vs-quote h2 {
+    letter-spacing: normal !important;
+}
+
+body,
+.main-content,
+table,
+input,
+textarea,
+select,
+button,
+.btn,
+.form-control,
+.form-select {
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.main-content h1,
+.main-content h2,
+.main-content h3,
+.main-content h4,
+.sidebar-brand h2,
+.vs-h1,
+.vs-quote h2 {
+    line-height: 1.35;
+}

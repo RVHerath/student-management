@@ -12,7 +12,8 @@
     @stack('styles')
     <link id="appearanceThemeStyles" rel="stylesheet" href="{{ asset('assets/css/shared/night-glass.css') }}?v=2">
     <link id="motionThemeStyles" rel="stylesheet" href="{{ asset('assets/css/shared/emerald-motion.css') }}?v=3">
-    <link rel="stylesheet" href="{{ asset('assets/css/shared/campus-dashboard.css') }}?v=20">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/campus-dashboard.css') }}?v=21">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/sinhala.css') }}?v=3">
 </head>
 <body>
 <div class="dashboard-wrapper module-dashboard-layout">

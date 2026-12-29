@@ -27,9 +27,12 @@ class QuizController extends Controller
             ->when(! $canManage, function ($query) use ($user) {
                 if ($user->student) {
                     $query->where('status', 'published')
-                        ->whereHas('courseOffering.enrollments', function ($enrollmentQuery) use ($user) {
-                            $enrollmentQuery->where('student_id', $user->student->id)
-                                ->where('status', 'enrolled');
+                        ->whereHas('courseOffering', function ($offeringQuery) use ($user) {
+                            $offeringQuery->where('degree_program_id', $user->student->degree_program_id)
+                                ->orWhereHas('enrollments', function ($enrollmentQuery) use ($user) {
+                                    $enrollmentQuery->where('student_id', $user->student->id)
+                                        ->where('status', 'enrolled');
+                                });
                         });
                 } else {
                     $query->whereHas('courseOffering', fn ($offeringQuery) => $offeringQuery
@@ -122,7 +125,8 @@ class QuizController extends Controller
             abort_unless($quiz->status === 'published', 404);
             abort_unless($user->student, 403, 'No student profile is linked to this account.');
             abort_unless(
-                $quiz->courseOffering->enrollments()
+                $quiz->courseOffering->degree_program_id === $user->student->degree_program_id
+                || $quiz->courseOffering->enrollments()
                     ->where('student_id', $user->student->id)
                     ->where('status', 'enrolled')
                     ->exists(),
@@ -172,7 +176,8 @@ class QuizController extends Controller
 
         $student = auth()->user()->student;
         abort_unless(
-            $quiz->courseOffering->enrollments()
+            $quiz->courseOffering->degree_program_id === $student->degree_program_id
+            || $quiz->courseOffering->enrollments()
                 ->where('student_id', $student->id)
                 ->where('status', 'enrolled')
                 ->exists(),

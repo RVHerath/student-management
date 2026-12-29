@@ -37,6 +37,7 @@ class LearningResourceTest extends TestCase
         parent::setUp();
 
         Storage::fake('local');
+        Storage::fake('public');
         $this->seed([RoleSeeder::class, PermissionSeeder::class, RolePermissionSeeder::class]);
 
         $this->lecturer = User::factory()->create(['status' => 'active']);
@@ -73,6 +74,7 @@ class LearningResourceTest extends TestCase
             'duration_years' => 4,
             'status' => 'active',
         ]);
+        $this->student->update(['degree_program_id' => $program->id]);
         $course = Course::create([
             'code' => 'RES101',
             'name' => 'Resource Testing',
@@ -122,6 +124,12 @@ class LearningResourceTest extends TestCase
             ->assertSeeText('Week one notes');
 
         $this->actingAs($this->studentUser)
+            ->get(route('student.dashboard'))
+            ->assertOk()
+            ->assertSeeText('Learning materials from your teachers')
+            ->assertSeeText('Week one notes');
+
+        $this->actingAs($this->studentUser)
             ->get(route('learning-resources.file', $resource))
             ->assertOk()
             ->assertDownload('week-one.pdf');
@@ -142,6 +150,32 @@ class LearningResourceTest extends TestCase
         $this->actingAs($otherStudentUser)
             ->get(route('learning-resources.file', $resource))
             ->assertNotFound();
+    }
+
+    public function test_student_sees_published_resource_for_their_degree_program_without_enrollment_record(): void
+    {
+        $this->offering->update(['degree_program_id' => $this->student->degree_program_id]);
+        Enrollment::where('student_id', $this->student->id)->delete();
+
+        LearningResource::create([
+            'course_offering_id' => $this->offering->id,
+            'created_by' => $this->lecturer->id,
+            'title' => 'Degree program material',
+            'resource_type' => 'link',
+            'external_url' => 'https://example.test/lesson',
+            'status' => 'published',
+        ]);
+
+        $this->actingAs($this->studentUser)
+            ->get(route('learning-resources.index'))
+            ->assertOk()
+            ->assertSeeText('Degree program material');
+
+        $this->actingAs($this->studentUser)
+            ->get(route('student.dashboard'))
+            ->assertOk()
+            ->assertSeeText('Learning materials from your teachers')
+            ->assertSeeText('Degree program material');
     }
 
     public function test_only_https_links_can_be_published(): void
@@ -193,11 +227,25 @@ class LearningResourceTest extends TestCase
         $this->actingAs($this->studentUser)
             ->get(route('learning-resources.index'))
             ->assertOk()
-            ->assertSee(route('learning-resources.file', $resource), false);
+            ->assertSee(asset('storage/'.$resource->file_path), false)
+            ->assertSee('Download image');
+
+        $this->actingAs($this->studentUser)
+            ->get(route('learning-resources.preview', $resource))
+            ->assertOk()
+            ->assertHeader('content-type', 'image/png')
+            ->assertHeader('content-disposition', 'inline');
+
+        $this->actingAs($this->studentUser)
+            ->get(route('student.dashboard'))
+            ->assertOk()
+            ->assertSee(asset('storage/'.$resource->file_path), false)
+            ->assertSee('Download image')
+            ->assertSeeText('Course whiteboard');
 
         $this->get(route('learning-resources.file', $resource))
             ->assertOk()
-            ->assertHeader('content-type', 'image/png');
+            ->assertDownload($resource->original_filename);
     }
 
     public function test_draft_resource_is_only_visible_after_lecturer_publishes_it(): void

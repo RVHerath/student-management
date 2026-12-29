@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Enrollment;
 use App\Models\DegreeProgram;
 use App\Models\Department;
+use App\Models\LearningResource;
+use App\Models\Quiz;
 use App\Models\Student;
 use App\Models\StudentActivity;
 use App\Services\AcademicScope;
@@ -297,9 +299,37 @@ class DashboardController extends Controller
         ]);
 
         $academicSummary = app(GradeScale::class)->gpaForStudent($student);
+        $learningResources = LearningResource::with(['courseOffering.course', 'creator'])
+            ->where('status', 'published')
+            ->whereHas('courseOffering', function ($offeringQuery) use ($student) {
+                $offeringQuery->where('degree_program_id', $student->degree_program_id)
+                    ->orWhereHas('enrollments', fn ($query) => $query
+                        ->where('student_id', $student->id)
+                        ->where('status', 'enrolled'));
+            })
+            ->latest()
+            ->take(5)
+            ->get();
+        $publishedQuizzes = Quiz::with(['courseOffering.course'])
+            ->withCount('questions')
+            ->where('status', 'published')
+            ->whereHas('courseOffering', function ($offeringQuery) use ($student) {
+                $offeringQuery->where('degree_program_id', $student->degree_program_id)
+                    ->orWhereHas('enrollments', fn ($query) => $query
+                        ->where('student_id', $student->id)
+                        ->where('status', 'enrolled'));
+            })
+            ->latest()
+            ->take(5)
+            ->get();
 
         return response()
-            ->view('student.dashboard', compact('student', 'academicSummary'))
+            ->view('student.dashboard', compact(
+                'student',
+                'academicSummary',
+                'learningResources',
+                'publishedQuizzes'
+            ))
             ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');

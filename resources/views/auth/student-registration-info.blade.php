@@ -6,7 +6,8 @@
     <meta name="theme-color" content="#071a2c">
     <title>Student account access | StudentHub</title>
     <link rel="stylesheet" href="{{ asset('assets/bootstrap-5.3.9-dist/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/shared/auth.css') }}?v=6">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/auth.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/sinhala.css') }}?v=3">
 </head>
 <body>
 <main class="vs-wrap">

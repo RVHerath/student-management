@@ -10,7 +10,8 @@
     <title>Sign In | StudentHub</title>
 
     <link rel="stylesheet" href="{{ asset('assets/bootstrap-5.3.9-dist/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/shared/auth.css') }}?v=6">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/auth.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared/sinhala.css') }}?v=3">
     @include('components.sweetalert-styles')
 </head>
 <body>

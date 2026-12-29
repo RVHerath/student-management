@@ -1728,3 +1728,58 @@ body[data-theme="light"] .main-content input[type="file"] {
     overflow-wrap: anywhere;
 }
 
+/* Keep Sinhala glyphs and rendered text flat; only cards may use a light 2D lift. */
+.dashboard-wrapper,
+.main-content,
+.dashboard-hero,
+.page-cover,
+.main-content > header.topbar:not(.page-cover),
+.stat-card,
+.student-section,
+.analytics-card,
+.module-panel,
+.module-form-card,
+.quiz-question-card,
+.main-content .card,
+.dashboard-shortcut,
+.module-empty,
+.profile-card,
+.profile-summary-card,
+.fee-card,
+.announcement-card,
+.portal-shortcut,
+.report-stat-card,
+.dashboard-hero-copy,
+.dashboard-kpis .stat-icon,
+.shortcut-icon,
+.student-avatar {
+    perspective: none !important;
+    transform-style: flat !important;
+    transform: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .stat-card:hover,
+    .student-section:hover,
+    .analytics-card:hover,
+    .module-panel:hover,
+    .module-form-card:hover,
+    .quiz-question-card:hover,
+    .main-content .card:hover,
+    .dashboard-shortcut:hover,
+    .module-empty:hover,
+    .profile-card:hover,
+    .profile-summary-card:hover,
+    .fee-card:hover,
+    .announcement-card:hover,
+    .portal-shortcut:hover,
+    .report-stat-card:hover,
+    .dashboard-hero:hover,
+    .vs-fw:hover,
+    .student-self-register-card:hover,
+    body .card:hover {
+        transform: translateY(-2px) !important;
+        scale: none !important;
+    }
+}
+

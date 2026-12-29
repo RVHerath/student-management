@@ -36,10 +36,16 @@ class LearningResourceController extends Controller
                     fn ($offeringQuery) => $offeringQuery->where('lecturer_user_id', $user->id)
                 )
             ))
-            ->when(! $canManage && $user->hasAnyRole(['student']), fn ($query) => $query
-                ->whereHas('courseOffering.enrollments', fn ($enrollmentQuery) => $enrollmentQuery
-                    ->where('student_id', $user->student?->id)
-                    ->where('status', 'enrolled')))
+            ->when(! $canManage && $user->hasAnyRole(['student']), function ($query) use ($user) {
+                $student = $user->student;
+                $query->whereHas('courseOffering', function ($offeringQuery) use ($student) {
+                    $offeringQuery->where('degree_program_id', $student?->degree_program_id)
+                        ->orWhereHas('enrollments', function ($enrollmentQuery) use ($student) {
+                            $enrollmentQuery->where('student_id', $student?->id)
+                                ->where('status', 'enrolled');
+                        });
+                });
+            })
             ->when(! $canManage && ! $user->hasAnyRole(['student']), fn ($query) => $query
                 ->whereHas('courseOffering', fn ($offeringQuery) => $offeringQuery
                     ->where('lecturer_user_id', $user->id)))
@@ -97,8 +103,13 @@ class LearningResourceController extends Controller
         $uploadedFile = $request->file('file');
         $path = null;
         $originalFilename = null;
+        $disk = 'local';
         if ($uploadedFile) {
-            $path = Storage::disk('local')->putFile('learning-resources', $uploadedFile);
+            $mimeType = $uploadedFile->getMimeType();
+            $disk = is_string($mimeType) && str_starts_with($mimeType, 'image/')
+                ? 'public'
+                : 'local';
+            $path = Storage::disk($disk)->putFile('learning-resources', $uploadedFile);
             if (! is_string($path) || $path === '') {
                 throw new RuntimeException('The learning resource could not be stored.');
             }
@@ -129,7 +140,7 @@ class LearningResourceController extends Controller
             });
         } catch (Throwable $exception) {
             if ($path !== null) {
-                Storage::disk('local')->delete($path);
+                Storage::disk($disk)->delete($path);
             }
 
             throw $exception;
@@ -142,29 +153,61 @@ class LearningResourceController extends Controller
     public function file(LearningResource $learningResource)
     {
         $this->authorizeResourceAccess($learningResource);
+        $disk = $this->imageResourceDisk($learningResource);
 
         abort_unless(
             $learningResource->resource_type === 'file'
                 && is_string($learningResource->file_path)
-                && Storage::disk('local')->exists($learningResource->file_path),
+                && Storage::disk($disk)->exists($learningResource->file_path),
             404
         );
 
-        if (is_string($learningResource->mime_type)
-            && str_starts_with($learningResource->mime_type, 'image/')) {
-            return response()->file(
-                Storage::disk('local')->path($learningResource->file_path),
-                [
-                    'Content-Security-Policy' => "default-src 'none'; sandbox",
-                    'X-Content-Type-Options' => 'nosniff',
-                ]
-            );
-        }
-
-        return Storage::disk('local')->download(
+        return Storage::disk($disk)->download(
             $learningResource->file_path,
             $learningResource->original_filename ?? 'learning-resource'
         );
+    }
+
+    public function preview(LearningResource $learningResource)
+    {
+        $user = auth()->user();
+        abort_unless($user, 401);
+        $this->authorizeResourceAccess($learningResource);
+        abort_unless($learningResource->status === 'published', 404);
+        $disk = $this->imageResourceDisk($learningResource);
+        abort_unless(
+            $learningResource->resource_type === 'file'
+                && is_string($learningResource->file_path)
+                && $this->isPreviewableMimeType($learningResource->mime_type)
+                && Storage::disk($disk)->exists($learningResource->file_path),
+            404
+        );
+
+        return response()->file(Storage::disk($disk)->path($learningResource->file_path), [
+            'Content-Type' => $learningResource->mime_type,
+            'Content-Disposition' => 'inline',
+            'Cache-Control' => 'private, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    private function imageResourceDisk(LearningResource $learningResource): string
+    {
+        if (! is_string($learningResource->file_path)
+            || ! is_string($learningResource->mime_type)
+            || ! str_starts_with($learningResource->mime_type, 'image/')) {
+            return 'local';
+        }
+
+        return Storage::disk('public')->exists($learningResource->file_path)
+            ? 'public'
+            : 'local';
+    }
+
+    private function isPreviewableMimeType(?string $mimeType): bool
+    {
+        return is_string($mimeType)
+            && (str_starts_with($mimeType, 'image/') || $mimeType === 'application/pdf');
     }
 
     public function publish(LearningResource $learningResource)
@@ -211,7 +254,8 @@ class LearningResourceController extends Controller
         if ($user->hasAnyRole(['student'])) {
             abort_unless($user->student, 403, 'No student profile is linked to this account.');
             abort_unless(
-                $resource->courseOffering->enrollments()
+                $resource->courseOffering->degree_program_id === $user->student->degree_program_id
+                || $resource->courseOffering->enrollments()
                     ->where('student_id', $user->student->id)
                     ->where('status', 'enrolled')
                     ->exists(),

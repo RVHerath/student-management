@@ -42,6 +42,10 @@ Route::post('/email/verification-notification', [EmailVerificationController::cl
     ->middleware(['auth', 'throttle:6,1'])
     ->name('verification.send');
 
+Route::get('/learning-resources/{learningResource}/preview', [LearningResourceController::class, 'preview'])
+    ->middleware(['auth', 'active', 'verified', 'password.changed', 'prevent.back'])
+    ->name('learning-resources.preview');
+
 Route::middleware('guest')->group(function () {
     Route::get('/student-register', [StudentSelfRegistrationController::class, 'create'])
         ->name('student.self-register.create');

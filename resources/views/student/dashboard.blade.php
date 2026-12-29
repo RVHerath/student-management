@@ -43,6 +43,76 @@
                 <div><h2>Quizzes from your teachers</h2><p>Attempt published quizzes for course offerings you are enrolled in.</p></div>
                 <a href="{{ route('quizzes.index') }}" class="btn btn-outline-primary">View my quizzes</a>
             </div>
+            @if($publishedQuizzes->isNotEmpty())
+                <div class="table-responsive">
+                    <table class="table student-table align-middle mb-0">
+                        <thead><tr><th>Quiz</th><th>Course</th><th>Questions</th><th>Availability</th></tr></thead>
+                        <tbody>
+                        @foreach($publishedQuizzes as $quiz)
+                            <tr>
+                                <td><strong>{{ $quiz->title }}</strong></td>
+                                <td>{{ $quiz->courseOffering->course->code }} - {{ $quiz->courseOffering->course->name }}</td>
+                                <td>{{ $quiz->questions_count }}</td>
+                                <td>{{ optional($quiz->opens_at)->format('Y-m-d H:i') }} to {{ optional($quiz->closes_at)->format('Y-m-d H:i') }}</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <div class="module-empty"><strong>No published quizzes yet</strong><span>Your lecturer has not published a quiz for your enrolled courses.</span></div>
+            @endif
+        </section>
+    @endif
+
+    @if(auth()->user()->hasPermission('resources.view'))
+        <section class="student-section module-panel mt-4">
+            <div class="section-header">
+                <div><h2>Learning materials from your teachers</h2><p>Files, links, and resources for your enrolled courses.</p></div>
+                <a href="{{ route('learning-resources.index') }}" class="btn btn-outline-primary">View all resources</a>
+            </div>
+            @if($learningResources->isNotEmpty())
+                <div class="table-responsive">
+                    <table class="table student-table align-middle mb-0">
+                        <thead><tr><th>Material</th><th>Course</th><th>Type</th><th>Shared by</th></tr></thead>
+                        <tbody>
+                        @foreach($learningResources as $resource)
+                            <tr>
+                                <td>
+                                    @if($resource->resource_type === 'link')
+                                        <a href="{{ $resource->external_url }}" target="_blank" rel="noopener noreferrer"><strong>{{ $resource->title }}</strong></a>
+                                    @else
+                                        @if(str_starts_with((string) $resource->mime_type, 'image/'))
+                                            @php
+                                                $imageUrl = asset('storage/'.$resource->file_path);
+                                            @endphp
+                                            <a href="{{ $imageUrl }}" target="_blank" rel="noopener noreferrer">
+                                                <img
+                                                    src="{{ $imageUrl }}"
+                                                    alt="{{ $resource->title }}"
+                                                    style="display:block; width:96px; height:72px; object-fit:cover; border-radius:8px; margin-bottom:6px;"
+                                                >
+                                                <strong>{{ $resource->title }}</strong>
+                                            </a>
+                                            <a class="btn btn-sm btn-outline-primary mt-1" href="{{ $imageUrl }}" download="{{ $resource->original_filename ?: 'learning-resource-image' }}">Download image</a>
+                                        @elseif($resource->mime_type === 'application/pdf')
+                                            <a href="{{ route('learning-resources.preview', $resource) }}" target="_blank" rel="noopener noreferrer"><strong>{{ $resource->title }} (Preview PDF)</strong></a>
+                                        @else
+                                            <a href="{{ route('learning-resources.file', $resource) }}"><strong>{{ $resource->title }}</strong></a>
+                                        @endif
+                                    @endif
+                                </td>
+                                <td>{{ $resource->courseOffering->course->code }} - {{ $resource->courseOffering->course->name }}</td>
+                                <td>{{ ucfirst($resource->resource_type) }}</td>
+                                <td>{{ $resource->creator->name }}</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <div class="module-empty"><strong>No learning resources yet</strong><span>Your lecturer has not published materials for your enrolled courses.</span></div>
+            @endif
         </section>
     @endif
 
